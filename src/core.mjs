@@ -223,17 +223,26 @@ async function resolveChanges(kv, cfg, byId, list) {
     if (!s) { problems.push('Unknown staff member ' + clean(c.sid, 30)); continue; }
     if (!validDate(dt)) { problems.push('Invalid date for ' + s.name); continue; }
     if (tids.length > 8 || tids.some((t) => !tplIds.has(t))) { problems.push('Unknown shift for ' + s.name + ' on ' + dt); continue; }
-    uniq.set(s.id + '|' + dt, { s, dt, mode, tids });
+    // department each shift is worked in, only kept when it differs from the person's own department
+    const dm = {};
+    if (typeof c.workDept === 'string' && c.workDept) for (const t of tids) dm[t] = c.workDept;
+    if (c.depts && typeof c.depts === 'object') for (const [t, d] of Object.entries(c.depts)) if (tids.includes(t)) dm[t] = d;
+    for (const [t, d] of Object.entries(dm)) { const real = matchName(cfg.depts, d); if (!real) { problems.push('Unknown department "' + clean(d, 30) + '" for ' + s.name); delete dm[t]; } else if (real === s.dept) delete dm[t]; else dm[t] = real; }
+    uniq.set(s.id + '|' + dt, { s, dt, mode, tids, depts: dm });
   }
   const valid = [...uniq.values()], maps = {};
   await Promise.all([...new Set(valid.map((v) => mondayOf(v.dt)))].map(async (w) => { maps[w] = await readWeek(kv, w); }));
-  const rows = []; let noop = 0; const cmp = byStart(order);
+  const rows = []; let noop = 0; const cmp = byStart(order), sk = (o) => JSON.stringify(Object.keys(o).sort().map((k) => [k, o[k]]));
   for (const v of valid) {
-    if (asList(maps[mondayOf(v.dt)][v.s.id + '|' + v.dt]).includes('LEAVE')) { problems.push(v.s.name + ' is on approved leave on ' + v.dt + ' (skipped)'); continue; }
-    const before = asList(maps[mondayOf(v.dt)][v.s.id + '|' + v.dt]).filter((t) => tplIds.has(t)).sort(cmp);
+    const wk = maps[mondayOf(v.dt)], key = v.s.id + '|' + v.dt;
+    if (asList(wk[key]).includes('LEAVE')) { problems.push(v.s.name + ' is on approved leave on ' + v.dt + ' (skipped)'); continue; }
+    const before = asList(wk[key]).filter((t) => tplIds.has(t)).sort(cmp), dm0 = wk['D|' + key] || {}, beforeD = {};
+    for (const t of before) if (dm0[t]) beforeD[t] = dm0[t];
     const after = (v.mode === 'add' ? [...new Set([...before, ...v.tids])] : v.mode === 'remove' ? before.filter((t) => !v.tids.includes(t)) : v.tids).slice().sort(cmp);
-    if (before.length === after.length && before.every((x, i) => x === after[i])) { noop++; continue; }
-    rows.push({ sid: v.s.id, dt: v.dt, before, after });
+    const afterD = v.mode === 'add' ? { ...beforeD, ...v.depts } : v.mode === 'remove' ? { ...beforeD } : { ...v.depts };
+    for (const t of Object.keys(afterD)) if (!after.includes(t)) delete afterD[t];
+    if (before.length === after.length && before.every((x, i) => x === after[i]) && sk(beforeD) === sk(afterD)) { noop++; continue; }
+    rows.push({ sid: v.s.id, dt: v.dt, before, after, beforeDepts: beforeD, depts: afterD });
   }
   return { rows, noop, problems };
 }
@@ -242,7 +251,12 @@ async function applyRows(kv, rows) {
   for (const r of rows) { const k = 'roster/' + mondayOf(r.dt) + '/' + shardOf(r.sid); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
   await Promise.all([...groups].map(async ([k, rs]) => {
     const part = (await kv.get(k)) || {};
-    for (const r of rs) { const key = r.sid + '|' + r.dt; if (r.after.length) part[key] = r.after; else delete part[key]; }
+    for (const r of rs) {
+      const key = r.sid + '|' + r.dt, dm = {};
+      for (const t of r.after) if (r.depts && r.depts[t]) dm[t] = r.depts[t];
+      if (r.after.length) part[key] = r.after; else delete part[key];
+      if (Object.keys(dm).length) part['D|' + key] = dm; else delete part['D|' + key];
+    }
     await kv.set(k, part);
   }));
 }
@@ -250,7 +264,7 @@ function previewOf(rows, noop, problems, cfg, byId) {
   const nm = new Map(cfg.tpl.map((t) => [t.id, t.name])), ids = new Set(rows.map((r) => r.sid)), dates = rows.map((r) => r.dt).sort();
   return {
     total: rows.length, noop, people: ids.size, from: dates[0] || '', to: dates[dates.length - 1] || '', problems: problems.slice(0, 40), moreProblems: Math.max(0, problems.length - 40),
-    sample: rows.slice(0, 300).map((r) => ({ id: r.sid, name: (byId.get(r.sid) || {}).name || r.sid, dt: r.dt, before: r.before.map((t) => nm.get(t)), after: r.after.map((t) => nm.get(t)) })),
+    sample: rows.slice(0, 300).map((r) => ({ id: r.sid, name: (byId.get(r.sid) || {}).name || r.sid, home: (byId.get(r.sid) || {}).dept || '', dt: r.dt, before: r.before.map((t) => nm.get(t) + (r.beforeDepts && r.beforeDepts[t] ? ' → ' + r.beforeDepts[t] : '')), after: r.after.map((t) => nm.get(t) + (r.depts && r.depts[t] ? ' → ' + r.depts[t] : '')) })),
   };
 }
 
@@ -307,7 +321,7 @@ async function callAI(env, system, user, totalMs = 8500, strong = false) {
   }
   fail(503, `The AI service is busy or slow right now (${last}). Please try again in a minute.`);
 }
-const PLAN_SYSTEM = `You convert a hospital roster manager's request into JSON. Output ONLY one JSON object: {"reply": string, "ops": [ {"ids": [staff ids], "dept": string|null, "all": boolean, "from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "weekdays": ["mon","tue",...]|null, "shifts": [shift names], "mode": "set"|"add"|"remove"|"clear"} ], "gen": object|null}.
+const PLAN_SYSTEM = `You convert a hospital roster manager's request into JSON. Output ONLY one JSON object: {"reply": string, "ops": [ {"ids": [staff ids], "dept": string|null, "all": boolean, "from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "weekdays": ["mon","tue",...]|null, "shifts": [shift names], "workDept": string|null, "mode": "set"|"add"|"remove"|"clear"} ], "gen": object|null}.
 Rules:
 - "reply" is one or two plain sentences saying exactly what you understood, including the exact dates (for example "Morning shift for Anita Rao from Tue 27 Oct to Mon 2 Nov"), or a short question if something is unclear.
 - Use ONLY staff ids listed under CANDIDATES. If a name is not clearly one candidate, return "ops": [] and ask which person is meant. Never invent ids or shift names.
@@ -315,8 +329,12 @@ Rules:
 - mode "set" = replace that day's shifts with exactly these shifts; "add" = keep existing shifts and add these (use for "also", "in addition", "add"); "remove" = take these shifts away; "clear" = remove every shift (day off, "clear", "cancel all"). When the user simply says "assign", use "set".
 - Use dept (exact name from DEPARTMENTS) for "everyone in ICU"; use all=true only when the user clearly says everyone/all staff; otherwise use ids.
 - RESOLVED DATES (when given) are exact: use them as written. A whole month means its first to last day: never stop early. NAME HINTS are worked out by the server and already allow spelling mistakes and nicknames: when a hint maps a name to exactly one person, use that person and do NOT ask the manager to confirm; ask only when a hint lists several people or nothing fits.
+- A person can work a shift in a DIFFERENT department than their own. When the manager says someone should work, cover, help or float "in ICU" / "at the Emergency", put that department in "workDept" (exact name from DEPARTMENTS) on that op. "dept" only chooses WHO ("everyone in Ward"); "workDept" says WHERE they work. Example: "put Raja on night in ICU tomorrow" = {"ids":[Raja's id],"workDept":"ICU","shifts":["NIGHT"],"mode":"set",...}. Leave "workDept" null when they stay in their own department.
+- In "gen" set "crossDept": true only when the manager allows using staff from other departments to fill gaps (words like borrow, help from other departments, float, cover shortages with anyone free). Otherwise false, so people stay in their own department.
+- QUESTIONS: when the manager asks who is working, free, on leave or who could cover a shift, answer in "reply" from the ROSTER SNAPSHOT (names exactly as listed, short, with the department), with "ops": [] and "gen": null. Suggest people marked FREE for that day. Never guess beyond the snapshot; say so if the date is outside it.
+- DEPARTMENT AND SHIFT HINTS fix spelling mistakes ("emergancy", "nite"): trust them. If the request has several parts, return several ops.
 - Dates: use the CALENDAR to resolve words. "next N days" starts TOMORROW and covers N days. "this week" = Monday to Sunday of the current week; "next week" = Monday to Sunday of the following week. "today" and "tomorrow" are single days. A weekday name means the next such date from today. Set "from" and "to" (inclusive); use "weekdays" only when the user restricts days (for example "weekdays only" = mon..fri). Never cover more than 62 days.
-- AUTO-PLANNING: when the manager wants shifts arranged automatically under a rule (for example "assign everyone shifts so nobody works back to back", "give everyone a day off between shifts", "at least 12 hours rest", "rotate fairly"), return "ops": [] and fill "gen": {"ids": [staff ids], "dept": string|null, "all": boolean, "from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "shifts": [shift names, or [] for all shifts], "restHours": number, "perShift": number|null, "maxPerWeek": number|null, "offWeekdays": ["sun",...]|null, "deptShifts": {"DEPARTMENT": [shift names]}|null, "replace": boolean}. Otherwise "gen" is null.
+- AUTO-PLANNING: when the manager wants shifts arranged automatically under a rule (for example "assign everyone shifts so nobody works back to back", "give everyone a day off between shifts", "at least 12 hours rest", "rotate fairly"), return "ops": [] and fill "gen": {"ids": [staff ids], "dept": string|null, "all": boolean, "from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "shifts": [shift names, or [] for all shifts], "restHours": number, "perShift": number|null, "maxPerWeek": number|null, "offWeekdays": ["sun",...]|null, "deptShifts": {"DEPARTMENT": [shift names]}|null, "crossDept": boolean, "replace": boolean}. Otherwise "gen" is null.
 - restHours is the minimum gap in hours between the END of one shift and the START of the same person's next shift. Convert the manager's words: "N hours rest" = N; "N days off in between" = N*24; "a day gap", "no back to back", "not consecutive" with no number = 24 (a person on the Morning shift today may next work tomorrow night). If the manager gives no rule at all, return "gen": null and ask in "reply" how much rest is needed.
 - perShift only when the manager says how many people are needed on each shift each day; maxPerWeek only when a weekly limit is stated; deptShifts only when the manager says certain departments need only some shifts (for example "Reception only needs Morning" = {"RECEPTION": ["Morning"]}, using exact department names); offWeekdays only for fixed days off for everybody; replace is true only when told to overwrite or redo existing shifts. Dates follow the same rules as above. For "gen", "reply" says the rule and the dates you understood.
 - With "gen", ALSO list the manager's personal requests in "ops" (they are kept exactly and everything else is planned around them): a day off = {"ids":[..],"from":D,"to":D,"shifts":[],"mode":"clear"}; a required shift = the same with "shifts":[name] and "mode":"set". Departments are planned separately, so never invent per-person ops for coverage.
@@ -336,14 +354,14 @@ async function genRoster(kv, g, cfg, staff, fixedChanges = []) {
   if (g.restHours == null || g.restHours === '' || !Number.isFinite(rest) || rest < 0 || rest > 240) { problems.push('Please say how much rest is needed between two shifts of the same person (for example 24 hours, or 2 days).'); return out; }
   const restMs = rest * 36e5, byName = new Map(cfg.tpl.map((t) => [t.name.toLowerCase(), t])), tplById = new Map(cfg.tpl.map((t) => [t.id, t]));
   let tpls = [];
-  for (const nme of Array.isArray(g.shifts) ? g.shifts : []) { const t = byName.get(String(nme).trim().toLowerCase()); if (!t) { problems.push('Unknown shift "' + clean(nme, 30) + '".'); return out; } if (!tpls.includes(t)) tpls.push(t); }
+  for (const nme of Array.isArray(g.shifts) ? g.shifts : []) { const mn = matchName(cfg.tpl.map((t) => t.name), nme), t = mn ? byName.get(mn.toLowerCase()) : null; if (!t) { problems.push('Unknown shift "' + clean(nme, 30) + '".'); return out; } if (!tpls.includes(t)) tpls.push(t); }
   if (!tpls.length) tpls = cfg.tpl.slice();
   if (!tpls.length) { problems.push('There are no shift templates yet.'); return out; }
   tpls.sort((a, b) => a.start.localeCompare(b.start));
   let who = [];
   const byId = new Map(staff.map((x) => [x.id, x]));
   if (g.all === true) who = staff.filter((x) => x.role !== 'master');
-  else if (g.dept) { if (!cfg.depts.includes(g.dept)) { problems.push('Unknown department "' + clean(g.dept, 30) + '".'); return out; } who = staff.filter((x) => x.dept === g.dept && x.role !== 'master'); }
+  else if (g.dept) { const dn = matchName(cfg.depts, g.dept); if (!dn) { problems.push('Unknown department "' + clean(g.dept, 30) + '".'); return out; } who = staff.filter((x) => x.dept === dn && x.role !== 'master'); }
   else who = (Array.isArray(g.ids) ? g.ids : []).map((i) => byId.get(String(i))).filter(Boolean);
   who = [...new Set(who)].slice(0, 150);
   if (!who.length) { problems.push('No matching staff members were found.'); return out; }
@@ -355,21 +373,22 @@ async function genRoster(kv, g, cfg, staff, fixedChanges = []) {
   const replace = g.replace === true, offDays = new Set((Array.isArray(g.offWeekdays) ? g.offWeekdays : []).map((x) => String(x).slice(0, 3).toLowerCase()));
   const maxWk = Number(g.maxPerWeek) >= 1 ? Math.floor(Number(g.maxPerWeek)) : 0;
   // the manager's personal requests (a day off, a required shift) are kept exactly; everything else is planned around them
-  const reqOff = new Map(), reqShift = new Map(), inWho = new Set(who.map((x) => x.id));
+  const reqOff = new Map(), reqShift = new Map(), reqDept = new Map(), inWho = new Set(who.map((x) => x.id));
+  const crossOn = g.crossDept === true;
   for (const c of fixedChanges) {
-    const pass = { sid: c.sid, dt: c.dt, tids: c.tids, mode: c.mode };
+    const pass = { sid: c.sid, dt: c.dt, tids: c.tids, mode: c.mode, ...(c.workDept ? { workDept: c.workDept } : {}) };
     if (!inWho.has(c.sid) || c.dt < from || c.dt > to || !['set', 'add'].includes(c.mode)) { out.changes.push(pass); continue; }
     if (!c.tids.length) { if (!reqOff.has(c.sid)) reqOff.set(c.sid, new Set()); reqOff.get(c.sid).add(c.dt); }
-    else { if (!reqShift.has(c.sid)) reqShift.set(c.sid, new Map()); reqShift.get(c.sid).set(c.dt, c.tids); }
+    else { if (!reqShift.has(c.sid)) reqShift.set(c.sid, new Map()); reqShift.get(c.sid).set(c.dt, c.tids); if (c.workDept) reqDept.set(c.sid + '|' + c.dt, c.workDept); }
   }
-  const people = who.map((s) => {
+  const buildPerson = (s, lender) => {
     const p = { s, fixed: [], leave: new Set(), busy: new Set(), had: new Set(), wk: {}, count: 0, last: null, lastEnd: -Infinity, off: reqOff.get(s.id) || new Set(), forced: new Map() }, rs = reqShift.get(s.id) || new Map();
     for (const d of allDays) {
       const list = asList(roster[s.id + '|' + d]);
       if (list.includes('LEAVE')) p.leave.add(d);
       for (const tid of list) {
         const t = tplById.get(tid); if (!t) continue;
-        if ((replace && d >= from && d <= to) || p.off.has(d) || rs.has(d)) { p.had.add(d); continue; }
+        if (!lender && ((replace && d >= from && d <= to) || p.off.has(d) || rs.has(d))) { p.had.add(d); continue; }
         const w = win(d, t); p.fixed.push({ ...w, lab: t.name + ' ' + fmt(d) }); p.busy.add(d); p.wk[mondayOf(d)] = (p.wk[mondayOf(d)] || 0) + 1;
         if (d < from && w.en > p.lastEnd) p.lastEnd = w.en;
       }
@@ -380,7 +399,9 @@ async function genRoster(kv, g, cfg, staff, fixedChanges = []) {
       if (arr.length) { p.forced.set(d, arr); p.busy.add(d); }
     }
     return p;
-  });
+  };
+  const people = who.map((s) => buildPerson(s, false));
+  const lenders = crossOn ? staff.filter((x) => x.role !== 'master' && !inWho.has(x.id)).slice(0, 150).map((s) => buildPerson(s, true)) : [];
   const wanted = Number(g.perShift) >= 1 ? Math.floor(Number(g.perShift)) : 0;
   const canWork = (p, w, d) => {
     if (p.leave.has(d) || p.busy.has(d) || p.off.has(d)) return false;
@@ -393,7 +414,7 @@ async function genRoster(kv, g, cfg, staff, fixedChanges = []) {
   // one full planning pass for ONE department, with "perShift" people wanted on every shift every day
   const plan = (grp, perShift, T) => {
     grp.forEach((p) => { const i = init.get(p); p.count = 0; p.last = null; p.lastEnd = i.lastEnd; p.busy = new Set(i.busy); p.wk = { ...i.wk }; });
-    const gen = new Map(), perTpl = T.map(() => 0), lack = T.map(() => []); let total = 0, short = 0, dayN = 0;
+    const gen = new Map(), perTpl = T.map(() => 0), lack = T.map(() => []); let total = 0, short = 0, dayN = 0; const need = [];
     for (let i = 0; i < span; i++) {
       const d = ymd(Date.parse(from) + i * 864e5), wk = mondayOf(d), wins = T.map((t) => win(d, t)), counts = T.map(() => 0);
       for (const p of grp) {
@@ -411,9 +432,9 @@ async function genRoster(kv, g, cfg, staff, fixedChanges = []) {
         counts[ti]++; perTpl[ti]++; total++; best.count++; best.last = wins[ti]; best.lastEnd = wins[ti].en; best.busy.add(d); best.wk[wk] = (best.wk[wk] || 0) + 1;
         gen.set(best.s.id + '|' + d, [T[ti].id]);
       }
-      counts.forEach((c, ti) => { if (c < perShift) { short++; lack[ti].push(d); } });
+      counts.forEach((c, ti) => { if (c < perShift) { short++; lack[ti].push(d); need.push({ ti, d, n: perShift - c, filled: 0 }); } });
     }
-    return { gen, perTpl, total, short, lack, dayN };
+    return { gen, perTpl, total, short, lack, dayN, need };
   };
   // Without a number from the manager: each department gets the most people per shift that can be kept the same EVERY day under the rules.
   const dsh = g.deptShifts && typeof g.deptShifts === 'object' ? g.deptShifts : {};
@@ -427,12 +448,41 @@ async function genRoster(kv, g, cfg, staff, fixedChanges = []) {
   };
   const groups = new Map();
   for (const p of people) { const k = p.s.dept || 'No department'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
-  const gen = new Map(), perTplAll = new Map(); let total = 0; const shortages = [];
+  const gen = new Map(), lentD = new Map(), perTplAll = new Map(), results = []; let total = 0, lentN = 0; const shortages = [];
   for (const [dept, grp] of groups) {
     const T = shiftsFor(dept), { ps, res } = planFor(grp, T);
     res.gen.forEach((v, k) => gen.set(k, v)); res.perTpl.forEach((c, i) => perTplAll.set(T[i].name, (perTplAll.get(T[i].name) || 0) + c)); total += res.total;
-    res.lack.forEach((days, ti) => { if (days.length) shortages.push(`Shortage - ${dept}: ${T[ti].name} ` + (ps === 1 ? 'has nobody assigned' : `has fewer than ${ps} people`) + ` on ${days.length} of ${res.dayN} days` + (days.length <= 6 ? ' (' + days.map(fmt).join(', ') + ')' : '') + '.'); });
+    results.push({ dept, T, ps, res });
   }
+  // forced shifts that are worked in another department
+  for (const [k, d] of reqDept) { const [sid] = k.split('|'), p = people.find((x) => x.s.id === sid), dn = matchName(cfg.depts, d); if (p && dn && dn !== p.s.dept && gen.has(k)) lentD.set(k, Object.fromEntries(gen.get(k).map((t) => [t, dn]))); }
+  // when allowed: fill gaps in one department with free staff from other departments (never breaking rest or weekly limits)
+  if (crossOn) {
+    const planned = new Map(); for (const [k, tids] of gen) { const [sid, d] = k.split('|'); if (!planned.has(sid)) planned.set(sid, []); for (const tid of tids) { const t = tplById.get(tid); if (t) planned.get(sid).push(win(d, t)); } }
+    const allP = [...people, ...lenders], needs = [];
+    for (const r of results) for (const n of r.res.need) needs.push({ ...n, dept: r.dept, T: r.T, ref: n });
+    needs.sort((a, b) => a.d.localeCompare(b.d));
+    for (const nd of needs) {
+      const t = nd.T[nd.ti], w = win(nd.d, t), wk = mondayOf(nd.d);
+      for (let k = 0; k < nd.n; k++) {
+        let best = null, bestN = Infinity;
+        for (const p of allP) {
+          if (p.s.dept === nd.dept || p.leave.has(nd.d) || p.off.has(nd.d) || p.busy.has(nd.d) || gen.has(p.s.id + '|' + nd.d)) continue;
+          const mine = planned.get(p.s.id) || [], all = [...mine, ...p.fixed];
+          if (!all.every((q) => { const gap = w.st >= q.en ? w.st - q.en : q.st >= w.en ? q.st - w.en : -1; return gap >= restMs; })) continue;
+          if (maxWk && all.filter((q) => mondayOf(ymd(q.st)) === wk).length >= maxWk) continue;
+          if (mine.length < bestN) { best = p; bestN = mine.length; }
+        }
+        if (!best) break;
+        gen.set(best.s.id + '|' + nd.d, [t.id]); lentD.set(best.s.id + '|' + nd.d, { [t.id]: nd.dept }); best.busy.add(nd.d);
+        if (!planned.has(best.s.id)) planned.set(best.s.id, []); planned.get(best.s.id).push(w); nd.ref.filled++; lentN++; total++; perTplAll.set(t.name, (perTplAll.get(t.name) || 0) + 1);
+      }
+    }
+  }
+  for (const r of results) r.res.lack.forEach((days, ti) => {
+    const open = days.filter((d) => { const n = r.res.need.find((x) => x.ti === ti && x.d === d); return !n || n.filled < n.n; });
+    if (open.length) shortages.push(`Shortage - ${r.dept}: ${r.T[ti].name} ` + (r.ps === 1 ? 'has nobody assigned' : `has fewer than ${r.ps} people`) + ` on ${open.length} of ${r.res.dayN} days` + (open.length <= 6 ? ' (' + open.map(fmt).join(', ') + ')' : '') + '.');
+  });
   // double-check every person's final shifts against the rest rule and report conflicts
   const conflicts = [], mine = new Map();
   for (const [k, tids] of gen) { const [sid, d] = k.split('|'); if (!mine.has(sid)) mine.set(sid, []); for (const tid of tids) { const t = tplById.get(tid); if (t) mine.get(sid).push({ ...win(d, t), lab: t.name + ' ' + fmt(d) }); } }
@@ -440,12 +490,12 @@ async function genRoster(kv, g, cfg, staff, fixedChanges = []) {
     const list = [...(mine.get(p.s.id) || []), ...p.fixed.filter((x) => !x.forced)].sort((a, b) => a.st - b.st);
     for (let i = 1; i < list.length; i++) { const gap = list[i].st - list[i - 1].en; if (gap < restMs && conflicts.length < 10) conflicts.push(`Conflict - ${p.s.name}: ${list[i - 1].lab} then ${list[i].lab} leave only ${Math.max(0, Math.round(gap / 36e5))} h of rest` + (gap < 0 ? ' (overlap)' : '') + '. This comes from a request you made.'); }
   }
-  for (const [k, tids] of gen) { const [sid, dt] = k.split('|'); out.changes.push({ sid, dt, tids, mode: 'set' }); }
+  for (const [k, tids] of gen) { const [sid, dt] = k.split('|'); out.changes.push({ sid, dt, tids, mode: 'set', ...(lentD.has(k) ? { depts: lentD.get(k) } : {}) }); }
   for (const p of people) for (const d of p.had) if (!gen.has(p.s.id + '|' + d) && !p.leave.has(d)) out.changes.push({ sid: p.s.id, dt: d, tids: [], mode: 'set' });
   if (out.changes.length > 3000) { out.changes = []; problems.push('That would change more than 3000 days. Please ask for a shorter period or fewer people.'); return out; }
   problems.push(...conflicts, ...shortages);
   const cnts = people.map((p) => (mine.get(p.s.id) || []).length), restTxt = rest % 24 === 0 && rest > 0 ? rest / 24 + (rest === 24 ? ' day' : ' days') : rest + ' hours';
-  out.note = `Planned ${total} shifts for ${people.length} people, each department planned on its own (${[...perTplAll].map(([n, c]) => n + ' ' + c).join(', ')}). At least ${restTxt} between a person's shifts${maxWk ? ', at most ' + maxWk + ' shifts per week' : ''}. Each person works ${Math.min(...cnts)} to ${Math.max(...cnts)} shifts.` + (reqOff.size + reqShift.size ? ' Your personal requests were applied.' : '') + (shortages.length || conflicts.length ? ` I found ${shortages.length} staffing shortage${shortages.length === 1 ? '' : 's'} and ${conflicts.length} conflict${conflicts.length === 1 ? '' : 's'} (listed below).` : ' No shortages or conflicts found.') + ' Nothing is saved until you press Confirm.';
+  out.note = `Planned ${total} shifts for ${people.length} people, each department planned on its own (${[...perTplAll].map(([n, c]) => n + ' ' + c).join(', ')}). At least ${restTxt} between a person's shifts${maxWk ? ', at most ' + maxWk + ' shifts per week' : ''}. Each person works ${Math.min(...cnts)} to ${Math.max(...cnts)} shifts.` + (lentN ? ` ${lentN} shift${lentN === 1 ? '' : 's'} filled with staff from other departments (marked with an arrow to the department).` : '') + (reqOff.size + reqShift.size ? ' Your personal requests were applied.' : '') + (shortages.length || conflicts.length ? ` I found ${shortages.length} staffing shortage${shortages.length === 1 ? '' : 's'} and ${conflicts.length} conflict${conflicts.length === 1 ? '' : 's'} (listed below).` : ' No shortages or conflicts found.') + ' Nothing is saved until you press Confirm.';
   return out;
 }
 
@@ -486,7 +536,7 @@ async function monthSheet(kv, cfg, month, people, today, own) {
     for (let d = 1; d <= nDays; d++) {
       const date = `${month}-${String(d).padStart(2, '0')}`, list = asList(roster[s.id + '|' + date]), cell = days[d - 1] || (days[d - 1] = {});
       if (list.includes('LEAVE')) cell.l = 1;
-      const sh = list.filter((x) => x !== 'LEAVE').map((x) => tplName.get(x)).filter(Boolean); if (sh.length) cell.s = sh;
+      const dmap = roster['D|' + s.id + '|' + date] || {}, sh = list.filter((x) => x !== 'LEAVE' && tplName.get(x)).map((x) => tplName.get(x) + (dmap[x] ? ' → ' + dmap[x] : '')); if (sh.length) cell.s = sh;
     }
     return { id: s.id, name: s.name, dept: s.dept || '', des: s.designation || '', days: days.map((c) => (c && Object.keys(c).length ? c : 0)), h: Math.round(hours * 10) / 10 };
   });
@@ -500,7 +550,7 @@ async function collectBackup(kv, cfg, staff, me, tz, at = new Date()) {
   const first = mondayOf(ymd(t0 - 21 * 864e5)), weeks = Array.from({ length: 12 }, (_, i) => ymd(Date.parse(first + 'T00:00:00Z') + i * 7 * 864e5));
   const maps = await Promise.all(weeks.map((m) => readWeek(kv, m))), since = ymd(t0 - 45 * 864e5);
   const people = mgr ? staff : staff.filter((x) => x.id === me.id), ids = new Set(people.map((x) => x.id));
-  const roster = {}; weeks.forEach((m, i) => { const o = {}; for (const [k, v] of Object.entries(maps[i])) if (ids.has(k.split('|')[0])) o[k] = v; roster[m] = o; });
+  const roster = {}; weeks.forEach((m, i) => { const o = {}; for (const [k, v] of Object.entries(maps[i])) if (ids.has(k.startsWith('D|') ? k.split('|')[1] : k.split('|')[0])) o[k] = v; roster[m] = o; });
   let att = [], leaves = [];
   const toRow = (r, type, own) => { const q = r.key.split('/'), id = own ? q[1] : q[2], date = own ? q[2] : q[1], v = r.value; return { type, id, date, time: q[3].slice(0, 2) + ':' + q[3].slice(2), d: Number(q[4]), ...(v && typeof v === 'object' && v.lat != null ? { lat: v.lat, lng: v.lng } : {}) }; };
   if (mgr) {
@@ -516,14 +566,14 @@ async function collectBackup(kv, cfg, staff, me, tz, at = new Date()) {
 function buildBackupHtml(b) {
   const tplBy = new Map(b.tpl.map((t) => [t.id, t])), nm = new Map(b.staff.map((x) => [x.id, x]));
   const dn = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const cell = (list) => asList(list).map((id) => id === 'LEAVE' ? '<span class="lv">Leave</span>' : tplBy.get(id) ? `<span class="sh" style="background:${hesc(tplBy.get(id).color)}">${hesc(tplBy.get(id).name)}<small>${hesc(tplBy.get(id).start)}-${hesc(tplBy.get(id).end)}</small></span>` : '').join('');
+  const cell = (list, dm = {}) => asList(list).map((id) => id === 'LEAVE' ? '<span class="lv">Leave</span>' : tplBy.get(id) ? `<span class="sh" style="background:${hesc(tplBy.get(id).color)}">${hesc(tplBy.get(id).name)}<small>${hesc(tplBy.get(id).start)}-${hesc(tplBy.get(id).end)}${dm[id] ? ' &rarr; ' + hesc(dm[id]) : ''}</small></span>` : '').join('');
   const thisMon = mondayOf(b.today), groups = [...b.depts]; if (b.staff.some((x) => !b.depts.includes(x.dept))) groups.push('');
   const week = (mon) => {
     const days = Array.from({ length: 7 }, (_, i) => ymd(Date.parse(mon + 'T00:00:00Z') + i * 864e5)), map = b.roster[mon] || {};
     let h = `<h3 ${mon === thisMon ? 'id="thisweek"' : ''}>Week of ${dn(mon)}${mon === thisMon ? ' (this week)' : ''}</h3><div class="wrap"><table><thead><tr><th>Staff</th>${days.map((d) => `<th class="${d === b.today ? 'tod' : ''}">${dn(d)}</th>`).join('')}</tr></thead><tbody>`;
     for (const g of groups) {
       const rows = b.staff.filter((x) => (g ? x.dept === g : !b.depts.includes(x.dept)) && x.role !== 'master'); if (!rows.length) continue;
-      h += `<tr class="dept"><td colspan="8">${hesc(g || 'Unassigned')}</td></tr>` + rows.map((x) => `<tr><td class="nm">${hesc(x.name)}<small>${hesc(x.id)}</small></td>${days.map((d) => `<td>${cell(map[x.id + '|' + d])}</td>`).join('')}</tr>`).join('');
+      h += `<tr class="dept"><td colspan="8">${hesc(g || 'Unassigned')}</td></tr>` + rows.map((x) => `<tr><td class="nm">${hesc(x.name)}<small>${hesc(x.id)}</small></td>${days.map((d) => `<td>${cell(map[x.id + '|' + d], map['D|' + x.id + '|' + d])}</td>`).join('')}</tr>`).join('');
     }
     return h + '</tbody></table></div>';
   };
@@ -593,6 +643,14 @@ function applyDateHints(items, hint) {
   return changed ? r : null;
 }
 const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+// exact (any case) or one clearly closest name, so typos still work: "emergancy" = EMERGENCY, "nite shift" = NIGHT
+function matchName(names, raw) {
+  const q = normName(raw); if (!q) return null;
+  const ex = names.find((n) => normName(n) === q) || names.find((n) => q.split(' ').includes(normName(n))); if (ex) return ex;
+  const pre = (x, y) => { let i = 0; while (i < x.length && i < y.length && x[i] === y[i]) i++; return i; };
+  const sc = names.map((n) => { const nn = normName(n); return { n, d: lev(q, nn), pre: pre(q, nn) }; }).sort((a, b) => a.d - b.d), lim = q.length <= 4 ? 1 : 2;
+  return sc.length && (sc[0].d <= lim || (sc[0].pre >= 2 && sc[0].d <= 3)) && (!sc[1] || sc[1].d > sc[0].d) ? sc[0].n : null;
+}
 const NAME_STOP = new Set('the for and shift shifts night morning evening whole week next this from till until all give assign make put set clear remove add day days off month please everyone staff dept department leave not with that also only weekdays weekend weekends today tomorrow yesterday monday tuesday wednesday thursday friday saturday sunday mon tue wed thu fri sat sun january february march april may june july august september october november december jan feb mar apr jun jul aug sep oct nov dec his her their them yes you can are was will would could should rest other every each both than then into onto after before over under about same plus too very much more less like need want would does did has have had get got let one two three four five six seven eight nine ten who whom which what when where why how any some none'.split(' '));
 // finds staff whose name is close to a word in the request (typos, nicknames, different spellings, e.g. "ragini" = "ragni")
 function nameHints(msg, staff, cfg) {
@@ -612,6 +670,35 @@ function nameHints(msg, staff, cfg) {
   const text = found.map((h) => h.matches.length === 1 ? `"${h.tk}" = ${h.matches[0].name} (${h.matches[0].id})${h.exact ? '' : ' [spelling differs but this is the same person]'}` : `"${h.tk}" could be: ${h.matches.map((x) => x.name + ' (' + x.id + ')').join(' or ')} [ask which one]`).join('\n');
   return { found, text, people: found.flatMap((h) => h.matches) };
 }
+// words in the request that are close to a department or shift name ("emergancy", "nite", "morn")
+function termHints(msg, items, kind) {
+  const toks = [...new Set(normName(msg).split(' ').filter((w) => w.length >= 3 && !/^\d/.test(w)))].slice(0, 40), out = [];
+  for (const it of items) for (const w of normName(it).split(' ').filter((x) => x.length >= 3)) for (const tk of toks) {
+    if (tk === w) continue;
+    const d = lev(tk, w), lim = Math.min(w.length, tk.length) <= 4 ? 1 : 2;
+    if ((d <= lim && tk[0] === w[0]) || (tk.length >= 3 && w.startsWith(tk))) out.push(`"${tk}" = ${it} (${kind})`);
+  }
+  return [...new Set(out)].join('\n');
+}
+// who works where, who is on leave and who is free, for the next days (lets the assistant answer questions and find people to cover)
+async function rosterDigest(kv, cfg, staff, today, days = 8) {
+  const t0 = Date.parse(today + 'T00:00:00Z'), dates = Array.from({ length: days }, (_, i) => ymd(t0 + i * 864e5));
+  const roster = Object.assign({}, ...(await Promise.all([...new Set(dates.map(mondayOf))].map((m) => readWeek(kv, m)))));
+  const tplBy = new Map(cfg.tpl.map((t) => [t.id, t])), people = staff.filter((x) => x.role !== 'master'), lines = [];
+  const fmtMap = (m) => [...m].map(([d, n]) => `${d}[${n.join(', ')}]`).join(' ') || 'nobody';
+  for (const d of dates) {
+    const work = new Map(cfg.tpl.map((t) => [t.id, new Map()])), leave = [], free = new Map();
+    for (const x of people) {
+      const list = asList(roster[x.id + '|' + d]);
+      if (list.includes('LEAVE')) { leave.push(x.name); continue; }
+      const real = list.filter((t) => tplBy.has(t)), dm = roster['D|' + x.id + '|' + d] || {};
+      if (!real.length) { if (!free.has(x.dept)) free.set(x.dept, []); free.get(x.dept).push(x.name); continue; }
+      for (const tid of real) { const dept = dm[tid] || x.dept, g = work.get(tid); if (!g.has(dept)) g.set(dept, []); g.get(dept).push(x.name + (dm[tid] ? ' (from ' + x.dept + ')' : '')); }
+    }
+    lines.push(`${DAYS[new Date(d + 'T00:00:00Z').getUTCDay()]} ${d}: ` + cfg.tpl.map((t) => `${t.name}: ${fmtMap(work.get(t.id))}`).join(' | ') + (leave.length ? ` | LEAVE: ${leave.join(', ')}` : '') + ` | FREE (no shift): ${fmtMap(free)}`);
+  }
+  return lines.join('\n').slice(0, 7000);
+}
 function expandOps(ops, cfg, staff) {
   const changes = [], problems = [], tplBy = new Map();
   cfg.tpl.forEach((t) => { tplBy.set(t.name.toLowerCase(), t.id); tplBy.set(t.start + '-' + t.end, t.id); });
@@ -622,17 +709,18 @@ function expandOps(ops, cfg, staff) {
     const span = (Date.parse(to) - Date.parse(from)) / 864e5 + 1;
     if (span > 62) { problems.push('That covers more than 62 days. Please ask for a shorter period.'); continue; }
     const tids = []; let bad = false;
-    for (const nme of Array.isArray(op.shifts) ? op.shifts : []) { const id = tplBy.get(String(nme).trim().toLowerCase()); if (id) tids.push(id); else { problems.push('Unknown shift "' + clean(nme, 30) + '".'); bad = true; } }
+    for (const nme of Array.isArray(op.shifts) ? op.shifts : []) { const real = matchName(cfg.tpl.map((t) => t.name), nme), id = real ? tplBy.get(real.toLowerCase()) : tplBy.get(String(nme).trim().toLowerCase()); if (id) tids.push(id); else { problems.push('Unknown shift "' + clean(nme, 30) + '".'); bad = true; } }
     if (bad || (mode !== 'clear' && !tids.length)) { if (!bad) problems.push('No shift was named.'); continue; }
     let who = [];
     if (op.all === true) who = staff.filter((s) => s.role !== 'master');
-    else if (op.dept) { if (!cfg.depts.includes(op.dept)) { problems.push('Unknown department "' + clean(op.dept, 30) + '".'); continue; } who = staff.filter((s) => s.dept === op.dept && s.role !== 'master'); }
+    else if (op.dept) { const dn = matchName(cfg.depts, op.dept); if (!dn) { problems.push('Unknown department "' + clean(op.dept, 30) + '".'); continue; } who = staff.filter((s) => s.dept === dn && s.role !== 'master'); }
     else who = (Array.isArray(op.ids) ? op.ids : []).map((i) => byId.get(String(i))).filter(Boolean);
     if (!who.length) { problems.push('No matching staff member was found.'); continue; }
+    let workDept = ''; if (op.workDept && mode !== 'clear' && mode !== 'remove') { workDept = matchName(cfg.depts, op.workDept) || ''; if (!workDept) { problems.push('Unknown department "' + clean(op.workDept, 30) + '".'); continue; } }
     const wd = Array.isArray(op.weekdays) && op.weekdays.length ? new Set(op.weekdays.map((d) => String(d).slice(0, 3).toLowerCase())) : null;
     for (let i = 0; i < span; i++) {
       const dt = ymd(Date.parse(from) + i * 864e5); if (wd && !wd.has(DAYS[new Date(dt + 'T00:00:00Z').getUTCDay()])) continue;
-      for (const s of who) changes.push({ sid: s.id, dt, tids: mode === 'clear' ? [] : tids, mode: mode === 'clear' ? 'set' : mode });
+      for (const s of who) changes.push({ sid: s.id, dt, tids: mode === 'clear' ? [] : tids, mode: mode === 'clear' ? 'set' : mode, ...(workDept ? { workDept } : {}) });
     }
   }
   if (changes.length > 3000) return { changes: [], problems: ['That would change more than 3000 days at once. Please narrow it down.'] };
@@ -666,12 +754,16 @@ export async function handle({ kv, env, origin, send = sendMail, defer }, body) 
       const d = (dept === 'ALL' || (mgr && !dept)) ? '' : mgr ? clean(dept, 60) : (cfg.depts.includes(dept) ? dept : me.dept);
       const ids = d ? new Set(staff.filter((s) => s.dept === d).map((s) => s.id)) : null;
       let roster = await readWeek(kv, mon);
-      if (ids) Object.keys(roster).forEach((k) => { if (!ids.has(k.split('|')[0])) delete roster[k]; });
-      Object.keys(roster).forEach((k) => { roster[k] = asList(roster[k]); });
+      const keyId = (k) => (k.startsWith('D|') ? k.split('|')[1] : k.split('|')[0]), guestOf = new Set();
+      if (ids) {
+        for (const k of Object.keys(roster)) if (k.startsWith('D|') && Object.values(roster[k]).includes(d) && !ids.has(keyId(k))) guestOf.add(keyId(k));
+        Object.keys(roster).forEach((k) => { if (!ids.has(keyId(k)) && !guestOf.has(keyId(k))) delete roster[k]; });
+      }
+      Object.keys(roster).forEach((k) => { if (!k.startsWith('D|')) roster[k] = asList(roster[k]); });
       const cur = mondayOf(today);
       const own = await Promise.all([-7, 0, 7, 14].map((o) => kv.get('roster/' + ymd(Date.parse(cur + 'T00:00:00Z') + o * 864e5) + '/' + shardOf(me.id))));
-      own.filter(Boolean).forEach((b) => Object.keys(b).forEach((k) => { if (k.startsWith(me.id + '|')) roster[k] = asList(b[k]); }));
-      const list = mgr || !ids ? staff : staff.filter((s) => s.id === me.id || ids.has(s.id));
+      own.filter(Boolean).forEach((b) => Object.keys(b).forEach((k) => { if (k.startsWith(me.id + '|')) roster[k] = asList(b[k]); else if (k.startsWith('D|' + me.id + '|')) roster[k] = b[k]; }));
+      const list = mgr || !ids ? staff : staff.filter((s) => s.id === me.id || ids.has(s.id) || guestOf.has(s.id));
       const out = {
         me: me.id, today, week: mon, dept: d || '', depts: cfg.depts, tpl: cfg.tpl, zone: cfg.zone, roster,
         staff: list.map((s) => ({ id: s.id, name: s.name, role: s.role, designation: s.designation || '', dept: s.dept, ...(mgr ? { email: s.email || '' } : {}), ...(s.buzzer ? { buzzer: true } : {}) })),
@@ -781,7 +873,10 @@ export async function handle({ kv, env, origin, send = sendMail, defer }, body) 
         if (chosen.length !== want.length) fail(400, 'Unknown shift.');
         const k = 'roster/' + mondayOf(dt) + '/' + shardOf(s.id), part = (await kv.get(k)) || {};
         if (asList(part[s.id + '|' + dt]).includes('LEAVE') && !isMaster) fail(403, 'This day is approved leave. Only the Master Admin can change it.');
+        const dm = {};
+        if (p.depts && typeof p.depts === 'object') for (const t of chosen) { const v = p.depts[t.id]; if (!v) continue; const real = matchName(cfg.depts, v); if (!real) fail(400, 'Unknown department.'); if (real !== s.dept) dm[t.id] = real; }
         if (chosen.length) part[s.id + '|' + dt] = chosen.map((t) => t.id); else delete part[s.id + '|' + dt];
+        if (chosen.length && Object.keys(dm).length) part['D|' + s.id + '|' + dt] = dm; else delete part['D|' + s.id + '|' + dt];
         await kv.set(k, part);
         return ok({ ok: true });
       }
@@ -1072,7 +1167,7 @@ export async function handle({ kv, env, origin, send = sendMail, defer }, body) 
         const r = await resolveChanges(kv, cfg, byId, list); await applyRows(kv, r.rows);
         const note = clean(p.note, 160);
         if (r.rows.length) await log(me.name, p.source === 'ai' ? `AI assistant: "${note}" - ${r.rows.length} roster changes` : p.source === 'undo' ? `Undid ${r.rows.length} roster changes` : `Roster import (${note || 'pasted text'}): ${r.rows.length} roster changes`);
-        return reply({ applied: r.rows.length, noop: r.noop, problems: r.problems.slice(0, 20), undo: r.rows.map((x) => ({ sid: x.sid, dt: x.dt, tids: x.before, mode: 'set' })) });
+        return reply({ applied: r.rows.length, noop: r.noop, problems: r.problems.slice(0, 20), undo: r.rows.map((x) => ({ sid: x.sid, dt: x.dt, tids: x.before, depts: x.beforeDepts, mode: 'set' })) });
       }
       case 'aiPlan': {
         needMgr(); const msg = clean(p.message, 2000); if (!msg) fail(400, 'Type a request first.');
@@ -1083,8 +1178,9 @@ export async function handle({ kv, env, origin, send = sendMail, defer }, body) 
         const wl = [...words], pool = staff, nh = nameHints(msg, staff, cfg), dh = dateHints(msg, today), near = new Set(nh.people.map((x) => x.id));
         const cand = (pool.length <= 60 ? pool : pool.filter((s) => near.has(s.id) || normName(s.name).split(' ').some((w) => words.has(w) || (w.length >= 4 && wl.some((x) => x.length >= 4 && x.slice(0, 4) === w.slice(0, 4)))))).slice(0, 40);
         const user = `TODAY: ${DAYS[new Date(today + 'T00:00:00Z').getUTCDay()]} ${today}\nCALENDAR: ${cal}\nSHIFTS: ${cfg.tpl.map((t) => `${t.name} (${t.start}-${t.end})`).join('; ')}\nDEPARTMENTS: ${cfg.depts.join('; ')}\nCANDIDATES (id | name | department):\n${cand.map((s) => `${s.id} | ${s.name} | ${s.dept}`).join('\n') || '(none matched)'}\n${nh.text ? 'NAME HINTS (worked out by the server, spelling mistakes allowed):\n' + nh.text + '\n' : ''}${dh.text ? 'RESOLVED DATES (exact): ' + dh.text + '\n' : ''}${hist ? 'RECENT CONVERSATION:\n' + hist + '\n' : ''}REQUEST: ${msg}`;
-        const strong = msg.length > 140 || /\b(everyone|all staff|each|every|rest|rotate|balanced|fair|department|dept|except|whole|entire|month|roster for)\b/i.test(msg);
-        const out = await callAI(env, PLAN_SYSTEM, user, strong ? 16000 : 8500, strong);
+        const snap = await rosterDigest(kv, cfg, staff, today), th = [termHints(msg, cfg.depts, 'department'), termHints(msg, cfg.tpl.map((t) => t.name), 'shift')].filter(Boolean).join('\n');
+        const strong = msg.length > 140 || /\b(everyone|all staff|each|every|rest|rotate|balanced|fair|department|dept|except|whole|entire|month|roster for|who|free|cover|available|borrow|float|other department|another department)\b/i.test(msg);
+        const out = await callAI(env, PLAN_SYSTEM, user + (th ? '\nDEPARTMENT AND SHIFT HINTS (spelling fixed by the server):\n' + th : '') + '\nROSTER SNAPSHOT (next 8 days; FREE = no shift that day; "(from X)" = lent from another department):\n' + snap, strong ? 16000 : 8500, strong);
         let reply0 = clean(out && out.reply, 500);
         const fixedRange = out ? applyDateHints([...(Array.isArray(out.ops) ? out.ops : []), out.gen && typeof out.gen === 'object' ? out.gen : null], dh) : null;
         if (fixedRange) { const nd = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); reply0 = `Understood as the whole period: ${nd(fixedRange.from)} to ${nd(fixedRange.to)} (${(Date.parse(fixedRange.to) - Date.parse(fixedRange.from)) / 864e5 + 1} days).`; }
@@ -1093,12 +1189,12 @@ export async function handle({ kv, env, origin, send = sendMail, defer }, body) 
           const g = await genRoster(kv, out.gen, cfg, staff, exg.changes); g.problems.unshift(...exg.problems);
           if (!g.changes.length) return ok({ reply: reply0 || 'I could not build that roster.', problems: g.problems, preview: null, changes: [] });
           const r = await resolveChanges(kv, cfg, byId, g.changes);
-          return ok({ reply: [reply0, g.note].filter(Boolean).join(' '), preview: previewOf(r.rows, r.noop, [...g.problems, ...r.problems], cfg, byId), changes: r.rows.map((x) => ({ sid: x.sid, dt: x.dt, tids: x.after, mode: 'set' })) });
+          return ok({ reply: [reply0, g.note].filter(Boolean).join(' '), preview: previewOf(r.rows, r.noop, [...g.problems, ...r.problems], cfg, byId), changes: r.rows.map((x) => ({ sid: x.sid, dt: x.dt, tids: x.after, depts: x.depts, mode: 'set' })) });
         }
         const ex = expandOps(Array.isArray(out && out.ops) ? out.ops.slice(0, 10) : [], cfg, staff);
         if (!ex.changes.length) return ok({ reply: reply0 || 'I could not work out a change from that. Please say which person, which shift and which dates.', problems: ex.problems, preview: null, changes: [] });
         const r = await resolveChanges(kv, cfg, byId, ex.changes);
-        return ok({ reply: reply0, preview: previewOf(r.rows, r.noop, [...ex.problems, ...r.problems], cfg, byId), changes: r.rows.map((x) => ({ sid: x.sid, dt: x.dt, tids: x.after, mode: 'set' })) });
+        return ok({ reply: reply0, preview: previewOf(r.rows, r.noop, [...ex.problems, ...r.problems], cfg, byId), changes: r.rows.map((x) => ({ sid: x.sid, dt: x.dt, tids: x.after, depts: x.depts, mode: 'set' })) });
       }
       case 'aiParse': {
         needMgr(); const text = String(p.text || '').slice(0, 6000); if (!text.trim()) fail(400, 'There is no text to read.');
@@ -1133,14 +1229,14 @@ export async function runReminders({ kv, env, send = sendMail, at = new Date(), 
     const stage = diff >= -30 * 6e4 && diff < -20 * 6e4 ? 'soon' : diff >= 0 && diff < 15 * 6e4 ? 'start' : null;
     if (!stage) continue;
     const k = `${s.id}|${date}|${t.id}|${stage}`; if (sentMap[date][k]) continue;
-    due.push({ s, date, stage, k });
+    due.push({ s, date, stage, k, at: (roster['D|' + s.id + '|' + date] || {})[tid] || '' });
   }
   const logs = []; let sent = 0;
   const entry = (msg) => logs.push({ ts: Date.now(), t: stamp(tz, at), who: 'System', msg });
   for (let i = 0; i < due.length && Date.now() - t0 < budgetMs; i += 8) {
-    await Promise.all(due.slice(i, i + 8).map(async ({ s, date, stage, k }) => {
+    await Promise.all(due.slice(i, i + 8).map(async ({ s, date, stage, k, at: where }) => {
       sentMap[date][k] = Date.now();
-      await pushUsers(kv, env, [s.id], stage === 'soon' ? { title: 'Shift starts in about 30 minutes', body: 'Get ready and clock in at the hospital.', url: '/', tag: 'shift-' + date + '-' + k.split('|')[2] } : { title: 'Your shift has started', body: 'Please clock in at the hospital.', url: '/', tag: 'shift-' + date + '-' + k.split('|')[2] }, { ttl: 1800, urgency: 'high', site: (env.SITE_URL || cfg.site || '') });
+      await pushUsers(kv, env, [s.id], stage === 'soon' ? { title: 'Shift starts in about 30 minutes', body: where ? `Report to the ${where} department. Get ready and clock in.` : 'Get ready and clock in at the hospital.', url: '/', tag: 'shift-' + date + '-' + k.split('|')[2] } : { title: 'Your shift has started', body: where ? `Please clock in and report to the ${where} department.` : 'Please clock in at the hospital.', url: '/', tag: 'shift-' + date + '-' + k.split('|')[2] }, { ttl: 1800, urgency: 'high', site: (env.SITE_URL || cfg.site || '') });
       // Shift reminders are phone notifications only. The only email the app sends is the welcome email with the login ID and password.
     }));
   }
