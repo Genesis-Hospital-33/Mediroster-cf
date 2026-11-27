@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>MediRoster – Hospital Workforce Portal</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" type="image/png" href="/logo-192.png">
+<link rel="apple-touch-icon" href="/logo-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MediRoster">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="util">*,::before,::after{box-sizing:border-box;border:0 solid #e2e8f0}html{line-height:1.5;-webkit-text-size-adjust:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}body{margin:0;line-height:inherit}h1,h2,h3,p,hr,blockquote{margin:0}h1,h2,h3{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,select,textarea{font-family:inherit;font-size:100%;line-height:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button{background:transparent;cursor:pointer;-webkit-appearance:button}button:disabled{cursor:default;opacity:.6}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}img,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]{display:none}
+.p-1{padding:0.25rem}
+.p-2{padding:0.5rem}
+.p-3{padding:0.75rem}
+.p-4{padding:1rem}
+.p-5{padding:1.25rem}
+.p-6{padding:1.5rem}
+.p-8{padding:2rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.my-10{margin-top:2.5rem;margin-bottom:2.5rem}
+.px-1{padding-left:0.25rem;padding-right:0.25rem}
+.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}
+.px-2{padding-left:0.5rem;padding-right:0.5rem}
+.px-3{padding-left:0.75rem;padding-right:0.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}
+.py-1{padding-top:0.25rem;padding-bottom:0.25rem}
+.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
+.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}
+.py-3{padding-top:0.75rem;padding-bottom:0.75rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.py-7{padding-top:1.75rem;padding-bottom:1.75rem}
+.\!p-1{padding:0.25rem!important}
+.\!py-1{padding-top:0.25rem!important;padding-bottom:0.25rem!important}
+.\!w-72{width:18rem!important}
+.\!w-auto{width:auto!important}
+.-right-1\.5{right:-0.375rem}
+.-top-1\.5{top:-0.375rem}
+.-translate-x-1\/2{transform:translateX(-50%)}
+.absolute{position:absolute}
+.align-middle{vertical-align:middle}
+.align-top{vertical-align:top}
+.bg-amber-100{background-color:#fef3c7}
+.bg-amber-50{background-color:#fffbeb}
+.bg-blue-100{background-color:#dbeafe}
+.bg-blue-50{background-color:#eff6ff}
+.bg-blue-50\/60{background-color:rgb(239 246 255/0.6)}
+.bg-blue-700{background-color:#1d4ed8}
+.bg-emerald-100{background-color:#d1fae5}
+.bg-emerald-50{background-color:#ecfdf5}
+.bg-emerald-600{background-color:#059669}
+.bg-red-100{background-color:#fee2e2}
+.bg-red-50{background-color:#fef2f2}
+.bg-red-600{background-color:#dc2626}
+.bg-slate-100{background-color:#f1f5f9}
+.bg-slate-200{background-color:#e2e8f0}
+.bg-slate-400{background-color:#94a3b8}
+.bg-slate-50{background-color:#f8fafc}
+.bg-slate-700{background-color:#334155}
+.bg-slate-900{background-color:#0f172a}
+.bg-white{background-color:#fff}
+.border{border-width:1px}
+.border-2{border-width:2px}
+.border-amber-200{border-color:#fde68a}
+.border-amber-300{border-color:#fcd34d}
+.border-blue-200{border-color:#bfdbfe}
+.border-blue-300{border-color:#93c5fd}
+.border-blue-700{border-color:#1d4ed8}
+.border-dashed{border-style:dashed}
+.border-emerald-300{border-color:#6ee7b7}
+.border-red-200{border-color:#fecaca}
+.border-red-300{border-color:#fca5a5}
+.border-slate-100{border-color:#f1f5f9}
+.border-slate-200{border-color:#e2e8f0}
+.border-slate-300{border-color:#cbd5e1}
+.border-t{border-top-width:1px}
+.border-t-2{border-top-width:2px}
+.bottom-4{bottom:1rem}
+.divide-slate-100 > :not([hidden]) ~ :not([hidden]){border-color:#f1f5f9}
+.divide-y > :not([hidden]) ~ :not([hidden]){border-top-width:1px}
+.fixed{position:fixed}
+.flex{display:flex}
+.flex-col{flex-direction:column}
+.flex-wrap{flex-wrap:wrap}
+.font-bold{font-weight:700}
+.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.font-normal{font-weight:400}
+.font-semibold{font-weight:600}
+.gap-2{gap:0.5rem}
+.gap-3{gap:0.75rem}
+.gap-4{gap:1rem}
+.gap-5{gap:1.25rem}
+.grid{display:grid}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grow{flex-grow:1}
+.h-10{height:2.5rem}
+.h-11{height:2.75rem}
+.h-3{height:0.75rem}
+.hidden{display:none}
+.inline-block{display:inline-block}
+.items-center{align-items:center}
+.items-end{align-items:flex-end}
+.justify-between{justify-content:space-between}
+.justify-center{justify-content:center}
+.justify-end{justify-content:flex-end}
+.leading-tight{line-height:1.25}
+.left-0{left:0}
+.left-1\/2{left:50%}
+.max-h-\[75vh\]{max-height:75vh}
+.max-w-7xl{max-width:80rem}
+.max-w-\[85\%\]{max-width:85%}
+.max-w-\[90vw\]{max-width:90vw}
+.max-w-\[95\%\]{max-width:95%}
+.max-w-lg{max-width:32rem}
+.max-w-md{max-width:28rem}
+.max-w-xl{max-width:36rem}
+.mb-1{margin-bottom:0.25rem}
+.mb-2{margin-bottom:0.5rem}
+.mb-3{margin-bottom:0.75rem}
+.min-h-screen{min-height:100vh}
+.min-w-\[104px\]{min-width:104px}
+.min-w-\[120px\]{min-width:120px}
+.min-w-\[150px\]{min-width:150px}
+.min-w-\[170px\]{min-width:170px}
+.min-w-\[200px\]{min-width:200px}
+.min-w-\[220px\]{min-width:220px}
+.ml-1{margin-left:0.25rem}
+.mr-2{margin-right:0.5rem}
+.mt-1{margin-top:0.25rem}
+.mt-2{margin-top:0.5rem}
+.mt-3{margin-top:0.75rem}
+.mt-4{margin-top:1rem}
+.overflow-hidden{overflow:hidden}
+.overflow-x-auto{overflow-x:auto}
+.overflow-y-auto{overflow-y:auto}
+.pb-1{padding-bottom:0.25rem}
+.pr-2{padding-right:0.5rem}
+.pr-3{padding-right:0.75rem}
+.pt-1{padding-top:0.25rem}
+.pt-3{padding-top:0.75rem}
+.relative{position:relative}
+.right-0{right:0}
+.ring-2{box-shadow:0 0 0 2px var(--r,#3b82f6)}
+.ring-blue-600{--r:#2563eb}
+.rounded-2xl{border-radius:1rem}
+.rounded-full{border-radius:9999px}
+.rounded-lg{border-radius:.5rem}
+.rounded-md{border-radius:.375rem}
+.rounded-xl{border-radius:.75rem}
+.shadow-2xl{box-shadow:0 25px 50px -12px rgb(0 0 0/.25)}
+.shadow-xl{box-shadow:0 20px 25px -5px rgb(0 0 0/.1),0 8px 10px -6px rgb(0 0 0/.1)}
+.space-y-1 > :not([hidden]) ~ :not([hidden]){margin-top:0.25rem}
+.space-y-2 > :not([hidden]) ~ :not([hidden]){margin-top:0.5rem}
+.space-y-3 > :not([hidden]) ~ :not([hidden]){margin-top:0.75rem}
+.space-y-4 > :not([hidden]) ~ :not([hidden]){margin-top:1rem}
+.sticky{position:sticky}
+.table{display:table}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-\[11px\]{font-size:11px}
+.text-amber-700{color:#b45309}
+.text-amber-800{color:#92400e}
+.text-amber-900{color:#78350f}
+.text-blue-700{color:#1d4ed8}
+.text-blue-800{color:#1e40af}
+.text-blue-900{color:#1e3a8a}
+.text-center{text-align:center}
+.text-emerald-700{color:#047857}
+.text-emerald-800{color:#065f46}
+.text-emerald-900{color:#064e3b}
+.text-left{text-align:left}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-red-700{color:#b91c1c}
+.text-red-800{color:#991b1b}
+.text-right{text-align:right}
+.text-slate-100{color:#f1f5f9}
+.text-slate-300{color:#cbd5e1}
+.text-slate-400{color:#94a3b8}
+.text-slate-500{color:#64748b}
+.text-slate-600{color:#475569}
+.text-slate-700{color:#334155}
+.text-slate-900{color:#0f172a}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-white{color:#fff}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-xs{font-size:.75rem;line-height:1rem}
+.top-12{top:3rem}
+.top-3{top:0.75rem}
+.tracking-wide{letter-spacing:.025em}
+.underline{text-decoration-line:underline}
+.uppercase{text-transform:uppercase}
+.w-11{width:2.75rem}
+.w-3{width:0.75rem}
+.w-4{width:1rem}
+.w-56{width:14rem}
+.w-96{width:24rem}
+.w-\[92vw\]{width:92vw}
+.w-full{width:100%}
+.whitespace-nowrap{white-space:nowrap}
+.z-50{z-index:50}
+@media(min-width:640px){.sm\:col-span-2{grid-column:span 2/span 2}.sm\:col-span-4{grid-column:span 4/span 4}.sm\:col-span-5{grid-column:span 5/span 5}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:768px){}
+@media(min-width:1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:p-14{padding:3.5rem}.lg\:p-6{padding:1.5rem}.lg\:text-4xl{font-size:2.25rem;line-height:2.5rem}}
+.hover\:bg-blue-50:hover{background-color:#eff6ff}
+.hover\:bg-red-50:hover{background-color:#fef2f2}
+.hover\:bg-slate-100:hover{background-color:#f1f5f9}.text-\[10px\]{font-size:10px}.bg-amber-50\/60{background-color:rgb(255 251 235/.6)}.pb-1\.5{padding-bottom:.375rem}.text-amber-800{color:#92400e}.text-amber-700{color:#b45309}.bg-amber-50{background-color:#fffbeb}</style>
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{background:#f1f5f9;color:#0f172a;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}button{touch-action:manipulation}.btn{background:#1d4ed8;color:#fff;border-radius:.5rem;padding:.55rem 1rem;font-weight:600}.btn:hover{background:#1e40af}.btn2{border:1px solid #cbd5e1;background:#fff;border-radius:.5rem;padding:.45rem .8rem;font-weight:500}.btn2:hover{background:#f1f5f9}.inp{border:1px solid #cbd5e1;border-radius:.5rem;padding:.55rem .75rem;width:100%;background:#fff;color:#0f172a}.card{background:#fff;border:1px solid #e2e8f0;border-radius:.75rem}@media print{header,.topbar,#drawer,#scrim,#pop,#toast,#banner,.noprint{display:none!important}body{background:#fff}}:root{--hdr:52px}
+.topbar{position:sticky;top:0;z-index:40;height:52px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#0f172a;color:#fff}
+.topbar .ttl{flex:1;font-weight:700;font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{position:relative;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;color:#fff}
+.ib:active{background:#1e293b}
+.ib svg,.ib2 svg,.mi svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef4444}
+.dot.abs{position:absolute;top:7px;right:7px;width:12px;height:12px;border:2px solid #0f172a}
+#scrim{position:fixed;inset:0;background:rgba(15,23,42,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:min(84vw,320px);background:#fff;z-index:61;transform:translateX(-102%);transition:transform .22s ease;display:flex;flex-direction:column;box-shadow:0 0 30px rgba(0,0,0,.25);padding-top:env(safe-area-inset-top,0px)}
+body.menu-open #scrim{opacity:1;pointer-events:auto}body.menu-open #drawer{transform:none}
+.dhead{display:flex;align-items:center;gap:12px;padding:20px 16px;background:#eaf4ff}
+.av{width:44px;height:44px;border-radius:50%;background:#3b82c4;color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.av.grp{background:#0f766e}.av svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dname{font-weight:700;font-size:17px}.dsub{font-size:12px;color:#64748b}
+.dlist{flex:1;overflow-y:auto;padding:6px 10px}
+.mi{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:13px 12px;border-radius:10px;font-size:16px;color:#334155}
+.mi.on{background:#f1f5f9;font-weight:600}.mi span{flex:1}
+.cnt{background:#d97706;color:#fff;border-radius:999px;font-size:12px;padding:1px 8px}
+.dlist hr{border:0;border-top:1px solid #e2e8f0;margin:6px 4px}
+.dfoot{padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #e2e8f0}
+.ver{text-align:right;color:#94a3b8;font-size:12px;padding:4px 12px}
+.chatmain{display:flex;flex-direction:column;height:calc(100vh - 52px);height:calc(100dvh - 52px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-width:760px;margin:0 auto;background:#fff;overflow:hidden}
+.chhead,.rhead{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #e2e8f0;background:#fff;flex:none}
+.ctitle{flex:1;font-size:20px;font-weight:700}
+.newbtn{display:flex;align-items:center;gap:6px;background:#1d4ed8;color:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
+.newbtn svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.ib2{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:#475569;flex:none}
+.clist{flex:1;overflow-y:auto}
+.crow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid #f1f5f9}
+.crow:active{background:#f1f5f9}
+.cmid{flex:1;min-width:0}.cmid b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmid small{display:block;color:#64748b;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cempty{padding:24px;text-align:center;color:#94a3b8;font-size:14px}
+.msgs{flex:1;overflow-y:auto;padding:10px 10px 4px;background:#eef2f7;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.row{display:flex;margin:3px 0}.row.me{justify-content:flex-end}
+.bub{max-width:82%;padding:7px 10px 4px;border-radius:16px;border-top-left-radius:4px;background:#fff;box-shadow:0 1px 1px rgba(0,0,0,.06);font-size:15px;line-height:1.35;word-break:break-word}
+.row.me .bub{background:#1d4ed8;color:#fff;border-top-left-radius:16px;border-top-right-radius:4px}
+.who{font-size:12px;font-weight:700;color:#0f766e;margin-bottom:2px}
+.txt{white-space:pre-wrap}
+.tm{font-size:11px;opacity:.65;text-align:right;margin-top:2px}.tm .del{text-decoration:underline;margin-left:6px}
+.mimg{display:block;width:240px;max-width:100%;border-radius:10px;margin-bottom:4px;cursor:zoom-in;background:#cbd5e1;min-height:60px;object-fit:cover}
+.mv{display:block;width:260px;max-width:100%;border-radius:10px;margin-bottom:4px;background:#000}
+.gone{font-size:13px;font-style:italic;opacity:.7;padding:6px 2px}
+.dsep{text-align:center;margin:10px 0 6px}.dsep span{background:#dbe3ee;color:#475569;font-size:12px;padding:2px 10px;border-radius:999px}
+.row.tmp .bub{opacity:.6}
+.comp{display:flex;align-items:flex-end;gap:6px;padding:8px;border-top:1px solid #e2e8f0;background:#fff;flex:none}
+.comp textarea{flex:1;border:1px solid #cbd5e1;border-radius:20px;padding:9px 14px;resize:none;max-height:110px;line-height:1.3;font-size:16px;background:#f8fafc;min-width:0}
+.send{width:42px;height:42px;border-radius:50%;background:#1d4ed8;display:grid;place-items:center;flex:none}
+.send svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.send:disabled{background:#94a3b8}
+.attbar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid #e2e8f0;background:#f8fafc;flex:none}
+.attbar img{width:48px;height:48px;object-fit:cover;border-radius:8px}.attbar .vid{width:48px;height:48px;border-radius:8px;background:#1e293b;display:grid;place-items:center;color:#fff}
+.npad{padding:10px 12px;flex:none}
+.buzzbtn{display:flex;align-items:center;gap:6px;background:#1d4ed8;color:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;flex:none}.buzzbtn svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sheet{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:70;display:flex;align-items:flex-end;justify-content:center}
+.sheetbox{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow-y:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid #cbd5e1;background:#f8fafc;border-radius:999px;padding:7px 12px;font-size:14px}.chip:active{background:#dbeafe;border-color:#93c5fd}
+.bigbuzz{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px;background:#dc2626;color:#fff;border-radius:14px;padding:15px;font-size:18px;font-weight:700}.bigbuzz svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bigbuzz:disabled{background:#94a3b8}
+#buzzov{position:fixed;inset:0;z-index:95;background:linear-gradient(160deg,#991b1b,#dc2626);display:grid;place-items:center;padding:24px;animation:bzp 1s ease-in-out infinite alternate}
+@keyframes bzp{from{filter:brightness(1)}to{filter:brightness(1.25)}}
+.bzcard{text-align:center;color:#fff;max-width:420px;width:100%}.bzicon{width:96px;height:96px;margin:0 auto 18px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}.bzicon svg{width:52px;height:52px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bzname{font-size:26px;font-weight:800;line-height:1.2}.bzsub{font-size:18px;opacity:.9;margin-top:4px}.bzmsg{margin-top:18px;background:rgba(0,0,0,.25);border-radius:14px;padding:14px;font-size:20px;font-weight:600}
+.bzok{margin-top:28px;width:100%;background:#fff;color:#991b1b;border-radius:14px;padding:15px;font-size:18px;font-weight:800}
+.langsw{display:flex;gap:6px;padding:6px 10px}.langsw button{flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:7px;font-weight:600;font-size:14px;color:#334155;background:#fff}.langsw .on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.mst{border-collapse:collapse;width:max-content;min-width:100%;font-size:11px}.mst th,.mst td{border:1px solid #cbd5e1;text-align:center;padding:2px 3px;min-width:30px;line-height:1.15}.mst th{background:#f1f5f9;font-weight:600}.mst th.sun{color:#b91c1c}
+.mst .nm{text-align:left;min-width:150px;position:sticky;left:0;background:#fff}.mst th.nm{background:#f1f5f9}.mst .nm span{color:#64748b;font-size:10px;font-weight:400}
+.mst .p{background:#dcfce7}.mst .a{background:#fee2e2;color:#b91c1c;font-weight:700}.mst .l{background:#fef3c7;color:#92400e;font-weight:700}.mst .f{color:#94a3b8}.mst .o{background:#f8fafc}.mst .miss{color:#dc2626;font-weight:700}.mst .t{font-weight:700;background:#f1f5f9}
+.mshead{display:flex;flex-direction:column;gap:2px;margin:6px 2px}.mstitle{font-size:18px;font-weight:800}.mslegend{font-size:11px;color:#475569;margin:6px 2px}.ponly{display:none}
+#savedv{position:fixed;inset:0;z-index:96;background:#fff;display:flex;flex-direction:column}.svbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:#0f172a;color:#fff;flex:none;font-size:14px}#savedv iframe{flex:1;border:0;width:100%}
+@media print{.ponly{display:block}.mssign{display:flex!important;justify-content:space-between;margin-top:26px;font-size:12px}body.print-ms main>*{display:none!important}body.print-ms main>#mssheet{display:block!important}body.print-ms main{padding:0!important;max-width:none!important}.mst{font-size:7px}.mst th,.mst td{padding:1px;min-width:0}.mst .nm{min-width:90px;position:static}.card{box-shadow:none!important}}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:80;display:grid;place-items:center}#viewer img{max-width:100%;max-height:100%;object-fit:contain}
+</style>
+</head><body>
+<div id="app"><div class="p-8 text-slate-500">Loading…</div></div>
+<div id="pop" class="fixed hidden z-50 bg-white border border-slate-300 rounded-xl shadow-xl p-2 w-56"></div>
+<div id="banner" class="fixed top-3 left-1/2 -translate-x-1/2 hidden z-50 bg-blue-700 text-white rounded-xl shadow-2xl px-5 py-4 max-w-lg w-[92vw]"></div>
+<div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 hidden z-50 bg-slate-900 text-white text-sm rounded-lg px-4 py-3 max-w-md text-center"></div>
+<script>
+const API='/api',TK='mediroster_token_v3';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(d,n)=>{d=new Date(d);d.setDate(d.getDate()+n);return d};
+const fmtD=d=>new Date(d+'T00:00').toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
+const monday=d=>{d=new Date(d);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
+let db=null,user=null,token=null,screen='login',setupUser=null,note=null,tab=null,ws=monday(new Date()),loc={mode:'gps',status:'idle'},bell=false,pingIv=null,leaveData=null,chat=[],chatBusy=false,lastUndo=null,imp={step:'start',mode:'set',blank:'keep',ai:false,pasted:[],busy:false,msg:'',fileName:'',proposed:[],problems:[],preview:null,src:null,raw:[]},poll=null,tk=null,vis=false,rdept='',sq='',spage=0,stat={},attDate='',attRows=null,lastFetch=0;
+try{token=localStorage.getItem(TK)}catch(e){}
+async function api(action,payload,quiet){
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,payload:{week:iso(ws),dept:rdept,...(payload||{})},token})});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&token&&action!=='login'&&action!=='setup'){dropSession();throw new Error(j.error||'Your session expired. Please sign in again.')}
+  if(!r.ok)throw new Error(j.error||('Request failed ('+r.status+')'));
+  if(j.renew){token=j.renew;try{localStorage.setItem(TK,token)}catch(e){}}
+  if(j.state){db=j.state;user=db.staff.find(x=>x.id===db.me)||null;stat={};lastFetch=Date.now()}
+  return j}catch(e){if(!quiet)toast(e.message);throw e}}
+async function refresh(){try{await api('state')}catch(e){}render()}
+async function go(n){ws=addDays(ws,n);await refresh()}
+async function goToday(){ws=monday(new Date(today()+'T00:00'));await refresh()}
+async function setDept(v){rdept=v;await refresh()}
+function initView(){rdept=user.role==='worker'?user.dept:(db.staff.length>60&&db.depts[0]?db.depts[0]:'');ws=monday(new Date(db.today+'T00:00'));sq='';spage=0;stat={};attRows=null;attDate=''}
+async function enter(){tab=tabsFor(user.role)[0][0];initView();if(iso(ws)!==db.week||rdept!==db.dept)await refresh();else render();startPolling();tick();chatPing();pushInit();setTimeout(()=>refreshPack(false),5000)}
+function dropSession(){pushOn=false;pushAsk=false;clearInterval(poll);clearInterval(tk);clearInterval(pingIv);stopChatPoll();chatReset();token=null;user=null;db=null;note=null;bell=false;try{localStorage.removeItem(TK);localStorage.removeItem('mr_pack')}catch(e){}document.getElementById('banner').classList.add('hidden');screen='login';loginView()}
+const today=()=>(db&&db.today)||iso(new Date());
+const tplOf=id=>db.tpl.find(t=>t.id===id);
+const isMgr=()=>user&&(user.role==='master'||user.role==='admin');
+const $v=id=>document.getElementById(id).value;
+/* ---------- LANGUAGE (English / Hindi): the screen text is translated after each draw; names and chat messages are never changed ---------- */
+let lang=(()=>{try{return localStorage.getItem('mr_lang')==='hi'?'hi':'en'}catch(e){return 'en'}})();
+const LOC=()=>lang==='hi'?'hi-IN':'en-GB';
+const HI={"Upload your roster, or paste it":"अपना रोस्टर अपलोड करें या पेस्ट करें","Match what I could not recognise":"जो पहचान नहीं पाया उसे मिलाएँ","Continue to preview":"पूर्वावलोकन पर जाएँ","Shift names":"शिफ्ट के नाम","People":"लोग","Read it again with AI":"AI से दोबारा पढ़ें","Not right? Read it again with AI":"सही नहीं? AI से दोबारा पढ़ें","Roster":"रोस्टर","AI Assistant":"AI सहायक","Import Roster":"रोस्टर इम्पोर्ट","Leave":"छुट्टी","Chat":"चैट","Chats":"चैट","Staff":"स्टाफ","Departments":"विभाग","Shift Templates":"शिफ्ट टेम्पलेट","Attendance & Zone":"उपस्थिति और ज़ोन","System Logs":"सिस्टम लॉग","Buzzer":"बज़र","Backup":"बैकअप","Attendance":"उपस्थिति","General Roster":"सामान्य रोस्टर","Personal Roster":"मेरा रोस्टर","My Personal Roster":"मेरा रोस्टर","Roster Planner":"रोस्टर प्लानर","Menu":"मेनू","Notifications":"सूचनाएँ","Notification Center":"सूचना केंद्र","Sign out":"साइन आउट","Sign In":"साइन इन","Staff Portal Sign In":"स्टाफ पोर्टल साइन इन","Enter your Staff ID and passcode.":"अपना स्टाफ ID और पासकोड दर्ज करें।","Staff ID":"स्टाफ ID","Passcode":"पासकोड","Forgot Passcode?":"पासकोड भूल गए?","Forgot Passcode":"पासकोड भूल गए","Request Reset":"रीसेट का अनुरोध","Back to sign in":"साइन इन पर वापस","Cancel and return to sign in":"रद्द करें और साइन इन पर लौटें","Account Initialization Setup":"खाता आरंभ सेटअप","New passcode":"नया पासकोड","Confirm new passcode":"नए पासकोड की पुष्टि करें","Hospital Workforce & Roster System":"अस्पताल कार्यबल और रोस्टर प्रणाली","Every shift covered.":"हर शिफ्ट पूरी।","Every clock-in verified.":"हर क्लॉक-इन सत्यापित।","Manual scheduling, role-based access, geofenced attendance and live shift reminders in one secure portal.":"मैन्युअल शेड्यूलिंग, भूमिका-आधारित पहुँच, जियोफ़ेंस उपस्थिति और लाइव शिफ्ट रिमाइंडर, एक सुरक्षित पोर्टल में।","Authorised personnel only. Activity on this portal is logged.":"केवल अधिकृत कर्मचारियों के लिए। इस पोर्टल की गतिविधि दर्ज की जाती है।","At least 8 characters, with letters and numbers, different from your temporary passcode.":"कम से कम 8 अक्षर, अक्षर और अंक दोनों, और अस्थायी पासकोड से अलग।","Your Staff ID and temporary passcode are filled in. Press Sign In.":"आपका स्टाफ ID और अस्थायी पासकोड भर दिए गए हैं। साइन इन दबाएँ।","Enter your Staff ID to request a reset.":"रीसेट के लिए अपना स्टाफ ID दर्ज करें।","Welcome,":"स्वागत है,","Request sent.":"अनुरोध भेज दिया गया।","Send request":"अनुरोध भेजें","Master Admin":"मास्टर एडमिन","Admin":"एडमिन","Worker":"वर्कर","User":"उपयोगकर्ता","Name":"नाम","Full name":"पूरा नाम","Email":"ईमेल","Email address":"ईमेल पता","Department":"विभाग","Designation":"पदनाम","Status":"स्थिति","Action":"कार्रवाई","Date":"तारीख़","Time":"समय","Distance":"दूरी","Location":"स्थान","From":"से","To":"तक","Start":"शुरू","End":"समाप्ति","Add":"जोड़ें","Create":"बनाएँ","Delete":"हटाएँ","delete":"हटाएँ","Remove":"हटाएँ","Cancel":"रद्द करें","Back":"वापस","Send":"भेजें","Print":"प्रिंट","Review":"देखें","Done":"हो गया","OK":"ठीक है","Dismiss":"बंद करें","Today":"आज","Yesterday":"कल","Now":"अभी","New":"नया","Message":"संदेश","Optional":"वैकल्पिक","Active":"सक्रिय","Always":"हमेशा","Allowed":"अनुमति है","Permission":"अनुमति","Permission tier":"अनुमति स्तर","Colour":"रंग","Share":"शेयर करें","Copy request":"अनुरोध कॉपी करें","Copy message":"संदेश कॉपी करें","Copied.":"कॉपी हो गया।","Message copied.":"संदेश कॉपी हो गया।","Saved.":"सहेजा गया।","Saving...":"सहेजा जा रहा है...","Loading...":"लोड हो रहा है...","Loading…":"लोड हो रहा है…","Try again":"फिर कोशिश करें","Turn on":"चालू करें","Turn off":"बंद करें","Not now":"अभी नहीं","map":"नक्शा","Source:":"स्रोत:","Since":"से","Next ›":"अगला ›","‹ Prev":"‹ पिछला","This week":"इस सप्ताह","All departments":"सभी विभाग","No badge":"कोई बैज नहीं","Search name or ID":"नाम या ID खोजें","Search name or department":"नाम या विभाग खोजें","Search name, ID, email, department":"नाम, ID, ईमेल, विभाग खोजें","Name or Staff ID":"नाम या स्टाफ ID","New department name":"नए विभाग का नाम","Tap any cell to choose one or more shifts for that day. No automatic checks are applied.":"उस दिन की शिफ्ट चुनने के लिए किसी भी खाने पर दबाएँ। कोई स्वचालित जाँच लागू नहीं है।","Read-only facility schedule.":"केवल देखने योग्य सुविधा शेड्यूल।","Staff on duty":"ड्यूटी पर स्टाफ","Tick every shift this person works that day":"उस दिन इस व्यक्ति की सभी शिफ्ट चुनें","Day off":"छुट्टी का दिन","On leave":"छुट्टी पर","On leave. Ticking a shift replaces the leave.":"छुट्टी पर। शिफ्ट चुनने से छुट्टी बदल जाएगी।","Approved leave. Only the Master Admin can change this day.":"मंज़ूर छुट्टी। इस दिन को केवल मास्टर एडमिन बदल सकते हैं।","Clear all":"सब साफ़ करें","Apply for leave":"छुट्टी के लिए आवेदन","First day":"पहला दिन","Last day":"आख़िरी दिन","Reason (optional)":"कारण (वैकल्पिक)","My requests":"मेरे अनुरोध","No requests yet.":"अभी कोई अनुरोध नहीं।","No requests waiting.":"कोई अनुरोध प्रतीक्षा में नहीं।","Approve ticked days":"चुने गए दिन मंज़ूर करें","Reject all":"सभी अस्वीकार करें","Tick the days you approve:":"जिन दिनों को मंज़ूर करना है उन्हें चुनें:","Tick at least one day, or press Reject all.":"कम से कम एक दिन चुनें, या सभी अस्वीकार करें दबाएँ।","Mark days off directly":"छुट्टी के दिन सीधे चिह्नित करें","Mark day(s) off":"छुट्टी के दिन चिह्नित करें","Remove leave":"छुट्टी हटाएँ","Approved:":"मंज़ूर:","Choose valid dates.":"सही तारीख़ें चुनें।","Pending":"लंबित","Approved":"मंज़ूर","Rejected":"अस्वीकृत","Cancelled":"रद्द","Partly approved":"आंशिक रूप से मंज़ूर","Message from":"संदेश भेजने वाला","Your request goes to the Master Admin.":"आपका अनुरोध मास्टर एडमिन को जाएगा।","Your request goes to an Admin or the Master Admin. They can approve all of it or only some days.":"आपका अनुरोध किसी एडमिन या मास्टर एडमिन को जाएगा। वे पूरा या कुछ दिन ही मंज़ूर कर सकते हैं।","For any staff member. Existing shifts on those days are replaced by \"On leave\". You can also do this from a roster cell.":"किसी भी स्टाफ सदस्य के लिए। उन दिनों की मौजूदा शिफ्ट \"छुट्टी पर\" से बदल जाएँगी। यह रोस्टर के खाने से भी किया जा सकता है।","Clock In":"क्लॉक इन","Clock Out":"क्लॉक आउट","Clock in":"क्लॉक इन","Clock out":"क्लॉक आउट","Blocked: outside zone":"रोका गया: ज़ोन के बाहर","You are clocked in":"आप क्लॉक इन हैं","Designated zone":"निर्धारित ज़ोन","Re-check location":"स्थान दोबारा जाँचें","Checking location…":"स्थान जाँचा जा रहा है…","Locating…":"स्थान खोज रहे हैं…","Outside the hospital zone.":"अस्पताल ज़ोन के बाहर।","My attendance history":"मेरी उपस्थिति का इतिहास","Attendance Records":"उपस्थिति रिकॉर्ड","Attendance & Hospital Zone":"उपस्थिति और अस्पताल ज़ोन","Show attendance for date":"तारीख़ की उपस्थिति दिखाएँ","No records yet.":"अभी कोई रिकॉर्ड नहीं।","Workers can only clock in inside this circle.":"वर्कर केवल इस घेरे के अंदर क्लॉक इन कर सकते हैं।","Zone name":"ज़ोन का नाम","Latitude":"अक्षांश","Longitude":"देशांतर","Radius (metres)":"त्रिज्या (मीटर)","Save zone":"ज़ोन सहेजें","Use my current location":"मेरा वर्तमान स्थान उपयोग करें","Zone saved.":"ज़ोन सहेजा गया।","Coordinates filled. Press Save zone.":"निर्देशांक भर गए। ज़ोन सहेजें दबाएँ।","Geolocation unavailable here.":"यहाँ लोकेशन उपलब्ध नहीं है।","GPS blocked:":"GPS बंद है:","Waiting for your location. Tap Re-check location.":"आपके स्थान की प्रतीक्षा है। स्थान दोबारा जाँचें दबाएँ।","Clocked in. Your location was recorded.":"क्लॉक इन हो गया। आपका स्थान दर्ज हुआ।","Clocked out. Your location was recorded.":"क्लॉक आउट हो गया। आपका स्थान दर्ज हुआ।","✅ Clocked in at":"✅ क्लॉक इन:","🔴 Clocked out at":"🔴 क्लॉक आउट:","Monthly attendance sheet":"मासिक उपस्थिति शीट","Monthly Attendance Sheet":"मासिक उपस्थिति शीट","Month":"महीना","Show monthly sheet":"मासिक शीट दिखाएँ","Print sheet":"शीट प्रिंट करें","Present":"उपस्थित","Absent":"अनुपस्थित","Hours":"घंटे","Hrs":"घंटे","Prepared by":"तैयार करने वाला","Approved by":"मंज़ूरी देने वाला","No staff found.":"कोई स्टाफ नहीं मिला।","Printed on":"प्रिंट की तारीख़","Department:":"विभाग:","All":"सभी","The whole workforce":"पूरा कार्यबल","Everyone":"सभी","New message":"नया संदेश","Tap New to start a private chat.":"निजी चैट शुरू करने के लिए नया दबाएँ।","No messages yet. Say hello.":"अभी कोई संदेश नहीं। नमस्ते कहें।","No one found.":"कोई नहीं मिला।","Attach photo or video":"फ़ोटो या वीडियो जोड़ें","Photo ready to send":"फ़ोटो भेजने के लिए तैयार","Video ready to send":"वीडियो भेजने के लिए तैयार","Preparing photo…":"फ़ोटो तैयार हो रही है…","This photo or video is not available.":"यह फ़ोटो या वीडियो उपलब्ध नहीं है।","sending…":"भेज रहे हैं…","Delete this message for everyone?":"यह संदेश सभी के लिए हटाएँ?","Buzz":"बज़ करें","Tap a person to call them. Their phone vibrates and sounds an alarm, with a notification from MediRoster.":"किसी व्यक्ति को कॉल करने के लिए उसके नाम पर दबाएँ। उनका फ़ोन वाइब्रेट होगा और अलार्म बजेगा, साथ में MediRoster की सूचना आएगी।","MESSAGE (OPTIONAL)":"संदेश (वैकल्पिक)","Or type your own message":"या अपना संदेश लिखें","Please come to my office":"कृपया मेरे ऑफ़िस आएँ","Urgent: report immediately":"ज़रूरी: तुरंत रिपोर्ट करें","Call me back":"मुझे वापस कॉल करें","Come to reception":"रिसेप्शन पर आएँ","Emergency: respond now":"आपातकाल: तुरंत जवाब दें","Are you available?":"क्या आप उपलब्ध हैं?","Meeting in 5 minutes":"5 मिनट में मीटिंग","is calling you":"आपको बुला रहे हैं","OK, I'm coming":"ठीक है, मैं आ रहा हूँ","Turn on notifications":"सूचनाएँ चालू करें","to get shift reminders and message alerts on this device.":"ताकि इस डिवाइस पर शिफ्ट रिमाइंडर और संदेश अलर्ट मिलें।","Turn on phone notifications":"फ़ोन सूचनाएँ चालू करें","No alerts yet. An alert appears here when one of your shifts starts.":"अभी कोई अलर्ट नहीं। आपकी शिफ्ट शुरू होने पर अलर्ट यहाँ दिखेगा।","Want notifications on your iPhone?":"iPhone पर सूचनाएँ चाहिए?","Notifications are on for this device.":"इस डिवाइस पर सूचनाएँ चालू हैं।","Notifications are off for this device.":"इस डिवाइस पर सूचनाएँ बंद हैं।","Notifications were not allowed. You can allow them in your phone settings for MediRoster.":"सूचनाओं की अनुमति नहीं मिली। आप फ़ोन की सेटिंग में MediRoster के लिए अनुमति दे सकते हैं।","Device alerts are blocked here.":"यहाँ डिवाइस अलर्ट बंद हैं।","Device alerts are not supported in this browser.":"इस ब्राउज़र में डिवाइस अलर्ट समर्थित नहीं हैं।","Could not turn on notifications:":"सूचनाएँ चालू नहीं हो सकीं:","Test notification sent.":"टेस्ट सूचना भेजी गई।","Send test notification":"टेस्ट सूचना भेजें","Install app":"ऐप इंस्टॉल करें","Install MediRoster":"MediRoster इंस्टॉल करें","Install the app on this phone or computer":"इस फ़ोन या कंप्यूटर पर ऐप इंस्टॉल करें","iPhone or iPad:":"iPhone या iPad:","Computer:":"कंप्यूटर:","Add to Home Screen":"होम स्क्रीन पर जोड़ें","Add to Home screen":"होम स्क्रीन पर जोड़ें","open this page in":"यह पेज खोलें","Staff Management":"स्टाफ प्रबंधन","Add staff member":"स्टाफ सदस्य जोड़ें","Add many people at once":"एक साथ कई लोगों को जोड़ें","Import list":"सूची इम्पोर्ट करें","Import up to 200 people at a time.":"एक बार में 200 लोगों तक इम्पोर्ट करें।","Create account & send welcome email":"खाता बनाएँ और स्वागत ईमेल भेजें","Download staff list (CSV)":"स्टाफ सूची डाउनलोड करें (CSV)","Download template (CSV, opens in Excel)":"टेम्पलेट डाउनलोड करें (CSV, Excel में खुलता है)","Approve & Issue Temporary Passcode":"मंज़ूर करें और अस्थायी पासकोड दें","Setup pending":"सेटअप लंबित","Reset pending":"रीसेट लंबित","Temp:":"अस्थायी:","Share this with the staff member through a secure channel.":"इसे स्टाफ सदस्य के साथ सुरक्षित तरीक़े से साझा करें।","These staff cannot sign in until a passcode reset is approved.":"पासकोड रीसेट मंज़ूर होने तक ये स्टाफ साइन इन नहीं कर सकते।","Global Shift Templates":"सभी के लिए शिफ्ट टेम्पलेट","Templates can be placed on any day, for any staff member.":"टेम्पलेट किसी भी दिन, किसी भी स्टाफ सदस्य को दिए जा सकते हैं।","Save template":"टेम्पलेट सहेजें","Requested":"अनुरोधित","No activity yet.":"अभी कोई गतिविधि नहीं।","Email status:":"ईमेल स्थिति:","Live: server email":"लाइव: सर्वर ईमेल","Message to ":"संदेश प्राप्तकर्ता ","Enter a name.":"नाम दर्ज करें।","Enter a template name.":"टेम्पलेट का नाम दर्ज करें।","Enter a valid email address.":"सही ईमेल पता दर्ज करें।","Enter the full name.":"पूरा नाम दर्ज करें।","Tell me what to change in plain English. I show you exactly what will change, and nothing is saved until you press Confirm.":"सरल भाषा में बताएँ क्या बदलना है। मैं दिखाऊँगा कि क्या बदलेगा, और Confirm दबाने तक कुछ भी सहेजा नहीं जाएगा।","Thinking...":"सोच रहा हूँ...","Check before saving":"सहेजने से पहले जाँचें","Confirm and save":"पुष्टि करें और सहेजें","Cancelled. Nothing was saved.":"रद्द किया गया। कुछ भी सहेजा नहीं गया।","Nothing would change.":"कुछ भी नहीं बदलेगा।","Skipped or unclear:":"छोड़े गए या अस्पष्ट:","Put the roster back the way it was before the last change?":"रोस्टर को पिछले बदलाव से पहले जैसा कर दें?","Using ChatGPT? Copy this request":"ChatGPT इस्तेमाल कर रहे हैं? यह अनुरोध कॉपी करें","1. Get the fill-in template":"1. भरने वाला टेम्पलेट लें","2. Upload your filled roster, or paste it":"2. भरा हुआ रोस्टर अपलोड करें या पेस्ट करें","...or paste the table here":"...या तालिका यहाँ पेस्ट करें","Read roster and show preview":"रोस्टर पढ़ें और पूर्वावलोकन दिखाएँ","Paste at least one line.":"कम से कम एक पंक्ति पेस्ट करें।","Replace that day's shifts (recommended)":"उस दिन की शिफ्ट बदलें (अनुशंसित)","Add to existing shifts":"मौजूदा शिफ्ट में जोड़ें","Week starting (only needed if the columns say Mon, Tue... without dates)":"सप्ताह की शुरुआत (केवल तब ज़रूरी जब कॉलम में तारीख़ के बिना Mon, Tue... लिखा हो)","Upload a roster from Excel, CSV or PDF, or paste a table (for example one made by ChatGPT). You see exactly what will change before anything is saved.":"Excel, CSV या PDF से रोस्टर अपलोड करें, या तालिका पेस्ट करें (जैसे ChatGPT से बनी)। कुछ भी सहेजने से पहले आप देख सकते हैं कि क्या बदलेगा।","A spreadsheet with your staff down the side and the dates shown on the Roster tab across the top (all departments). Fill each cell with a shift name. Use + for two shifts (Morning+Evening), OFF for a day off, and leave a cell empty for no change.":"एक स्प्रेडशीट जिसमें बाईं ओर आपका स्टाफ और ऊपर रोस्टर टैब की तारीख़ें हैं (सभी विभाग)। हर खाने में शिफ्ट का नाम भरें। दो शिफ्ट के लिए + (Morning+Evening), छुट्टी के लिए OFF, और कोई बदलाव न हो तो खाना खाली छोड़ें।","One person per line: Name, Email, Worker or Admin, Department, Designation (last two optional). Up to 200 lines at a time. Welcome emails are sent automatically, 20 every 5 minutes.":"हर पंक्ति में एक व्यक्ति: नाम, ईमेल, Worker या Admin, विभाग, पदनाम (आख़िरी दो वैकल्पिक)। एक बार में अधिकतम 200 पंक्तियाँ। स्वागत ईमेल अपने आप भेजे जाते हैं, हर 5 मिनट में 20।","Try an example below (replace [name] with a real name), or type your own request.":"नीचे कोई उदाहरण आज़माएँ ([name] की जगह असली नाम लिखें), या अपना अनुरोध लिखें।","Backup & offline copy":"बैकअप और ऑफ़लाइन कॉपी","Download a backup file":"बैकअप फ़ाइल डाउनलोड करें","Download backup file":"बैकअप फ़ाइल डाउनलोड करें","Preparing…":"तैयार हो रहा है…","Backup file downloaded.":"बैकअप फ़ाइल डाउनलोड हो गई।","Copy saved on this device":"इस डिवाइस पर सहेजी गई कॉपी","Update now":"अभी अपडेट करें","Open saved copy":"सहेजी गई कॉपी खोलें","Saved copy updated.":"सहेजी गई कॉपी अपडेट हो गई।","No saved copy on this device yet.":"इस डिवाइस पर अभी कोई सहेजी गई कॉपी नहीं है।","Saved copy":"सहेजी गई कॉपी","Close":"बंद करें","Daily backup by email":"ईमेल से रोज़ का बैकअप","Send the backup by email every day":"हर दिन बैकअप ईमेल से भेजें","Send one now":"अभी एक भेजें","Send the backup to this email":"बैकअप इस ईमेल पर भेजें","Save email":"ईमेल सहेजें","Nothing sent yet.":"अभी तक कुछ नहीं भेजा गया।","Backup email sent.":"बैकअप ईमेल भेज दिया गया।","Cannot reach MediRoster right now":"अभी MediRoster से कनेक्ट नहीं हो पा रहा","You are still signed in. Check your internet connection. Trying again...":"आप अभी भी साइन इन हैं। अपना इंटरनेट जाँचें। फिर कोशिश हो रही है...","Language":"भाषा","Invalid Staff ID or passcode.":"स्टाफ ID या पासकोड ग़लत है।","Too many failed attempts. Please try again in 15 minutes.":"बहुत ज़्यादा ग़लत कोशिशें। कृपया 15 मिनट बाद फिर कोशिश करें।","Your session expired. Please sign in again.":"आपका सेशन समाप्त हो गया। कृपया फिर साइन इन करें।","You do not have permission to do that.":"आपके पास ऐसा करने की अनुमति नहीं है।","Only the Master Admin can do that.":"यह केवल मास्टर एडमिन कर सकते हैं।","Staff member not found.":"स्टाफ सदस्य नहीं मिला।","Choose a month.":"महीना चुनें।","Choose someone else.":"किसी और को चुनें।","Type a message first.":"पहले संदेश लिखें।","Type a request first.":"पहले अनुरोध लिखें।","Slow down a little.":"थोड़ा धीरे करें।","Please wait a few seconds.":"कृपया कुछ सेकंड रुकें।","Please wait a moment before buzzing again.":"दोबारा बज़ करने से पहले कृपया थोड़ा रुकें।","You do not have buzzer access.":"आपके पास बज़र की अनुमति नहीं है।","You are already clocked in. Clock out first.":"आप पहले से क्लॉक इन हैं। पहले क्लॉक आउट करें।","You are not clocked in right now.":"आप अभी क्लॉक इन नहीं हैं।","Your location could not be read.":"आपका स्थान पढ़ा नहीं जा सका।","Leave must start today or later.":"छुट्टी आज या उसके बाद से शुरू होनी चाहिए।","You cannot decide your own leave.":"आप अपनी छुट्टी पर ख़ुद निर्णय नहीं ले सकते।","That request was already decided.":"उस अनुरोध पर पहले ही निर्णय हो चुका है।","You already have 5 requests waiting. Please wait for a decision.":"आपके 5 अनुरोध पहले से प्रतीक्षा में हैं। कृपया निर्णय की प्रतीक्षा करें।","The AI has been used a lot this hour. Please wait a little.":"इस घंटे AI का बहुत उपयोग हुआ है। कृपया थोड़ा रुकें।","Notifications are not turned on for this device yet.":"इस डिवाइस पर सूचनाएँ अभी चालू नहीं हैं।","That file could not be sent.":"वह फ़ाइल भेजी नहीं जा सकी।","Use at least 8 characters including letters and numbers.":"कम से कम 8 अक्षर रखें, जिनमें अक्षर और अंक दोनों हों।","Choose a passcode different from the temporary one.":"अस्थायी पासकोड से अलग पासकोड चुनें।","Please use 62 days or fewer at a time.":"कृपया एक बार में 62 दिन या उससे कम चुनें।","Please ask for 31 days or fewer at a time.":"कृपया एक बार में 31 दिन या उससे कम चुनें।","The server is missing the MASTER_PASSCODE setting.":"सर्वर में MASTER_PASSCODE सेटिंग नहीं है।","Request failed":"अनुरोध विफल रहा","One file with all staff, shift templates, the roster (3 weeks back, 8 weeks ahead), leave and the last 45 days of attendance. It opens in any browser without internet and can be printed. If this website is ever not working, use this file.":"एक फ़ाइल जिसमें सारा स्टाफ, शिफ्ट टेम्पलेट, रोस्टर (3 सप्ताह पीछे, 8 सप्ताह आगे), छुट्टी और पिछले 45 दिनों की उपस्थिति है। यह बिना इंटरनेट किसी भी ब्राउज़र में खुलती है और प्रिंट हो सकती है। अगर यह वेबसाइट कभी न चले, तो इस फ़ाइल का उपयोग करें।","One file with your own shifts, leave and attendance. It opens in any browser without internet and can be printed. If this website is ever not working, use this file.":"एक फ़ाइल जिसमें आपकी अपनी शिफ्ट, छुट्टी और उपस्थिति है। यह बिना इंटरनेट किसी भी ब्राउज़र में खुलती है और प्रिंट हो सकती है। अगर यह वेबसाइट कभी न चले, तो इस फ़ाइल का उपयोग करें।","It updates by itself when you open the app. If the website cannot be reached, you can open it from the problem screen.":"ऐप खोलने पर यह अपने आप अपडेट होती है। वेबसाइट न खुले तो इसे समस्या वाली स्क्रीन से खोल सकते हैं।","Not saved yet. It updates by itself when you open the app. If the website cannot be reached, you can open it from the problem screen.":"अभी सहेजी नहीं गई। ऐप खोलने पर यह अपने आप अपडेट होती है। वेबसाइट न खुले तो इसे समस्या वाली स्क्रीन से खोल सकते हैं।","Every morning at about 6:00 the backup file is emailed to the address below. That copy stays in your email even if this website is down.":"हर सुबह लगभग 6:00 बजे बैकअप फ़ाइल नीचे दिए पते पर ईमेल की जाती है। वेबसाइट बंद होने पर भी वह कॉपी आपके ईमेल में रहती है।","No email address is set yet, so nothing can be sent.":"अभी कोई ईमेल पता नहीं है, इसलिए कुछ भेजा नहीं जा सकता।","Only the Master Admin can change this.":"इसे केवल मास्टर एडमिन बदल सकते हैं।","On":"चालू","Off":"बंद","P = present (clock-in time above, clock-out time below) · A = absent (had a shift, no clock-in) · L = leave · S = scheduled · red — = clock-out missing · +1 = clocked out next day":"P = उपस्थित (ऊपर क्लॉक-इन समय, नीचे क्लॉक-आउट समय) · A = अनुपस्थित (शिफ्ट थी, क्लॉक-इन नहीं) · L = छुट्टी · S = निर्धारित · लाल — = क्लॉक-आउट नहीं · +1 = अगले दिन क्लॉक आउट","Email saved.":"ईमेल सहेजा गया।","Your assigned shifts for the next 14 days.":"अगले 14 दिनों के लिए आपकी शिफ्ट।","Waiting":"प्रतीक्षा में","Not approved":"मंज़ूर नहीं","Visiting from":"अतिथि, आए हैं:","Works in department":"किस विभाग में काम करेगा"};
+const HIR={'Master Admin':'मास्टर एडमिन','Admin':'एडमिन','Worker':'वर्कर'};
+const HIP=[
+ [/^Own department \((.+)\)$/,'अपना विभाग ($1)'],
+ [/^(.+?) · (Master Admin|Admin|Worker)$/,(m,a,b)=>a+' · '+HIR[b]],
+ [/^Approved: (.+?)( \(by (.+)\))?$/,(m,a,b,c)=>'मंज़ूर: '+a+(c?' ('+c+' द्वारा)':'')],
+ [/^Message from (.+?): (.+)$/,(m,a,b)=>a+' का संदेश: '+b],
+ [/^(.+?, \d+ \S+) to (.+?, \d+ \S+)$/,'$1 से $2'],
+ [/^\((\d+) staff\)$/,'($1 कर्मचारी)'],[/^· (\d+) staff$/,'· $1 कर्मचारी'],
+ [/^(\d+) leave requests? waiting for a decision$/,'$1 छुट्टी अनुरोध निर्णय की प्रतीक्षा में'],
+ [/^(\d+) shown · page (\d+) of (\d+)$/,'$1 दिख रहे · पेज $2 / $3'],
+ [/^Attendance on (.+)$/,'उपस्थिति: $1'],
+ [/^(Master Admin|Admin|Worker) · (.+)$/,(m,a,b)=>HIR[a]+' · '+b],
+ [/^· (\d+) m from centre$/,'· केंद्र से $1 मी'],[/^(.+) · (\d+) m radius$/,'$1 · $2 मी त्रिज्या'],
+ [/^Buzz (.+)$/,'$1 को बज़ करें'],[/^Buzzed (.+)\.$/,'$1 को बज़ किया गया।'],
+ [/^⚠ Pending Approvals \((\d+)\)$/,'⚠ लंबित मंज़ूरियाँ ($1)'],[/^Waiting for your decision \((\d+)\)$/,'आपके निर्णय की प्रतीक्षा में ($1)'],
+ [/^(.+) · Today$/,'$1 · आज'],
+ [/^Since (\d{2}:\d{2})( \(yesterday\))?\. Clock out when your shift ends\.$/,(m,a,b)=>'क्लॉक इन: '+a+(b?' (कल)':'')+'। शिफ्ट ख़त्म होने पर क्लॉक आउट करें।'],
+ [/^You are inside the hospital zone \((\d+) m from centre\)\.$/,'आप अस्पताल ज़ोन के अंदर हैं (केंद्र से $1 मी)।'],
+ [/^You are ([\d.]+ (?:m|km)) from the hospital zone\. Clock In works only within (\d+) m\. Clock Out records where you are\.$/,'आप अस्पताल ज़ोन से $1 दूर हैं। क्लॉक इन केवल $2 मी के भीतर काम करता है। क्लॉक आउट आपका स्थान दर्ज करता है।'],
+ [/^You are (\d+) m from the hospital zone\. Move within (\d+) m to clock in\.$/,'आप अस्पताल ज़ोन से $1 मी दूर हैं। क्लॉक इन के लिए $2 मी के भीतर आएँ।'],
+ [/^(\d+) days?$/,'$1 दिन'],
+ [/^Saved (.+?)\. (It updates by itself.*)$/,(m,a,b)=>'सहेजी गई: '+a+'। '+(HI[b]||b)],
+ [/^Last sent: (.+)$/,'आख़िरी बार भेजा गया: $1'],[/^Last attempt failed: (.+)$/,'आख़िरी कोशिश विफल रही: $1'],
+ [/^Week of (.+)$/,'सप्ताह: $1'],
+ [/^Message to (.+) \(optional\).*$/,'$1 को संदेश (वैकल्पिक), जैसे केवल कुछ दिन मंज़ूर होने का कारण'],
+];
+function trs(t){
+ if(lang!=='hi')return t;const k=t.trim();if(!k||!/[A-Za-z]/.test(k))return t;let r=HI[k];
+ if(r==null)for(const [re,f] of HIP){const m=re.exec(k);if(m){r=typeof f==='function'?f(...m):k.replace(re,f);break}}
+ if(r==null){const m=/^(.*?)(\s*(?::|\.\.\.|…|\.))$/.exec(k);if(m&&HI[m[1]]!=null)r=HI[m[1]]+m[2]}
+ return r==null?t:t.replace(k,()=>r)}
+function applyLang(root){
+ if(lang!=='hi'||!root)return;
+ if(root.nodeType===3){const v=trs(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;return}
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return p&&!p.closest('.txt,textarea,script,style,[data-nt]')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}}),list=[];
+ while(w.nextNode())list.push(w.currentNode);
+ for(const n of list){const v=trs(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+ if(root.querySelectorAll)root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e=>{for(const a of ['placeholder','title','aria-label']){const x=e.getAttribute(a);if(x){const v=trs(x);if(v!==x)e.setAttribute(a,v)}}})}
+let langObs=null;
+function startLangObs(){
+ if(langObs||typeof MutationObserver==='undefined'||!document.body)return;
+ langObs=new MutationObserver(list=>{if(lang!=='hi')return;langObs.disconnect();try{for(const m of list)for(const n of m.addedNodes)applyLang(n)}finally{langObs.observe(document.body,{childList:true,subtree:true})}});
+ langObs.observe(document.body,{childList:true,subtree:true})}
+function setLang(l){lang=l==='hi'?'hi':'en';try{localStorage.setItem('mr_lang',lang)}catch(e){}document.documentElement.lang=lang;
+ if(user&&db){closeMenu();render()}else if(typeof loginView==='function')loginView();if(lang==='hi')applyLang(document.body)}
+const langSw=()=>`<div class="langsw" data-nt><button class="${lang==='en'?'on':''}" onclick="setLang('en')">English</button><button class="${lang==='hi'?'on':''}" onclick="setLang('hi')">हिन्दी</button></div>`;
+(function(){const go=()=>{document.documentElement.lang=lang;startLangObs();if(lang==='hi')applyLang(document.body)};if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
+
+const toast=m=>{const e=document.getElementById('toast');e.textContent=m;e.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hidden'),4000)};
+const bdg=(s,dark)=>s.designation?`<span class="ml-1 px-1.5 py-0.5 rounded-md ${dark?'bg-slate-700 text-slate-100':'bg-slate-200 text-slate-700'} text-[11px] font-semibold align-middle">${esc(s.designation)}</span>`:'';
+
+/* ---------- AUTH SCREENS ---------- */
+function authShell(inner){document.getElementById('app').innerHTML=`<div class="min-h-screen grid lg:grid-cols-2">
+ <div class="bg-slate-900 text-white p-8 lg:p-14 flex flex-col justify-between">
+  <div class="flex items-center gap-3"><img src="/logo-192.png" alt="" class="w-11 h-11 rounded-xl"><div><div class="text-xl font-bold">MediRoster</div><div class="text-slate-400 text-sm">Hospital Workforce &amp; Roster System</div></div></div>
+  <div class="my-10"><h1 class="text-3xl lg:text-4xl font-bold leading-tight">Every shift covered.<br>Every clock-in verified.</h1><p class="text-slate-300 mt-4 max-w-md">Manual scheduling, role-based access, geofenced attendance and live shift reminders in one secure portal.</p></div>
+  <div class="text-slate-400 text-xs">Authorised personnel only. Activity on this portal is logged.</div></div>
+ <div class="p-6 lg:p-14 flex flex-col justify-center gap-5 max-w-xl w-full mx-auto">${langSw()}${inner}</div></div>`}
+function loginView(){
+ if(screen==='setup')return setupView();if(screen==='forgot')return forgotView();
+ authShell(`<div><h2 class="text-2xl font-bold">Staff Portal Sign In</h2><p class="text-slate-500 text-sm">Enter your Staff ID and passcode.</p></div>
+ <form onsubmit="return doLogin(event)" class="space-y-4">
+  <div><label class="text-sm font-semibold">Staff ID</label><input id="lid" class="inp mt-1 font-mono uppercase" placeholder="EMP-2026-W01" autocomplete="off"></div>
+  <div><label class="text-sm font-semibold">Passcode</label><input id="lpw" type="password" maxlength="40" class="inp mt-1 font-mono" placeholder="••••••••" autocomplete="off"></div>
+  <div id="lerr" class="text-red-700 text-sm hidden"></div><button class="btn w-full py-3">Sign In</button></form>
+ <button class="w-full rounded-lg border-2 border-blue-700 text-blue-800 font-semibold py-2.5 hover:bg-blue-50" onclick="screen='forgot';loginView()">Forgot Passcode?</button>
+ <div class="text-center"><button class="text-sm text-blue-700 underline" onclick="showInstall()">Install the app on this phone or computer</button></div><div id="installbox" class="hidden card p-3 text-sm space-y-1"></div>`)}
+function lerr(m){const e=document.getElementById('lerr');e.textContent=m;e.classList.remove('hidden')}
+async function doLogin(e){e.preventDefault();
+ try{const j=await api('login',{id:$v('lid'),pass:$v('lpw')},1);
+  if(j.needsSetup){setupUser={id:j.id,name:j.name,temp:$v('lpw')};screen='setup';return loginView()}
+  token=j.token;try{localStorage.setItem(TK,token)}catch(x){}startSession()}catch(x){lerr(x.message)}return false}
+async function startSession(){screen='login';loc={mode:'gps',status:'idle'};await enter()}
+async function signOut(){try{if(pushOK()){const s=await (await readyReg()).pushManager.getSubscription();if(s)await api('pushUnsubscribe',{endpoint:s.endpoint},1)}}catch(e){}try{await api('logout',{},1)}catch(e){}dropSession()}
+function setupView(){const s=setupUser;authShell(`<div><h2 class="text-2xl font-bold">Account Initialization Setup</h2><p class="text-slate-500 text-sm">Welcome, ${esc(s.name)} (${s.id}). Create your permanent passcode to continue. Your temporary passcode will stop working.</p></div>
+ <form onsubmit="return doSetup(event)" class="space-y-4">
+  <div><label class="text-sm font-semibold">New passcode</label><input id="np1" type="password" maxlength="40" class="inp mt-1 font-mono" autocomplete="new-password"></div>
+  <div><label class="text-sm font-semibold">Confirm new passcode</label><input id="np2" type="password" maxlength="40" class="inp mt-1 font-mono" autocomplete="new-password"></div>
+  <div class="text-xs text-slate-500">At least 8 characters, with letters and numbers, different from your temporary passcode.</div>
+  <div id="lerr" class="text-red-700 text-sm hidden"></div><button class="btn w-full py-3">Save &amp; Continue</button></form>
+ <button class="text-sm text-slate-600 underline" onclick="screen='login';setupUser=null;loginView()">Cancel and return to sign in</button>`)}
+async function doSetup(e){e.preventDefault();const a=$v('np1'),b=$v('np2');
+ if(a.length<8||!/[A-Za-z]/.test(a)||!/\d/.test(a))return lerr('Use at least 8 characters including letters and numbers.');
+ if(a!==b)return lerr('The two passcodes do not match.');
+ try{const j=await api('setup',{id:setupUser.id,temp:setupUser.temp,newPass:a},1);token=j.token;try{localStorage.setItem(TK,token)}catch(x){}setupUser=null;startSession()}catch(x){lerr(x.message)}return false}
+function forgotView(msg){authShell(`<div><h2 class="text-2xl font-bold">Forgot Passcode</h2><p class="text-slate-500 text-sm">Enter your Staff ID to request a reset.</p></div>`+(msg?`<div class="card p-4 border-blue-300 bg-blue-50 text-sm">${esc(msg)}</div>`:`<form onsubmit="return doForgot(event)" class="space-y-4"><div><label class="text-sm font-semibold">Staff ID</label><input id="fid" class="inp mt-1 font-mono uppercase" placeholder="EMP-2026-W01" autocomplete="off"></div><div id="lerr" class="text-red-700 text-sm hidden"></div><button class="btn w-full py-3">Request Reset</button></form>`)+`<button class="text-sm text-slate-600 underline" onclick="screen='login';loginView()">Back to sign in</button>`)}
+async function doForgot(e){e.preventDefault();const id=$v('fid').trim().toUpperCase();if(!id)return lerr('Enter your Staff ID.');
+ try{const j=await api('forgot',{id},1);forgotView(j.master?'The Master Admin account cannot be reset online.':'Your reset request has been logged. For security verification, you cannot log in until a System Admin or Master Admin manually reviews and approves your request.')}catch(x){lerr(x.message)}return false}
+/* ---------- SHELL ---------- */
+
+const IC={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',bell:'<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 004 0"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',calc:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+buzz:'<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 004 0M2 8c.5-2 1.5-3.5 3-4.5M22 8c-.5-2-1.5-3.5-3-4.5"/>',chat:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14.5c2.5.6 4 2.7 4 5.5"/>',
+bld:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',file:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',back:'<path d="M15 5l-7 7 7 7"/>',clip:'<path d="M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.3 3.3 0 014.7 4.7L9.5 17a1.7 1.7 0 01-2.4-2.4L14 7.7"/>',
+send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',dl:'<path d="M12 4v10M8 10l4 4 4-4M5 20h14"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>'};
+const ic=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>';
+const TABIC={roster:'cal',mine:'calc',general:'grid',assistant:'spark',import:'up',leave:'sun',chat:'chat',buzzer:'buzz',backup:'dl',staff:'users',depts:'bld',shifts:'clock',attend:'pin',logs:'file'};
+function tabsBase(r){return r==='master'?[['roster','Roster'],['assistant','AI Assistant'],['import','Import Roster'],['leave','Leave'],['chat','Chat'],['staff','Staff'],['depts','Departments'],['shifts','Shift Templates'],['attend','Attendance &amp; Zone'],['logs','System Logs'],['backup','Backup']]
+ :r==='admin'?[['roster','Roster'],['assistant','AI Assistant'],['import','Import Roster'],['leave','Leave'],['chat','Chat'],['attend','Attendance'],['backup','Backup']]:[['mine','Personal Roster'],['general','General Roster'],['leave','Leave'],['chat','Chat'],['attend','Attendance'],['backup','Backup']]}
+const canBuzz=()=>!!user&&(user.role==='master'||!!user.buzzer);
+function tabsFor(r){const t=tabsBase(r);if(canBuzz()){const i=t.findIndex(x=>x[0]==='chat');t.splice(i+1,0,['buzzer','Buzzer'])}return t}
+function pendingHTML(){const p=db.pending||[];if(!p.length)return '';
+ return `<div class="rounded-xl border-2 border-red-300 bg-red-50 p-4"><div class="font-bold text-red-800">⚠ Pending Approvals (${p.length})</div><div class="text-sm text-red-700">These staff cannot sign in until a passcode reset is approved.</div>`+
+ p.map(s=>`<div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-lg border border-red-200 p-3 mt-2"><div><span class="font-semibold">${esc(s.name)}</span> <span class="font-mono text-sm text-slate-500">${s.id}</span><div class="text-xs text-slate-500">Requested ${esc(s.resetAt||'')}</div></div><button class="btn" onclick="approve('${s.id}')">Approve &amp; Issue Temporary Passcode</button></div>`).join('')+'</div>'}
+function noteHTML(){return note?`<div class="rounded-xl border-2 border-emerald-300 bg-emerald-50 p-4 space-y-2"><div class="font-bold text-emerald-900">${esc(note.title)}</div><textarea id="notetxt" readonly rows="3" class="inp text-sm">${esc(note.text)}</textarea><div class="flex gap-2"><button class="btn" onclick="copyNote()">Copy message</button><button class="btn2" onclick="note=null;render()">Dismiss</button></div><div class="text-xs text-slate-600">Share this with the staff member through a secure channel.</div></div>`:''}
+function copyNote(){const t=document.getElementById('notetxt');t.select();const ok=()=>toast('Message copied.');try{navigator.clipboard.writeText(t.value).then(ok,()=>{document.execCommand('copy');ok()})}catch(e){document.execCommand('copy');ok()}}
+async function approve(id){const s=db.staff.find(x=>x.id===id);try{const j=await api('approve',{id});note={title:`Reset approved for ${s.name} (${s.id})`,text:`Your passcode reset has been approved. Staff ID: ${s.id}, Temporary Passcode: ${j.temp}. You will be asked to set a new passcode when you log in.`};render()}catch(e){}}
+function menuGroups(r){const g=menuGroups0(r);if(canBuzz())g.forEach(x=>{const i=x.indexOf('chat');if(i>=0)x.splice(i+1,0,'buzzer')});return g}
+function menuGroups0(r){return r==='master'?[['roster','assistant','import'],['leave','chat'],['staff','depts','shifts','attend','logs','backup']]:r==='admin'?[['roster','assistant','import'],['leave','chat','attend','backup']]:[['mine','general'],['leave','chat','attend','backup']]}
+function initials(n){return String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}
+function drawerHTML(){const rl={master:'Master Admin',admin:'Admin',worker:'Worker'}[user.role],lab=Object.fromEntries(tabsFor(user.role));
+ const item=id=>`<button class="mi ${tab===id?'on':''}" onclick="goTab('${id}')">${ic(TABIC[id])}<span>${lab[id]}</span>${id==='chat'?'<span id="chatdot" style="flex:none"></span>':''}${id==='leave'&&isMgr()&&db.leavePending?`<b class="cnt">${db.leavePending}</b>`:''}</button>`;
+ return `<div id="scrim" onclick="closeMenu()"></div><aside id="drawer"><div class="dhead"><span class="av">${esc(initials(user.name))}</span><div style="min-width:0"><div class="dname">${esc(user.name)}</div><div class="dsub">${rl} · ${user.id}${user.designation?'<br>'+esc(user.designation):''}</div></div></div>
+ <div class="dlist">${menuGroups(user.role).map(g=>g.map(item).join('')).join('<hr>')}</div>
+ <div class="dfoot">${langSw()}<button class="mi" onclick="closeMenu();signOut()">${ic('out')}<span>Sign out</span></button><div class="ver"><img src="/logo-192.png" alt="" style="display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:middle;margin-right:6px">MediRoster v2.0</div></div></aside>`}
+function openMenu(){document.body.classList.add('menu-open')}
+function closeMenu(){document.body.classList.remove('menu-open')}
+function goTab(id){closeMenu();bell=false;if(id==='chat'&&(tab!=='chat'||cs.view!=='list')){cs.view='list';cs.room='all';cs.peer=null;cs.msgs=[];cs.att=null}tab=id;render();window.scrollTo(0,0)}
+function render(){
+ if(!user)return loginView();
+ const c0=document.getElementById('cin');if(c0)cs.draft=c0.value;
+ const my=notes(),lab=Object.fromEntries(tabsFor(user.role));
+ document.getElementById('app').innerHTML=`<header class="topbar"><button class="ib" onclick="openMenu()" aria-label="Menu">${ic('menu')}<span id="menudot"></span></button><div class="ttl">${lab[tab]||'MediRoster'}</div>
+  <div class="relative"><button onclick="toggleBell()" class="ib" aria-label="Notifications">${ic('bell')}<span id="bb">${badgeHTML()}</span></button>
+   ${bell?`<div class="absolute right-0 top-12 w-96 max-w-[90vw] max-h-[75vh] overflow-y-auto bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-200 p-3 space-y-2" style="position:fixed;right:8px;top:calc(52px + env(safe-area-inset-top,0px))"><div class="flex justify-between items-center"><div class="font-bold text-sm">Notification Center</div><div class="flex gap-3"><button class="text-xs text-blue-700 font-semibold" onclick="${pushOn?'testPush()':'enablePush()'}">${pushOn?'Send test notification':'Turn on phone notifications'}</button>${pushOn?'<button class="text-xs text-slate-600 font-semibold" onclick="disablePush()">Turn off</button>':''}</div></div>${my.length?my.slice(0,15).map(n=>`<div class="text-sm rounded-lg p-2 border ${n.read?'bg-slate-50 border-slate-200':'bg-blue-50 border-blue-200'}">${esc(n.msg)}<div class="text-xs text-slate-500 mt-1">${n.t}</div></div>`).join(''):'<div class="text-sm text-slate-500">No alerts yet. An alert appears here when one of your shifts starts.</div>'}</div>`:''}
+  </div></header>${drawerHTML()}
+  <main class="${tab==='chat'?'chatmain':'p-4 lg:p-6 max-w-7xl mx-auto space-y-4'}">${tab==='chat'?chatView():(pushAsk?pushBanner():'')+(user.role==='master'?statusHTML():'')+(isMgr()?pendingHTML()+noteHTML()+(db.leavePending&&tab!=='leave'?`<div class="rounded-xl border-2 border-amber-300 bg-amber-50 p-3 flex flex-wrap items-center justify-between gap-2"><div class="font-semibold text-amber-900">${db.leavePending} leave request${db.leavePending===1?'':'s'} waiting for a decision</div><button class="btn" onclick="tab='leave';render()">Review</button></div>`:''):'')+view()}</main>`;
+ if(tab==='attend'&&user.role==='worker'&&loc.status==='idle')checkLoc();
+ if(tab==='staff'&&user.role==='master')loadStatus();
+ if(tab==='buzzer'&&!bz.list)loadBuzzList();
+ if(tab==='backup'&&isMgr()&&!bk.info)loadBackupInfo();
+ if(tab!=='leave')leaveData=null;else if(leaveData===null)loadLeave();
+ if(tab==='chat'){if(!cs.loaded)chatInit();startChatPoll();const c=document.getElementById('cin');if(c&&cs.draft){c.value=cs.draft;grow(c)}const mb=document.getElementById('chatmsgs');if(mb)mb.scrollTop=mb.scrollHeight}else stopChatPoll();
+ updChatDot();
+ if(tab==='assistant'){const c=document.getElementById('chatbox');if(c)c.scrollTop=c.scrollHeight}
+}
+function view(){switch(tab){
+ case'roster':return rosterView(isMgr());case'general':return rosterView(false);case'mine':return mine();
+ case'staff':return staffView();case'buzzer':return buzzerView();case'backup':return backupView();case'leave':return leaveView();case'assistant':return assistantView();case'import':return importView();case'depts':return deptView();case'shifts':return shiftView();
+ case'attend':return user.role==='worker'?clockView():attendAdmin();case'logs':return logView()}return ''}
+
+/* ---------- ROSTER GRID ---------- */
+function legend(){return `<div class="flex flex-wrap gap-2 text-xs">${db.tpl.map(t=>`<span class="px-2 py-1 rounded-md font-semibold" style="background:${t.color}22;color:${t.color};border:1px solid ${t.color}55">${esc(t.name)} ${t.start}–${t.end}</span>`).join('')}</div>`}
+function onLeave(sid,dt){const v=db.roster[sid+'|'+dt];return Array.isArray(v)?v.includes('LEAVE'):v==='LEAVE'}
+const shiftDept=(sid,dt,tid)=>((db.roster['D|'+sid+'|'+dt])||{})[tid]||'';
+function deptMap(sid,dt,keep){const m={};for(const t of keep){const v=shiftDept(sid,dt,t);if(v)m[t]=v}return m}
+function shifts(sid,dt){const v=db.roster[sid+'|'+dt];return (Array.isArray(v)?v:v?[v]:[]).map(tplOf).filter(Boolean)}
+function chipHTML(t,dpt){return `<div class="rounded-lg px-1 py-1 mb-1 text-center text-xs font-bold" style="background:${t.color}22;color:${t.color};border:1px solid ${t.color}55">${esc(t.name)}<div class="font-normal">${t.start}–${t.end}</div>${dpt?`<div class="text-[10px] font-bold" data-nt>→ ${esc(dpt)}</div>`:''}</div>`}
+function rosterView(edit){
+ const days=[...Array(7)].map((_,i)=>addDays(ws,i)),groups=(rdept&&rdept!=='ALL')?[rdept]:[...db.depts];
+ if((!rdept||rdept==='ALL')&&db.staff.some(s=>!db.depts.includes(s.dept)))groups.push('Unassigned');
+ let h=`<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl font-bold">${edit?'Roster Planner':'General Roster'}</h2><p class="text-sm text-slate-500">${edit?'Tap any cell to choose one or more shifts for that day. No automatic checks are applied.':'Read-only facility schedule.'}</p></div>
+ <div class="flex flex-wrap items-center gap-2"><select class="inp !w-auto" onchange="setDept(this.value)"><option value="ALL" ${(!rdept||rdept==='ALL')?'selected':''}>All departments</option>${db.depts.map(d=>`<option ${d===rdept?'selected':''}>${esc(d)}</option>`).join('')}</select><button class="btn2" onclick="go(-7)">‹ Prev</button><button class="btn2" onclick="goToday()">This week</button><button class="btn2" onclick="go(7)">Next ›</button><button class="btn2 noprint" onclick="window.print()">Print</button></div></div>${legend()}
+ <div class="card overflow-x-auto"><table class="w-full text-sm"><thead><tr class="bg-slate-50 text-slate-600"><th class="text-left p-3 sticky left-0 bg-slate-50 min-w-[170px]">Staff</th>${days.map(d=>`<th class="p-2 text-center min-w-[104px] ${iso(d)===today()?'text-blue-700':''}">${d.toLocaleDateString(LOC(),{weekday:'short'})}<div class="font-normal text-xs">${d.getDate()} ${d.toLocaleDateString(LOC(),{month:'short'})}</div></th>`).join('')}</tr></thead><tbody>`;
+ groups.forEach(g=>{const ppl=db.staff.filter(s=>g==='Unassigned'?!db.depts.includes(s.dept):s.dept===g);if(!ppl.length)return;
+  h+=`<tr class="bg-slate-100"><td colspan="8" class="px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-slate-600">${esc(g)}</td></tr>`;
+  ppl.forEach(s=>{h+=`<tr class="border-t border-slate-100 ${s.id===user.id?'bg-blue-50/60':''}"><td class="p-2 sticky left-0 ${s.id===user.id?'bg-blue-50':'bg-white'}"><div class="font-semibold">${esc(s.name)}${bdg(s)}</div><div class="text-xs text-slate-500">${s.id}</div></td>`+
+   days.map(d=>{const dt=iso(d),L=shifts(s.id,dt);
+    const inner=L.length?L.map(t=>chipHTML(t,shiftDept(s.id,dt,t.id))).join(''):onLeave(s.id,dt)?`<div class="rounded-lg py-3 text-center text-xs font-bold bg-slate-200 text-slate-600 border border-slate-300">On leave</div>`:`<div class="rounded-lg py-3 text-center text-slate-300 ${edit?'border border-dashed border-slate-300':''}">${edit?'+':'–'}</div>`;
+    return `<td class="p-1">${edit?`<button class="w-full" onclick="pick(event,'${s.id}','${dt}')">${inner}</button>`:inner}</td>`}).join('')+'</tr>'});
+  if(g!=='Unassigned'){const guests=db.staff.filter(s=>s.dept!==g&&days.some(d=>shifts(s.id,iso(d)).some(t=>shiftDept(s.id,iso(d),t.id)===g)));
+   guests.forEach(s=>{h+=`<tr class="border-t border-slate-100 bg-amber-50/60"><td class="p-2 sticky left-0 bg-amber-50"><div class="font-semibold">${esc(s.name)}${bdg(s)}</div><div class="text-xs text-amber-800"><span>Visiting from</span> <span data-nt>${esc(s.dept)}</span></div></td>`+
+    days.map(d=>{const dt=iso(d),L=shifts(s.id,dt).filter(t=>shiftDept(s.id,dt,t.id)===g),inner=L.length?L.map(t=>chipHTML(t,'')).join(''):`<div class="rounded-lg py-3 text-center text-slate-300">–</div>`;
+     return `<td class="p-1">${edit?`<button class="w-full" onclick="pick(event,'${s.id}','${dt}')">${inner}</button>`:inner}</td>`}).join('')+'</tr>'})}});
+ return h+`</tbody><tfoot><tr class="border-t-2 border-slate-300 bg-slate-50 text-xs font-semibold text-slate-600"><td class="p-2 sticky left-0 bg-slate-50">Staff on duty</td>${days.map(d=>`<td class="p-2 text-center">${db.staff.filter(s=>shifts(s.id,iso(d)).length).length}</td>`).join('')}</tr></tfoot></table></div>`}
+let popFor=null;
+function pick(e,sid,dt){e.stopPropagation();if(!isMgr())return;const r=e.currentTarget.getBoundingClientRect();popFor={sid,dt,left:r.left,bottom:r.bottom};drawPop()}
+function drawPop(){const p=document.getElementById('pop');if(!popFor)return;const {sid,dt}=popFor,s=db.staff.find(x=>x.id===sid),on=new Set(shifts(sid,dt).map(t=>t.id)),lv=onLeave(sid,dt),head=`<div class="text-xs text-slate-500 px-2 pb-1">${esc(s.name)} · ${fmtD(dt)}</div>`;
+ if(lv&&user.role!=='master')p.innerHTML=head+`<div class="px-3 py-2 text-sm">Approved leave. Only the Master Admin can change this day.</div><div class="px-2"><button onclick="closePop()" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">Done</button></div>`;
+ else p.innerHTML=head+(lv?'<div class="px-3 pb-1 text-xs text-slate-600">On leave. Ticking a shift replaces the leave.</div>':'<div class="px-2 pb-1 text-xs text-slate-500">Tick every shift this person works that day</div>')+db.tpl.map(t=>`<button onclick="toggleShift('${t.id}')" class="w-full flex items-center gap-2 text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-sm font-semibold" style="color:${t.color}"><span class="inline-block w-4 text-center">${on.has(t.id)?'☑':'☐'}</span><span>${esc(t.name)} <span class="font-normal text-slate-500">${t.start}–${t.end}</span></span></button>${on.has(t.id)?deptPick(s,sid,dt,t.id):''}`).join('')+(user.role==='master'?`<button onclick="markLeaveCell(${lv?'false':'true'})" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-sm font-semibold text-slate-700">${lv?'Remove leave (day off)':'Mark as day off (leave)'}</button>`:'')+`<div class="flex gap-2 border-t border-slate-200 mt-1 pt-1"><button onclick="clearShifts()" class="grow text-left px-3 py-2 rounded-lg hover:bg-red-50 text-sm font-semibold text-red-700">Clear all</button><button onclick="closePop()" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">Done</button></div>`;
+ p.classList.remove('hidden');p.style.left=Math.max(8,Math.min(popFor.left,innerWidth-232))+'px';p.style.top=Math.max(8,Math.min(popFor.bottom+4,innerHeight-p.offsetHeight-8))+'px'}
+function deptPick(s,sid,dt,tid){const cur=shiftDept(sid,dt,tid);return `<div class="px-3 pb-1.5"><select class="inp !py-1 text-xs" onclick="event.stopPropagation()" onchange="setShiftDept('${tid}',this.value)"><option value="">Own department (${esc(s.dept||'none')})</option>${db.depts.filter(x=>x!==s.dept).map(d=>`<option ${d===cur?'selected':''}>${esc(d)}</option>`).join('')}</select></div>`}
+async function setShiftDept(tid,d){const {sid,dt}=popFor,cur=shifts(sid,dt).map(t=>t.id),m=deptMap(sid,dt,cur);if(d)m[tid]=d;else delete m[tid];await setShifts(sid,dt,cur,m)}
+function closePop(){popFor=null;document.getElementById('pop').classList.add('hidden')}
+async function toggleShift(tid){const {sid,dt}=popFor,cur=shifts(sid,dt).map(t=>t.id),next=cur.includes(tid)?cur.filter(x=>x!==tid):[...cur,tid];next.sort((a,b)=>tplOf(a).start.localeCompare(tplOf(b).start));await setShifts(sid,dt,next,deptMap(sid,dt,next))}
+async function markLeaveCell(on){const {sid,dt}=popFor;try{await api('markLeave',{sid,from:dt,to:dt,on});render();drawPop()}catch(e){}}
+async function clearShifts(){await setShifts(popFor.sid,popFor.dt,[],{})}
+async function setShifts(sid,dt,tids,depts){try{await api('assign',{sid,dt,tids,depts:depts||{}});const k=sid+'|'+dt;if(tids.length)db.roster[k]=tids;else delete db.roster[k];if(tids.length&&depts&&Object.keys(depts).length)db.roster['D|'+k]=depts;else delete db.roster['D|'+k];render();drawPop()}catch(e){}}
+document.addEventListener('click',e=>{const p=document.getElementById('pop');if(!p.contains(e.target))p.classList.add('hidden')});
+function mine(){const items=[];for(let d=0;d<14;d++){const dt=iso(addDays(new Date(today()+'T00:00'),d));items.push({dt,L:shifts(user.id,dt),lv:onLeave(user.id,dt),d})}
+ return `<div><h2 class="text-xl font-bold">My Personal Roster${bdg(user)}</h2><p class="text-sm text-slate-500">Your assigned shifts for the next 14 days.</p></div><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">`+
+ items.map(i=>`<div class="card p-4 ${i.d===0?'ring-2 ring-blue-600':''}"><div class="text-sm text-slate-500">${fmtD(i.dt)}${i.d===0?' · Today':''}</div>${i.lv?'<div class="text-lg font-bold mt-1 text-slate-600">On leave</div>':i.L.length?i.L.map(t=>`<div class="mt-1"><span class="text-lg font-bold" style="color:${t.color}">${esc(t.name)} Shift</span> <span class="text-slate-600">${t.start} – ${t.end}</span>${shiftDept(user.id,i.dt,t.id)?` <span class="text-sm font-bold text-amber-700" data-nt>→ ${esc(shiftDept(user.id,i.dt,t.id))}</span>`:''}</div>`).join(''):'<div class="text-slate-400 mt-1">Day off</div>'}</div>`).join('')+'</div>'}
+
+/* ---------- STAFF (master) ---------- */
+function staffRows(){const q=sq.toLowerCase(),all=db.staff.filter(s=>!q||(s.name+' '+s.id+' '+(s.email||'')+' '+(s.designation||'')+' '+s.dept).toLowerCase().includes(q)),pages=Math.max(1,Math.ceil(all.length/25));if(spage>=pages)spage=pages-1;if(spage<0)spage=0;return {all,pages,rows:all.slice(spage*25,spage*25+25)}}
+function setQ(v){sq=v;spage=0;render()}
+function pg(n){spage+=n;render()}
+function staffView(){const {all,pages,rows}=staffRows();return `<h2 class="text-xl font-bold">Staff Management <span class="text-sm font-normal text-slate-500">(${db.staff.length} staff)</span></h2>
+ <div class="card p-4"><div class="font-bold mb-3">Add staff member</div><div class="grid sm:grid-cols-3 gap-3">
+  <div><label class="text-xs font-semibold">Full name</label><input id="nn" class="inp" placeholder="e.g. Anita Rao"></div>
+  <div><label class="text-xs font-semibold">Permission tier</label><select id="nr" class="inp"><option value="worker">Worker</option><option value="admin">Admin</option></select></div>
+  <div><label class="text-xs font-semibold">Designation (e.g., Director, Chief of Surgery, Senior Consultant)</label><input id="ndes" class="inp" placeholder="Optional"></div>
+  <div><label class="text-xs font-semibold">Email address</label><input id="ne" type="email" class="inp" placeholder="name@hospital.com"></div>
+  <div><label class="text-xs font-semibold">Department</label><select id="nd" class="inp">${db.depts.map(d=>`<option>${esc(d)}</option>`).join('')}</select></div></div>
+  <button class="btn mt-3" onclick="addStaff()">Create account &amp; send welcome email</button></div>
+ <div class="card p-4 space-y-2"><div class="font-bold">Add many people at once</div><div class="text-xs text-slate-500">One person per line: Name, Email, Worker or Admin, Department, Designation (last two optional). Up to 200 lines at a time. Welcome emails are sent automatically, 20 every 5 minutes.</div>
+  <textarea id="bulk" rows="4" class="inp text-sm font-mono" placeholder="Anita Rao, anita@gmail.com, Worker, ICU, Staff Nurse"></textarea>
+  <div class="flex gap-2"><button class="btn2" onclick="bulkAdd()">Import list</button><button class="btn2" onclick="exportStaff()">Download staff list (CSV)</button></div></div>
+ <div class="card p-3 flex flex-wrap items-center gap-3"><input class="inp !w-72" placeholder="Search name, ID, email, department" value="${esc(sq)}" onchange="setQ(this.value)"><div class="text-sm text-slate-500">${all.length} shown · page ${spage+1} of ${pages}</div><button class="btn2" ${spage<=0?'disabled':''} onclick="pg(-1)">‹ Prev</button><button class="btn2" ${spage>=pages-1?'disabled':''} onclick="pg(1)">Next ›</button></div>
+ <div class="card overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="p-3">Name</th><th>Designation</th><th>Department</th><th>Staff ID</th><th>Email</th><th>Permission</th><th>Buzzer</th><th>Status</th><th></th></tr></thead><tbody>`+
+ rows.map(s=>{const m=s.role==='master',st=stat[s.id];return `<tr class="border-t border-slate-100 align-top"><td class="p-3"><div class="font-semibold">${esc(s.name)}</div><div class="text-xs text-slate-500">${esc(s.dept)}</div></td>
+ <td class="pr-2"><input class="inp !py-1 min-w-[150px]" value="${esc(s.designation)}" placeholder="No badge" onchange="setDes('${s.id}',this.value)"></td>
+ <td class="pr-2"><select class="inp !py-1 min-w-[120px]" onchange="setStaffDept('${s.id}',this.value)">${(db.depts.includes(s.dept)?db.depts:[...db.depts,s.dept]).map(d=>`<option value="${esc(d)}" ${d===s.dept?'selected':''}>${esc(d)}</option>`).join('')}</select></td>
+ <td class="font-mono pr-2">${s.id}</td><td class="text-xs pr-2">${esc(s.email)}</td>
+ <td class="pr-2">${m?'<span class="px-2 py-1 rounded-md bg-slate-900 text-white text-xs font-bold">Master Admin</span>':`<select class="inp !py-1" onchange="setRole('${s.id}',this.value)"><option value="worker" ${s.role==='worker'?'selected':''}>Worker</option><option value="admin" ${s.role==='admin'?'selected':''}>Admin</option></select>`}</td>
+ <td class="pr-2 text-xs">${m?'<span class="text-slate-500">Always</span>':`<label class="whitespace-nowrap"><input type="checkbox" ${s.buzzer?'checked':''} onchange="setBuzzer('${s.id}',this.checked)"> Allowed</label>`}</td>
+ <td class="pr-2 text-xs">${m?'<span class="text-emerald-700 font-semibold">Active</span>':!st?'…':st.reset?'<span class="text-red-700 font-semibold">Reset pending</span>':st.setup?`<span class="text-amber-700 font-semibold">Setup pending</span><div>Temp: <span class="font-mono">${esc(st.temp||'')}</span></div>`:'<span class="text-emerald-700 font-semibold">Active</span>'}</td>
+ <td class="pr-3 text-right">${m?'':`<button class="text-red-700 text-xs font-semibold" onclick="delStaff('${s.id}')">Remove</button>`}</td></tr>`}).join('')+'</tbody></table></div>'}
+async function loadStatus(){const ids=staffRows().rows.filter(s=>s.role!=='master'&&!stat[s.id]).map(s=>s.id);if(!ids.length)return;
+ try{const j=await api('staffStatus',{ids},1);ids.forEach(id=>{stat[id]=j.status[id]||{}});render()}catch(e){ids.forEach(id=>{stat[id]={}})}}
+async function bulkAdd(){const rows=$v('bulk').split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const c=l.split(/[,\t]/).map(x=>x.trim());return {name:c[0],email:c[1],role:/^admin/i.test(c[2]||'')?'admin':'worker',dept:c[3]||'',designation:c[4]||''}});
+ if(!rows.length)return toast('Paste at least one line.');if(rows.length>200)return toast('Import up to 200 people at a time.');
+ if(!confirm('Create '+rows.length+' accounts? Welcome emails will be sent automatically.'))return;
+ try{const j=await api('bulkAdd',{rows});render();toast(j.added+' accounts created.'+(j.skipped.length?' Skipped: '+j.skipped.slice(0,3).join('; '):''))}catch(e){}}
+function exportStaff(){const rows=[['Name','Staff ID','Email','Permission','Designation','Department'],...db.staff.map(s=>[s.name,s.id,s.email||'',s.role,s.designation||'',s.dept])];
+ const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='mediroster-staff.csv';a.click()}
+async function setBuzzer(id,on){try{await api('setBuzzer',{id,on});toast(on?'Buzzer access given.':'Buzzer access removed.')}catch(e){}render()}
+async function setDes(id,v){try{await api('setDes',{id,v})}catch(e){}render()}
+async function setStaffDept(id,v){try{await api('setStaffDept',{id,dept:v})}catch(e){}render()}
+async function setRole(id,r){try{await api('setRole',{id,r})}catch(e){}render()}
+async function addStaff(){const n=$v('nn').trim(),em=$v('ne').trim();
+ if(!n)return toast('Enter the full name.');if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a valid email address.');
+ try{const j=await api('addStaff',{name:n,email:em,role:$v('nr'),designation:$v('ndes').trim(),dept:$v('nd')});render();toast(j.emailed?'Account created. Welcome email sent to '+em+'.':'Account created, but the email could not be sent. See the status bar above.')}catch(e){}}
+async function delStaff(id){const s=db.staff.find(x=>x.id===id);if(!s||!confirm('Remove '+s.name+'? Their shifts are deleted too.'))return;try{await api('delStaff',{id});render()}catch(e){}}
+/* ---------- DEPTS / SHIFTS / LOGS ---------- */
+function deptView(){return `<h2 class="text-xl font-bold">Departments</h2><div class="card p-4 flex gap-3"><input id="dn" class="inp" placeholder="New department name"><button class="btn whitespace-nowrap" onclick="addDept()">Add</button></div>
+ <div class="card divide-y divide-slate-100">`+db.depts.map((d,i)=>`<div class="flex items-center justify-between p-3"><div><span class="font-semibold">${esc(d)}</span> <span class="text-sm text-slate-500">· ${db.staff.filter(s=>s.dept===d).length} staff</span></div><button class="text-red-700 text-sm font-semibold" onclick="delDept(${i})">Delete</button></div>`).join('')+'</div>'}
+async function addDept(){const n=$v('dn').trim();if(!n)return toast('Enter a name.');try{await api('addDept',{name:n});render()}catch(e){}}
+async function delDept(i){const n=db.depts[i];if(!confirm('Delete '+n+'? Its staff move to "Unassigned".'))return;try{await api('delDept',{name:n});render()}catch(e){}}
+function shiftView(){return `<h2 class="text-xl font-bold">Global Shift Templates</h2><p class="text-sm text-slate-500">Templates can be placed on any day, for any staff member.</p>
+ <div class="card p-4 grid sm:grid-cols-5 gap-3 items-end"><div class="sm:col-span-2"><label class="text-xs font-semibold">Name</label><input id="sn" class="inp" placeholder="e.g. Split"></div><div><label class="text-xs font-semibold">Start</label><input id="ss" type="time" class="inp" value="07:00"></div><div><label class="text-xs font-semibold">End</label><input id="se" type="time" class="inp" value="15:00"></div><div><label class="text-xs font-semibold">Colour</label><input id="sc" type="color" class="inp !p-1 h-10" value="#047857"></div>
+ <button class="btn sm:col-span-5" onclick="addTpl()">Save template</button></div>
+ <div class="card divide-y divide-slate-100">`+db.tpl.map(t=>`<div class="flex items-center justify-between p-3"><div><span class="inline-block w-3 h-3 rounded-full mr-2" style="background:${t.color}"></span><span class="font-semibold">${esc(t.name)}</span> <span class="text-slate-500 text-sm">${t.start}–${t.end}</span></div><button class="text-red-700 text-sm font-semibold" onclick="delTpl('${t.id}')">Delete</button></div>`).join('')+'</div>'}
+async function addTpl(){const n=$v('sn').trim();if(!n)return toast('Enter a template name.');try{await api('addTpl',{name:n,start:$v('ss'),end:$v('se'),color:$v('sc')});render()}catch(e){}}
+async function delTpl(id){const t=tplOf(id);if(!confirm('Delete '+t.name+'? Shifts using it are cleared.'))return;try{await api('delTpl',{id});render()}catch(e){}}
+function logView(){return `<h2 class="text-xl font-bold">System Logs</h2><div class="card overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="p-3">Time</th><th>User</th><th>Action</th></tr></thead><tbody>`+(db.logs.length?db.logs.map(l=>`<tr class="border-t border-slate-100 align-top"><td class="p-3 whitespace-nowrap text-slate-500">${l.t}</td><td class="pr-3 font-semibold whitespace-nowrap">${esc(l.who)}</td><td class="pr-3">${esc(l.msg)}</td></tr>`).join(''):'<tr><td class="p-3 text-slate-500" colspan="3">No activity yet.</td></tr>')+'</tbody></table></div>'}
+
+/* ---------- ATTENDANCE ---------- */
+function dist(a,b,c,d){const R=6371e3,r=x=>x*Math.PI/180,p=r(c-a),q=r(d-b),h=Math.sin(p/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(q/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function checkLoc(){const z=db.zone;loc.status='loading';
+ if(!navigator.geolocation){loc.status='err';loc.msg='Location is not supported in this browser.';return render()}
+ navigator.geolocation.getCurrentPosition(p=>{loc.lat=p.coords.latitude;loc.lng=p.coords.longitude;loc.d=Math.round(dist(loc.lat,loc.lng,z.lat,z.lng));loc.status='ok';if(tab==='attend')render()},e=>{loc.status='err';loc.msg='Could not read your location ('+e.message+'). Allow location access in your browser and try again.';if(tab==='attend')render()},{enableHighAccuracy:true,timeout:10000})}
+function setMode(m){loc={mode:m,status:'idle'};render()}
+const ownRows=()=>db.att.filter(a=>a.id===user.id);
+function attState(){const rs=ownRows(),y=iso(addDays(new Date(today()+'T00:00'),-1)),k=a=>a.date+' '+a.time,desc=(a,b)=>k(b).localeCompare(k(a));
+ const ins=rs.filter(a=>a.type==='in'&&a.date>=y).sort(desc),outs=rs.filter(a=>a.type==='out'&&a.date>=y).sort(desc),li=ins[0],lo=outs[0];
+ const age=li?Date.now()-new Date(li.date+'T'+li.time).getTime():0;return {li,lo,open:!!li&&(!lo||k(lo)<k(li))&&age<57600000}}
+const mapLink=r=>r.lat!=null?` <a class="text-blue-700 underline" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${r.lat},${r.lng}">map</a>`:'';
+const farText=d=>d>1000?(d/1000).toFixed(1)+' km':d+' m';
+function clockView(){const z=db.zone,inZ=loc.status==='ok'&&loc.d<=z.radius,st=attState(),t=shifts(user.id,today()),y=iso(addDays(new Date(today()+'T00:00'),-1));
+ const recent=ownRows().filter(a=>a.date>=y&&a.type!=='blocked').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),canIn=inZ&&!st.open,canOut=st.open&&loc.status==='ok';
+ return `<h2 class="text-xl font-bold">Attendance</h2>
+ <div class="card p-5 space-y-4"><div class="flex flex-wrap justify-between gap-3"><div><div class="text-sm text-slate-500">Designated zone</div><div class="font-semibold">${esc(z.name)} · ${z.radius} m radius</div></div>
+  <div><div class="text-sm text-slate-500">Today</div><div class="font-semibold">${onLeave(user.id,today())?'On leave today':t.length?t.map(x=>esc(x.name)+' '+x.start+'–'+x.end).join(', '):'No shift assigned'}</div></div></div>
+  ${st.open?`<div class="rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-800 px-5 py-3 text-center"><div class="text-lg font-bold">You are clocked in</div><div class="text-sm">Since ${st.li.time}${st.li.date!==today()?' (yesterday)':''}. Clock out when your shift ends.</div></div>`:''}
+  <div class="grid grid-cols-2 gap-3"><button ${canIn?'':'disabled'} onclick="clockIn()" class="rounded-2xl py-7 text-xl font-bold text-white ${canIn?'bg-emerald-600':'bg-slate-400'}">${loc.status==='loading'?'Locating…':'Clock In'}</button>
+   <button ${canOut?'':'disabled'} onclick="clockOut()" class="rounded-2xl py-7 text-xl font-bold text-white ${canOut?'bg-red-600':'bg-slate-400'}">Clock Out</button></div>
+  <div class="text-sm text-center ${inZ?'text-emerald-700':loc.status==='ok'?'text-red-700':'text-slate-600'}">${loc.status==='ok'?(inZ?`You are inside the hospital zone (${loc.d} m from centre).`:`You are ${farText(loc.d)} from the hospital zone. Clock In works only within ${z.radius} m. Clock Out records where you are.`):loc.status==='err'?loc.msg:'Checking location…'}</div>
+  <div class="text-center"><button class="btn2" onclick="loc.status='idle';render()">Re-check location</button></div>
+  ${recent.length?`<div class="border-t border-slate-200 pt-3 space-y-1 text-sm">${recent.map(a=>`<div>${a.type==='in'?'✅ Clocked in':'🔴 Clocked out'} at <b>${a.time}</b>${a.date!==today()?' ('+fmtD(a.date)+')':''} · ${farText(a.d)} from centre${mapLink(a)}</div>`).join('')}</div>`:''}</div>`+histTable(db.att.filter(a=>a.id===user.id),'My attendance history')+msControls()}
+async function clockIn(){if(!(loc.status==='ok'&&loc.d<=db.zone.radius))return toast('Outside the hospital zone.');try{await api('clockIn',{lat:loc.lat,lng:loc.lng});render();toast('Clocked in. Your location was recorded.')}catch(e){}}
+async function clockOut(){if(loc.status!=='ok')return toast('Waiting for your location. Tap Re-check location.');try{await api('clockOut',{lat:loc.lat,lng:loc.lng});render();toast('Clocked out. Your location was recorded.')}catch(e){}}
+function attPicker(){return `<div class="card p-4 flex items-end gap-3"><div><label class="text-xs font-semibold">Show attendance for date</label><input type="date" class="inp" value="${attDate||today()}" onchange="loadAtt(this.value)"></div></div>`}
+async function loadAtt(d){attDate=d;if(d===today()){attRows=null;return render()}try{const j=await api('attDay',{date:d});attRows=j.rows}catch(e){}render()}
+const ATT_TYPE={in:['Clock in','bg-emerald-100 text-emerald-800'],out:['Clock out','bg-slate-200 text-slate-700'],blocked:['Blocked: outside zone','bg-red-100 text-red-800']};
+function histTable(a,t){return `<div class="card overflow-x-auto"><div class="p-3 font-bold">${t} <span class="font-normal text-slate-500">(${a.length})</span></div><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="p-3">Date</th><th>Staff</th><th>Action</th><th>Time</th><th>Distance</th><th>Location</th></tr></thead><tbody>`+(a.length?a.slice().sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time)).slice(0,300).map(r=>{const ty=ATT_TYPE[r.type]||ATT_TYPE.in;return `<tr class="border-t border-slate-100"><td class="p-3">${fmtD(r.date)}</td><td>${esc(r.name)}</td><td><span class="px-2 py-0.5 rounded-md text-xs font-semibold ${ty[1]}">${ty[0]}</span></td><td>${r.time}</td><td>${farText(r.d)}</td><td>${r.lat!=null?mapLink(r).trim():'–'}</td></tr>`}).join(''):'<tr><td class="p-3 text-slate-500" colspan="6">No records yet.</td></tr>')+'</tbody></table></div>'}
+function attendAdmin(){const z=db.zone,m=user.role==='master';
+ return `<h2 class="text-xl font-bold">${m?'Attendance &amp; Hospital Zone':'Attendance Records'}</h2>`+(m?`<div class="card p-4 grid sm:grid-cols-4 gap-3 items-end"><div class="sm:col-span-4 text-sm text-slate-500">Workers can only clock in inside this circle.</div>
+ <div><label class="text-xs font-semibold">Zone name</label><input id="zn" class="inp" value="${esc(z.name)}"></div><div><label class="text-xs font-semibold">Latitude</label><input id="zla" class="inp" value="${z.lat}"></div><div><label class="text-xs font-semibold">Longitude</label><input id="zlo" class="inp" value="${z.lng}"></div><div><label class="text-xs font-semibold">Radius (metres)</label><input id="zr" class="inp" value="${z.radius}"></div>
+ <button class="btn" onclick="saveZone()">Save zone</button><button class="btn2" onclick="useHere()">Use my current location</button></div>`:'')+attPicker()+histTable(attRows||db.att,'Attendance on '+(attDate||today()))+msControls()}
+async function saveZone(){try{await api('saveZone',{name:$v('zn'),lat:$v('zla'),lng:$v('zlo'),radius:$v('zr')});toast('Zone saved.');render()}catch(e){}}
+function useHere(){if(!navigator.geolocation)return toast('Geolocation unavailable here.');navigator.geolocation.getCurrentPosition(p=>{document.getElementById('zla').value=p.coords.latitude.toFixed(6);document.getElementById('zlo').value=p.coords.longitude.toFixed(6);toast('Coordinates filled. Press Save zone.')},e=>toast('GPS blocked: '+e.message+'. Type coordinates manually.'),{timeout:8000})}
+
+/* ---------- PHONE NOTIFICATIONS (push) ---------- */
+const isIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+const pushOK=()=>!!(navigator.serviceWorker&&window.PushManager&&window.Notification);
+const readyReg=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,rej)=>setTimeout(()=>rej(new Error('The app is still starting. Try again in a moment.')),4000))]);
+let pushOn=false,pushAsk=false;
+function u8key(b){b=b.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';return Uint8Array.from(atob(b),c=>c.charCodeAt(0))}
+async function pushInit(){pushAsk=false;if(!user)return;
+ if(pushOK()){try{const sub=await (await readyReg()).pushManager.getSubscription();pushOn=!!sub&&Notification.permission==='granted';if(pushOn)await api('pushSubscribe',{sub:sub.toJSON()},1)}catch(e){}
+  let d=false;try{d=!!localStorage.getItem('mr_push_dismiss')}catch(e){}pushAsk=!pushOn&&Notification.permission==='default'&&!d}
+ else if(isIOS()&&!isStandalone()){let d=false;try{d=!!localStorage.getItem('mr_push_dismiss_ios')}catch(e){}pushAsk=d?false:'ios'}
+ render()}
+function pushBanner(){return pushAsk==='ios'?`<div class="rounded-xl border-2 border-blue-300 bg-blue-50 p-3 flex flex-wrap items-center justify-between gap-2"><div class="text-sm text-blue-900"><b>Want notifications on your iPhone?</b> First add MediRoster to your Home Screen (Share, then Add to Home Screen), then open it from there.</div><button class="btn2" onclick="pushDismiss('ios')">OK</button></div>`
+ :`<div class="rounded-xl border-2 border-blue-300 bg-blue-50 p-3 flex flex-wrap items-center justify-between gap-2"><div class="text-sm text-blue-900"><b>Turn on notifications</b> to get shift reminders and message alerts on this device.</div><div class="flex gap-2"><button class="btn" onclick="enablePush()">Turn on</button><button class="btn2" onclick="pushDismiss()">Not now</button></div></div>`}
+function pushDismiss(k){try{localStorage.setItem(k==='ios'?'mr_push_dismiss_ios':'mr_push_dismiss','1')}catch(e){}pushAsk=false;render()}
+async function enablePush(){try{
+ if(!pushOK()){toast(isIOS()?'On iPhone, add MediRoster to the Home Screen first, then open it from there.':'This browser cannot show app notifications.');return}
+ const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notifications were not allowed. You can allow them in your phone settings for MediRoster.');pushAsk=false;render();return}
+ const reg=await readyReg(),{key}=await api('pushKey',{},1);let sub=await reg.pushManager.getSubscription();
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8key(key)});
+ await api('pushSubscribe',{sub:sub.toJSON()},1);pushOn=true;pushAsk=false;toast('Notifications are on for this device.');render()}
+ catch(e){toast('Could not turn on notifications: '+((e&&e.message)||e))}}
+async function disablePush(){try{const sub=await (await readyReg()).pushManager.getSubscription();if(sub){await api('pushUnsubscribe',{endpoint:sub.endpoint},1);await sub.unsubscribe()}pushOn=false;toast('Notifications are off for this device.');render()}catch(e){toast(e.message)}}
+async function testPush(){try{await api('pushTest',{},1);toast('Test notification sent.')}catch(e){toast(e.message)}}
+
+/* ---------- CHAT (simple: a list of chats, then one chat at a time; photos and videos supported) ---------- */
+let cs={view:'list',room:'all',peer:null,msgs:[],since:0,peers:[],dms:[],unread:[],allLatest:0,poll:null,loaded:false,loadedRoom:false,att:null,sending:false,draft:''};
+function chatReset(){cs={view:'list',room:'all',peer:null,msgs:[],since:0,peers:[],dms:[],unread:[],allLatest:0,poll:null,loaded:false,loadedRoom:false,att:null,sending:false,draft:''}}
+const CH=460800,VIDEO_MAX=8e6;
+const seenKey=()=>'mr_chat_seen_'+(user?user.id:'');
+function chatSeen(){try{return Number(localStorage.getItem(seenKey())||0)}catch(e){return 0}}
+function chatMarkSeen(ts){try{if(ts>chatSeen())localStorage.setItem(seenKey(),String(ts))}catch(e){}}
+function chatUnreadAny(){return !!user&&((cs.allLatest>chatSeen()&&!(tab==='chat'&&cs.view==='room'&&cs.room==='all'))||cs.unread.length>0)}
+function updChatDot(){const on=chatUnreadAny(),e=document.getElementById('chatdot'),m=document.getElementById('menudot');if(e)e.innerHTML=on?'<i class="dot"></i>':'';if(m)m.innerHTML=on?'<i class="dot abs"></i>':''}
+async function chatPing(){if(!user||document.hidden)return;try{const j=await api('chatPing',{},1);chkBuzz(j);cs.allLatest=j.allLatest||0;cs.unread=j.unread||[];updChatDot()}catch(e){}}
+function drawChat(){const m=document.querySelector('.chatmain');if(m&&tab==='chat'&&cs.view!=='room'){m.innerHTML=chatView();updChatDot()}}
+async function chatInit(){cs.loaded=true;try{const j=await api('chatInit',{},1);chkBuzz(j);cs.peers=j.peers||[];cs.dms=j.dms||[];cs.unread=j.unread||[];cs.allLatest=j.allLatest||0}catch(e){toast(e.message)}
+ if(tab==='chat'){if(cs.view==='room')updChatDot();else render()}}
+async function chatListPoll(){try{const j=await api('chatInit',{},1);chkBuzz(j);cs.peers=j.peers||[];cs.dms=j.dms||[];cs.unread=j.unread||[];cs.allLatest=j.allLatest||0;if(cs.view==='list')drawChat()}catch(e){}}
+function startChatPoll(){stopChatPoll();cs.poll=setInterval(()=>{if(document.hidden||tab!=='chat')return;if(cs.view==='room')chatLoad(false);else if(cs.view==='list')chatListPoll()},6000)}
+function stopChatPoll(){clearInterval(cs.poll)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user&&tab==='chat'&&cs.view==='room')chatLoad(false)});
+const isTouch=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+const roleName=r=>r==='master'?'Master Admin':r==='admin'?'Admin':'Worker';
+function person(id){return cs.dms.find(d=>d.id===id)||cs.peers.find(p=>p.id===id)||(db&&db.staff.find(x=>x.id===id))||null}
+const nameOf=id=>(person(id)||{}).name||id;
+function avatar(n){return `<span class="av">${esc(initials(n))}</span>`}
+const fmtClock=ts=>new Date(ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+const dayKey=ts=>iso(new Date(ts));
+function dayLabel(ts){const k=dayKey(ts),t=iso(new Date());if(k===t)return 'Today';if(k===iso(addDays(new Date(),-1)))return 'Yesterday';return new Date(ts).toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'})}
+function msgHTML(m,prev){const mine=m.from===user.id,grp=cs.room==='all';
+ const sep=(!prev||dayKey(prev.ts)!==dayKey(m.ts))?`<div class="dsep"><span>${dayLabel(m.ts)}</span></div>`:'';let media='';
+ if(m.media&&m.media.mid){const u='/m/'+encodeURIComponent(m.media.mid)+'?t='+encodeURIComponent(token||'');
+  media=m.media.kind==='video'?`<video class="mv" src="${u}" controls playsinline preload="metadata" onerror="mediaGone(this)"></video>`:`<img class="mimg" src="${u}" loading="lazy" onclick="viewImg(this.src)" onerror="mediaGone(this)">`}
+ const who=grp&&!mine?`<div class="who">${esc(m.name)}${m.role&&m.role!=='worker'?' · '+roleName(m.role):''}</div>`:'';
+ const del=user.role==='master'&&grp?` <button class="del" onclick="chatDel('${esc(m.k)}')">delete</button>`:'';
+ return sep+`<div class="row ${mine?'me':''}" data-k="${esc(m.k)}"><div class="bub">${who}${media}${m.text?`<div class="txt">${esc(m.text)}</div>`:''}<div class="tm">${fmtClock(m.ts)}${del}</div></div></div>`}
+function msgsHTML(){if(!cs.loadedRoom)return '<div class="cempty">Loading…</div>';if(!cs.msgs.length)return '<div class="cempty">No messages yet. Say hello.</div>';return cs.msgs.map((m,i)=>msgHTML(m,cs.msgs[i-1])).join('')}
+function mediaGone(el){const d=document.createElement('div');d.className='gone';d.textContent='This photo or video is not available.';el.replaceWith(d)}
+function viewImg(src){const v=document.createElement('div');v.id='viewer';v.innerHTML='<img src="'+src+'">';v.onclick=()=>v.remove();document.body.appendChild(v)}
+const nearBottom=b=>!b||b.scrollHeight-b.scrollTop-b.clientHeight<120;
+async function chatLoad(initial){const room=cs.room,peer=cs.peer;
+ try{const j=await api('chatFetch',{room,peer,since:initial?0:cs.since},1);
+  if(room!==cs.room||peer!==cs.peer||cs.view!=='room'||tab!=='chat')return;
+  const box=document.getElementById('chatmsgs');
+  if(initial){cs.msgs=j.msgs;cs.loadedRoom=true;if(box){box.innerHTML=msgsHTML();box.scrollTop=box.scrollHeight}}
+  else{const have=new Set(cs.msgs.map(m=>m.k)),nw=j.msgs.filter(m=>!have.has(m.k));
+   if(nw.length&&box){const stick=nearBottom(box)||nw.some(m=>m.from===user.id);box.querySelectorAll('.tmp').forEach(x=>x.remove());
+    nw.forEach(m=>{box.insertAdjacentHTML('beforeend',msgHTML(m,cs.msgs[cs.msgs.length-1]));cs.msgs.push(m)});if(stick)box.scrollTop=box.scrollHeight}}
+  if(cs.msgs.length)cs.since=cs.msgs[cs.msgs.length-1].ts;
+  if(room==='all'&&cs.msgs.length)chatMarkSeen(cs.since);if(room!=='all')cs.unread=cs.unread.filter(u=>u.id!==peer);updChatDot()}
+ catch(e){if(initial)toast(e.message)}}
+async function chatOpen(room,peer){cs.room=room;cs.peer=peer||null;cs.msgs=[];cs.since=0;cs.loadedRoom=false;cs.view='room';cs.att=null;cs.draft='';
+ if(peer&&!cs.dms.some(d=>d.id===peer)){const s=person(peer);if(s)cs.dms.unshift({id:peer,name:s.name,role:s.role})}
+ tab='chat';render();await chatLoad(true)}
+function chatBack(){cs.view='list';cs.room='all';cs.peer=null;cs.msgs=[];cs.att=null;cs.draft='';render();chatListPoll()}
+function chatNew(){cs.view='new';render()}
+async function openLink(h){h=String(h||'');if(!user||!db)return false;const m=/dm=([A-Za-z0-9-]+)/.exec(h);
+ if(!m){if(/attend|buzz/.test(h)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}closeMenu();if(/attend/.test(h))goTab('attend');else chatPing();return true}return false}
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ closeMenu();if(!cs.loaded){cs.loaded=true;try{const j=await api('chatInit',{},1);cs.peers=j.peers||[];cs.dms=j.dms||[];cs.unread=j.unread||[];cs.allLatest=j.allLatest||0}catch(e){}}
+ await chatOpen('dm',m[1]);return true}
+function chatDot(on){return on?'<i class="dot"></i>':''}
+function chatView(){if(cs.view==='room')return roomView();if(cs.view==='new')return newView();
+ return `<div class="chhead"><div class="ctitle">Chats</div><button class="newbtn" onclick="chatNew()">${ic('plus')} New</button></div><div class="clist">
+ <button class="crow" onclick="chatOpen('all')"><span class="av grp">${ic('users')}</span><div class="cmid"><b>Everyone</b><small>The whole workforce</small></div>${chatDot(cs.allLatest>chatSeen())}</button>
+ ${cs.dms.map(d=>`<button class="crow" onclick="chatOpen('dm','${d.id}')">${avatar(d.name)}<div class="cmid"><b>${esc(d.name)}</b><small>${roleName(d.role)}</small></div>${chatDot(cs.unread.some(u=>u.id===d.id))}</button>`).join('')}
+ ${cs.loaded?(cs.dms.length?'':'<div class="cempty">Tap New to start a private chat.</div>'):'<div class="cempty">Loading…</div>'}</div>`}
+function roomView(){const grp=cs.room==='all',title=grp?'Everyone':nameOf(cs.peer),sub=grp?'The whole workforce':roleName((person(cs.peer)||{}).role);
+ return `<div class="rhead"><button class="ib2" onclick="chatBack()" aria-label="Back">${ic('back')}</button>${grp?`<span class="av grp">${ic('users')}</span>`:avatar(title)}<div class="cmid"><b>${esc(title)}</b><small>${sub}</small></div></div>
+ <div id="chatmsgs" class="msgs">${msgsHTML()}</div><div id="attwrap">${attHTML()}</div>
+ <div class="comp"><button class="ib2" onclick="document.getElementById('cfile').click()" aria-label="Attach photo or video">${ic('clip')}</button><input id="cfile" type="file" accept="image/*,video/*" hidden onchange="pickFile(this)">
+ <textarea id="cin" rows="1" maxlength="500" placeholder="Message" oninput="grow(this)" onkeydown="cKey(event)"></textarea><button id="csend" class="send" onclick="chatSend()" aria-label="Send">${ic('send')}</button></div>`}
+function peopleList(){return (user.role==='worker'?cs.peers:db.staff).filter(s=>s.id!==user.id)}
+function peopleHTML(q){q=String(q||'').toLowerCase();return peopleList().filter(s=>!q||(s.name+' '+s.id+' '+(s.dept||'')+' '+(s.designation||'')).toLowerCase().includes(q)).slice(0,100).map(s=>`<button class="crow" onclick="chatOpen('dm','${s.id}')">${avatar(s.name)}<div class="cmid"><b>${esc(s.name)}</b><small>${roleName(s.role)}${s.designation?' · '+esc(s.designation):''}${s.dept?' · '+esc(s.dept):''}</small></div></button>`).join('')||'<div class="cempty">No one found.</div>'}
+function newView(){return `<div class="rhead"><button class="ib2" onclick="chatBack()" aria-label="Back">${ic('back')}</button><div class="cmid"><b>New message</b></div></div><div class="npad"><input id="psrch" class="inp" placeholder="Search name or ID" oninput="drawPeople()" autocomplete="off"></div><div id="plist" class="clist">${peopleHTML('')}</div>`}
+function drawPeople(){const l=document.getElementById('plist');if(l)l.innerHTML=peopleHTML($v('psrch'))}
+function grow(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,110)+'px'}
+function cKey(e){if(e.key==='Enter'&&!e.shiftKey&&!isTouch){e.preventDefault();chatSend()}}
+function attHTML(){const a=cs.att;if(!a)return '';return `<div class="attbar">${a.kind==='image'?`<img src="${a.url}">`:`<span class="vid">${ic('video')}</span>`}<div class="cmid"><b>${a.kind==='image'?'Photo':'Video'} ready to send</b><small id="aprog">${(a.blob.size/1048576).toFixed(1)} MB</small></div>${cs.sending?'':`<button class="ib2" onclick="clearAtt()" aria-label="Remove">${ic('x')}</button>`}</div>`}
+function refreshAtt(){const w=document.getElementById('attwrap');if(w)w.innerHTML=attHTML()}
+function clearAtt(){if(cs.att&&cs.att.url)URL.revokeObjectURL(cs.att.url);cs.att=null;refreshAtt()}
+async function prepImage(f){const url=URL.createObjectURL(f);
+ try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('This photo could not be read.'));i.src=url});
+  const sc=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+  let q=.72,b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));while(b&&b.size>CH*3&&q>.4){q-=.12;b=await new Promise(r=>c.toBlob(r,'image/jpeg',q))}
+  if(!b)throw new Error('This photo could not be prepared.');return b}finally{URL.revokeObjectURL(url)}}
+async function pickFile(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+ try{const kind=(f.type||'').startsWith('video/')||/\.(mp4|mov|webm|m4v)$/i.test(f.name)?'video':(f.type||'').startsWith('image/')?'image':'';
+  if(!kind)throw new Error('Choose a photo or a video.');if(cs.att)clearAtt();
+  if(kind==='image'){toast('Preparing photo…');const b=await prepImage(f);cs.att={kind,blob:b,mime:'image/jpeg',url:URL.createObjectURL(b)}}
+  else{let mime=f.type||'';if(!mime||mime==='video/x-m4v')mime=/\.mov$/i.test(f.name)?'video/quicktime':/\.webm$/i.test(f.name)?'video/webm':'video/mp4';
+   if(!['video/mp4','video/webm','video/quicktime'].includes(mime))throw new Error('Please use an MP4 or MOV video.');
+   if(f.size>VIDEO_MAX)throw new Error('This video is '+(f.size/1048576).toFixed(0)+' MB. Videos can be up to 8 MB (a short clip). Trim it and try again.');
+   cs.att={kind,blob:f,mime,url:URL.createObjectURL(f)}}
+  refreshAtt()}catch(e){toast(e.message)}}
+const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('Could not read the file.'));r.readAsDataURL(blob)});
+const rid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>(x%36).toString(36)).join('');
+async function uploadMedia(a){const mid=rid(),n=Math.ceil(a.blob.size/CH),pr=document.getElementById('aprog');
+ for(let i=0;i<n;i++){const data=await b64of(a.blob.slice(i*CH,(i+1)*CH));
+  for(let t=0;;t++){try{await api('mediaChunk',{room:cs.room,peer:cs.peer,mid,i,n,kind:a.kind,mime:a.mime,size:a.blob.size,data},1);break}catch(e){if(t>=2||/^(Not|That|Private|Your)/.test(e.message))throw e;await new Promise(r=>setTimeout(r,800))}}
+  const p=document.getElementById('aprog');if(p)p.textContent='Sending '+Math.round((i+1)/n*100)+'%'}
+ return {mid}}
+function setSending(on){cs.sending=on;const b=document.getElementById('csend');if(b)b.disabled=on;if(on)refreshAtt()}
+async function chatSend(){if(cs.sending)return;const el=document.getElementById('cin'),text=((el&&el.value)||'').trim(),att=cs.att;if(!text&&!att)return;
+ setSending(true);const box=document.getElementById('chatmsgs');let tmp=null;
+ if(!att&&box){el.value='';grow(el);cs.draft='';if(!cs.msgs.length)box.innerHTML='';box.insertAdjacentHTML('beforeend',`<div class="row me tmp"><div class="bub"><div class="txt">${esc(text)}</div><div class="tm">sending…</div></div></div>`);tmp=box.lastElementChild;box.scrollTop=box.scrollHeight}
+ try{let media=null;if(att)media=await uploadMedia(att);
+  await api('chatSend',{room:cs.room,peer:cs.peer,text,media},1);
+  if(att){el.value='';grow(el);cs.draft='';clearAtt()}
+  await chatLoad(false);if(tmp)tmp.remove()}
+ catch(e){if(tmp){tmp.remove();el.value=text;grow(el)}toast(e.message)}
+ setSending(false);refreshAtt()}
+async function chatDel(k){if(!confirm('Delete this message for everyone?'))return;try{await api('chatDelete',{k},1);cs.msgs=cs.msgs.filter(m=>m.k!==k);const box=document.getElementById('chatmsgs');if(box){const e=[...box.children].find(x=>x.dataset&&x.dataset.k===k);if(e)e.remove()}}catch(e){toast(e.message)}}
+
+
+/* ---------- BUZZER ---------- */
+let bz={list:null,q:'',sel:null,msg:'',busy:false,sent:{}};
+const BUZZ_MSGS=['Please come to my office','Urgent: report immediately','Call me back','Come to reception','Emergency: respond now','Are you available?','Meeting in 5 minutes'];
+async function loadBuzzList(){try{const j=await api('buzzList',{},1);bz.list=j.staff}catch(e){bz.list=[];toast(e.message)}if(tab==='buzzer')render()}
+function bzRows(){const q=bz.q.toLowerCase();return (bz.list||[]).filter(s=>!q||(s.name+' '+s.id+' '+(s.dept||'')+' '+(s.designation||'')).toLowerCase().includes(q)).slice(0,150).map(s=>`<button class="crow" onclick="bzOpen('${s.id}')"><span class="av">${esc(initials(s.name))}</span><div class="cmid"><b>${esc(s.name)}</b><small>${roleName(s.role)}${s.designation?' · '+esc(s.designation):''}${s.dept?' · '+esc(s.dept):''}${bz.sent[s.id]?' · buzzed '+bz.sent[s.id]:''}</small></div><span class="buzzbtn">${ic('buzz')} Buzz</span></button>`).join('')||'<div class="cempty">No one found.</div>'}
+function buzzerView(){const head='<div><h2 class="text-xl font-bold">Buzzer</h2><p class="text-sm text-slate-500">Tap a person to call them. Their phone vibrates and sounds an alarm, with a notification from MediRoster.</p></div>';
+ if(!bz.list)return head+'<div class="text-sm text-slate-500">Loading…</div>';
+ return head+`<input id="bzq" class="inp" placeholder="Search name or department" value="${esc(bz.q)}" oninput="bz.q=this.value;document.getElementById('bzlist').innerHTML=bzRows()" autocomplete="off"><div class="card overflow-hidden" id="bzlist">${bzRows()}</div>${bz.sel?bzSheet():''}`}
+function bzSheet(){const t=bz.sel;return `<div class="sheet" onclick="if(event.target===this)bzClose()"><div class="sheetbox"><div class="flex items-center gap-3"><span class="av">${esc(initials(t.name))}</span><div><div class="font-bold text-lg">${esc(t.name)}</div><div class="text-xs text-slate-500">${roleName(t.role)}${t.dept?' · '+esc(t.dept):''}</div></div></div>
+ <div class="text-xs font-semibold text-slate-500 mt-4 mb-2">MESSAGE (OPTIONAL)</div><div class="chips">${BUZZ_MSGS.map((m,i)=>`<button class="chip" onclick="bzPick(${i})">${esc(m)}</button>`).join('')}</div>
+ <input id="bzmsg" class="inp mt-3" maxlength="140" placeholder="Or type your own message" value="${esc(bz.msg)}" oninput="bz.msg=this.value">
+ <button class="bigbuzz" ${bz.busy?'disabled':''} onclick="sendBuzz()">${ic('buzz')} ${bz.busy?'Buzzing…':'Buzz '+esc(t.name.split(' ')[0])}</button><button class="btn2 w-full mt-2" onclick="bzClose()">Cancel</button></div></div>`}
+function bzOpen(id){bz.sel=(bz.list||[]).find(x=>x.id===id)||null;bz.msg='';render()}
+function bzClose(){bz.sel=null;bz.msg='';render()}
+function bzPick(i){bz.msg=BUZZ_MSGS[i];const e=document.getElementById('bzmsg');if(e)e.value=bz.msg}
+async function sendBuzz(){const t=bz.sel;if(!t||bz.busy)return;bz.busy=true;render();
+ try{const j=await api('buzz',{id:t.id,msg:(bz.msg||'').trim()},1);bz.sent[t.id]=new Date().toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});bz.sel=null;bz.msg='';
+  toast(j.devices?'Buzzed '+t.name+'.':t.name+' has not turned on notifications on any device, so this buzz may not reach them.')}catch(e){toast(e.message)}
+ bz.busy=false;render()}
+/* the person being called: alarm for 2 seconds, vibration and a full-screen call card */
+function alarm(){try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400,150,400])}catch(e){}
+ try{const A=window.AudioContext||window.webkitAudioContext,c=new A();if(c.resume)c.resume();const g=c.createGain();g.gain.value=.5;g.connect(c.destination);
+  for(let i=0;i<8;i++){const o=c.createOscillator();o.type='square';o.frequency.value=i%2?660:990;o.connect(g);o.start(c.currentTime+i*.25);o.stop(c.currentTime+i*.25+.2)}setTimeout(()=>{try{c.close()}catch(e){}},2600)}catch(e){}}
+function fireBuzz(b){if(!b||!user)return;const k='mr_buzz_'+user.id;let seen=0;try{seen=Number(localStorage.getItem(k)||0)}catch(e){}if(b.ts<=seen)return;try{localStorage.setItem(k,String(b.ts))}catch(e){}
+ const old=document.getElementById('buzzov');if(old)old.remove();const v=document.createElement('div');v.id='buzzov';
+ v.innerHTML=`<div class="bzcard"><div class="bzicon">${ic('buzz')}</div><div class="bzname">${esc(b.name)}</div><div class="bzsub">is calling you</div>${b.msg?`<div class="bzmsg">${esc(b.msg)}</div>`:''}<button class="bzok" onclick="document.getElementById('buzzov').remove()">OK, I'm coming</button></div>`;
+ document.body.appendChild(v);alarm()}
+const chkBuzz=j=>{if(j&&j.buzz)fireBuzz(j.buzz)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user)chatPing()});
+
+/* ---------- MONTHLY ATTENDANCE SHEET (on screen and for printing) ---------- */
+let ms={month:'',dept:'ALL',data:null,busy:false};
+function msControls(){if(!ms.month)ms.month=today().slice(0,7);
+ return `<div class="card p-4 noprint space-y-3"><div class="font-bold">Monthly attendance sheet</div><div class="flex flex-wrap items-end gap-3"><div><label class="text-xs font-semibold">Month</label><input type="month" class="inp" value="${ms.month}" onchange="ms.month=this.value;ms.data=null"></div>${isMgr()?`<div><label class="text-xs font-semibold">Department</label><select class="inp" onchange="ms.dept=this.value;ms.data=null"><option value="ALL">All departments</option>${db.depts.map(d=>`<option ${d===ms.dept?'selected':''}>${esc(d)}</option>`).join('')}</select></div>`:''}<button class="btn" onclick="msLoad()">${ms.busy?'Loading…':'Show monthly sheet'}</button><button class="btn2" ${ms.data?'':'disabled'} onclick="msPrint()">Print sheet</button></div></div><div id="mssheet">${msSheet()}</div>`}
+function msSheet(){const d=ms.data;if(!d)return '';
+ const [Y,M]=d.month.split('-').map(Number),title=new Date(Y,M-1,1).toLocaleDateString(LOC(),{month:'long',year:'numeric'}),nd=d.nDays,pad=n=>String(n).padStart(2,'0');
+ const h1=Array.from({length:nd},(_,i)=>`<th>${i+1}</th>`).join(''),h2=Array.from({length:nd},(_,i)=>{const w=new Date(Y,M-1,i+1);return `<th class="${w.getDay()===0?'sun':''}">${w.toLocaleDateString(LOC(),{weekday:'narrow'})}</th>`}).join('');
+ let body='';
+ for(const r of d.rows){let P=0,A=0,L=0;
+  const cells=r.days.map((c,i)=>{const date=d.month+'-'+pad(i+1);
+   if(c&&c.i){P++;return `<td class="p"><b>${c.i}</b><br>${c.o?c.o+(c.od?'<sup>+1</sup>':''):'<span class="miss">—</span>'}</td>`}
+   if(c&&c.l){L++;return '<td class="l">L</td>'}
+   if(c&&c.s){if(date<d.today){A++;return '<td class="a">A</td>'}return '<td class="f">S</td>'}
+   return '<td class="o"></td>'}).join('');
+  body+=`<tr><td class="nm"><b>${esc(r.name)}</b><br><span data-nt>${esc(r.id)}${r.dept?' · '+esc(r.dept):''}</span></td>${cells}<td class="t">${P}</td><td class="t">${A}</td><td class="t">${L}</td><td class="t">${r.h}</td></tr>`}
+ return `<div class="mshead"><div class="mstitle">Monthly Attendance Sheet</div><div><span data-nt>${esc(title)}</span> · <span>Department:</span> ${isMgr()?(ms.dept==='ALL'?'<span>All departments</span>':'<span data-nt>'+esc(ms.dept)+'</span>'):''}</div></div>
+ <div class="card overflow-x-auto"><table class="mst"><thead><tr><th rowspan="2" class="nm">Staff</th>${h1}<th rowspan="2">P</th><th rowspan="2">A</th><th rowspan="2">L</th><th rowspan="2">Hrs</th></tr><tr>${h2}</tr></thead><tbody>${body||`<tr><td colspan="${nd+5}">No staff found.</td></tr>`}</tbody></table></div>
+ <div class="mslegend">P = present (clock-in time above, clock-out time below) · A = absent (had a shift, no clock-in) · L = leave · S = scheduled · red — = clock-out missing · +1 = clocked out next day</div>
+ <div class="ponly mssign"><div><span>Prepared by</span> ____________________</div><div><span>Approved by</span> ____________________</div><div><span>Printed on</span> <span data-nt>${new Date().toLocaleDateString(LOC())}</span></div></div>`}
+async function msLoad(){if(!ms.month||ms.busy)return;ms.busy=true;render();try{ms.data=await api('attMonth',{month:ms.month,dept:ms.dept},1)}catch(e){toast(e.message)}ms.busy=false;render()}
+function msPrint(){if(!ms.data)return;document.body.classList.add('print-ms');const st=document.createElement('style');st.id='pgs';st.textContent='@page{size:A4 landscape;margin:8mm}';document.head.appendChild(st);
+ const done=()=>{document.body.classList.remove('print-ms');st.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);window.print()}
+
+/* ---------- BACKUP FILE, SAVED COPY ON THIS DEVICE, AND THE OFFLINE VIEWER ---------- */
+const PK='mr_pack';
+let bk={info:null,busy:false};
+const rawPack=()=>{try{return JSON.parse(localStorage.getItem(PK)||'null')}catch(e){return null}};
+const packMeta=()=>{const p=rawPack();return p&&user&&p.owner===user.id?p:null};
+function savePack(j){try{localStorage.setItem(PK,JSON.stringify({owner:user.id,t:j.t||Date.now(),name:j.name,html:j.html}))}catch(e){}}
+async function refreshPack(force){if(!user)return;const m=packMeta();if(!force&&m&&Date.now()-m.t<6*36e5)return;
+ try{const j=await api('backup',{},1);savePack(j);if(force){toast('Saved copy updated.');if(tab==='backup')render()}}catch(e){if(force)toast(e.message)}}
+function openSaved(){const p=rawPack();if(!p)return toast('No saved copy on this device yet.');closeSaved();
+ const v=document.createElement('div');v.id='savedv';v.innerHTML=`<div class="svbar"><b><span>Saved copy</span> · <span data-nt>${esc(new Date(p.t).toLocaleString(LOC()))}</span></b><span style="display:flex;gap:8px"><button class="btn2" onclick="printSaved()">Print</button><button class="btn" onclick="closeSaved()">Close</button></span></div><iframe id="svf" sandbox="allow-same-origin allow-modals" title="Saved copy"></iframe>`;
+ document.body.appendChild(v);document.getElementById('svf').srcdoc=p.html}
+function closeSaved(){const v=document.getElementById('savedv');if(v)v.remove()}
+function printSaved(){try{const f=document.getElementById('svf');f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Could not print here.')}}
+async function downloadBackup(){if(bk.busy)return;bk.busy=true;render();
+ try{const j=await api('backup',{},1);savePack(j);const b=new Blob([j.html],{type:'text/html'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=j.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Backup file downloaded.')}catch(e){toast(e.message)}
+ bk.busy=false;render()}
+async function loadBackupInfo(){try{bk.info=await api('backupInfo',{},1)}catch(e){bk.info={on:true,last:null,email:'',canEdit:false}}if(tab==='backup')render()}
+async function setBackupOn(on){try{await api('setBackup',{on},1);bk.info.on=on;toast(on?'Daily backup email is on.':'Daily backup email is off.')}catch(e){toast(e.message)}render()}
+async function saveBackupTo(){try{const r=await api('setBackup',{to:$v('bkto').trim()},1);bk.info.email=r.email;toast('Email saved.')}catch(e){toast(e.message)}render()}
+async function backupNow(){try{const r=await api('backupNow',{},1);toast(r.ok?'Backup email sent.':'Could not send: '+r.status);loadBackupInfo()}catch(e){toast(e.message)}}
+function backupView(){const pk=packMeta(),i=bk.info,M=isMgr();
+ let h='<h2 class="text-xl font-bold">Backup &amp; offline copy</h2>';
+ h+=`<div class="card p-4 space-y-3"><div class="font-bold">Download a backup file</div><p class="text-sm text-slate-600">${M?'One file with all staff, shift templates, the roster (3 weeks back, 8 weeks ahead), leave and the last 45 days of attendance. It opens in any browser without internet and can be printed. If this website is ever not working, use this file.':'One file with your own shifts, leave and attendance. It opens in any browser without internet and can be printed. If this website is ever not working, use this file.'}</p><button class="btn" onclick="downloadBackup()">${bk.busy?'Preparing…':'Download backup file'}</button></div>`;
+ h+=`<div class="card p-4 space-y-2"><div class="font-bold">Copy saved on this device</div><p class="text-sm text-slate-600">${pk?`Saved <span data-nt>${esc(new Date(pk.t).toLocaleString(LOC()))}</span>. `:'Not saved yet. '}It updates by itself when you open the app. If the website cannot be reached, you can open it from the problem screen.</p><div class="flex gap-2"><button class="btn2" onclick="refreshPack(true)">Update now</button><button class="btn2" ${pk?'':'disabled'} onclick="openSaved()">Open saved copy</button></div></div>`;
+ if(M){if(!i)h+='<div class="card p-4 text-sm text-slate-500">Loading…</div>';else{const l=i.last;
+  h+=`<div class="card p-4 space-y-3"><div class="font-bold">Daily backup by email</div><p class="text-sm text-slate-600">Every morning at about 6:00 the backup file is emailed to the address below. That copy stays in your email even if this website is down.</p>
+  ${i.email?'':'<div class="text-sm text-red-700">No email address is set yet, so nothing can be sent.</div>'}
+  ${i.canEdit?`<div class="flex flex-wrap gap-2 items-end"><div class="grow min-w-[220px]"><label class="text-xs font-semibold">Send the backup to this email</label><input id="bkto" class="inp" type="email" value="${esc(i.email)}" placeholder="name@gmail.com"></div><button class="btn2" onclick="saveBackupTo()">Save email</button></div>
+  <label class="flex items-center gap-2 text-sm"><input type="checkbox" ${i.on?'checked':''} onchange="setBackupOn(this.checked)"> Send the backup by email every day</label><button class="btn2" onclick="backupNow()">Send one now</button>`:`<div class="text-sm">${i.on?'On':'Off'} · ${esc(i.email)}</div><div class="text-xs text-slate-500">Only the Master Admin can change this.</div>`}
+  <div class="text-sm text-slate-600">${l?(l.ok?'Last sent: ':'Last attempt failed: ')+esc(l.date)+(l.ok?'':' ('+esc(l.status)+')'):'Nothing sent yet.'}</div></div>`}}
+ return h}
+
+/* ---------- LEAVE ---------- */
+function daysText(days){const d=[...days].sort(),runs=[];d.forEach(x=>{const l=runs[runs.length-1];if(l&&Date.parse(x)-Date.parse(l[1])===864e5)l[1]=x;else runs.push([x,x])});return runs.map(r=>r[0]===r[1]?fmtD(r[0]):fmtD(r[0])+' to '+fmtD(r[1])).join(', ')}
+const LV_CHIP={pending:['Waiting','bg-amber-100 text-amber-800'],approved:['Approved','bg-emerald-100 text-emerald-800'],partial:['Partly approved','bg-blue-100 text-blue-800'],rejected:['Not approved','bg-red-100 text-red-800'],cancelled:['Cancelled','bg-slate-200 text-slate-600']};
+async function loadLeave(){try{leaveData=await api('leaveList',{},1)}catch(e){leaveData={mine:[],queue:[]}}render()}
+function leaveView(){const L=leaveData,M=user.role==='master';let h='<h2 class="text-xl font-bold">Leave</h2>';
+ if(!L)return h+'<div class="text-sm text-slate-500">Loading...</div>';
+ if(!M)h+=`<div class="card p-4 space-y-2"><div class="font-bold">Apply for leave</div><div class="text-sm text-slate-500">${user.role==='admin'?'Your request goes to the Master Admin.':'Your request goes to an Admin or the Master Admin. They can approve all of it or only some days.'}</div>
+  <div class="flex flex-wrap gap-3 items-end"><div><label class="text-xs font-semibold">First day</label><input id="lvFrom" type="date" class="inp" value="${today()}" min="${today()}"></div><div><label class="text-xs font-semibold">Last day</label><input id="lvTo" type="date" class="inp" value="${today()}" min="${today()}"></div><div class="grow min-w-[200px]"><label class="text-xs font-semibold">Reason (optional)</label><input id="lvWhy" class="inp" maxlength="200"></div><button class="btn" onclick="leaveApply()">Send request</button></div></div>`;
+ if(isMgr())h+=`<div class="card p-4 space-y-3"><div class="font-bold">Waiting for your decision (${L.queue.length})</div>`+(L.queue.length?L.queue.map(r=>`<div class="rounded-lg border border-slate-200 p-3 space-y-2"><div class="flex flex-wrap justify-between gap-2"><div><span class="font-semibold">${esc(r.name)}</span> <span class="text-xs text-slate-500">${esc(r.dept||'')} · ${r.role==='admin'?'Admin':'Worker'}</span></div><div class="text-xs text-slate-500">${r.days.length} day${r.days.length===1?'':'s'}</div></div>${r.reason?`<div class="text-sm text-slate-600">"${esc(r.reason)}"</div>`:''}
+  <div class="text-xs text-slate-500">Tick the days you approve:</div><div class="flex flex-wrap gap-2">${r.days.map(d=>`<label class="text-sm rounded-lg border border-slate-300 px-2 py-1 bg-slate-50"><input type="checkbox" id="lv_${r.rid}_${d}" checked> ${fmtD(d)}</label>`).join('')}</div>
+  <input id="lvnote_${r.rid}" class="inp text-sm" maxlength="300" placeholder="Message to ${esc(r.name)} (optional), for example why only some days are approved"><div class="flex gap-2"><button class="btn" onclick="leaveDecide('${r.rid}','${r.sid}',true)">Approve ticked days</button><button class="btn2 text-red-700" onclick="leaveDecide('${r.rid}','${r.sid}',false)">Reject all</button></div></div>`).join(''):'<div class="text-sm text-slate-500">No requests waiting.</div>')+'</div>';
+ if(M)h+=`<div class="card p-4 space-y-2"><div class="font-bold">Mark days off directly</div><div class="text-sm text-slate-500">For any staff member. Existing shifts on those days are replaced by "On leave". You can also do this from a roster cell.</div>
+  <div class="flex flex-wrap gap-3 items-end"><div class="grow min-w-[220px]"><label class="text-xs font-semibold">Name or Staff ID</label><input id="mlWho" class="inp" placeholder="e.g. Anita Rao"></div><div><label class="text-xs font-semibold">From</label><input id="mlFrom" type="date" class="inp" value="${today()}"></div><div><label class="text-xs font-semibold">To</label><input id="mlTo" type="date" class="inp" value="${today()}"></div><button class="btn" onclick="markLeaveForm(true)">Mark day(s) off</button><button class="btn2" onclick="markLeaveForm(false)">Remove leave</button></div></div>`;
+ if(!M)h+=`<div class="card p-4 space-y-2"><div class="font-bold">My requests</div>`+(L.mine.length?L.mine.map(r=>{const c=LV_CHIP[r.status]||LV_CHIP.pending;return `<div class="rounded-lg border border-slate-200 p-3 flex flex-wrap justify-between gap-2"><div><div class="text-sm font-semibold">${daysText(r.days)}</div>${r.reason?`<div class="text-xs text-slate-500">${esc(r.reason)}</div>`:''}${(r.status==='approved'||r.status==='partial')?`<div class="text-xs text-slate-600">Approved: ${daysText(r.approvedDays)}${r.decidedBy?' (by '+esc(r.decidedBy)+')':''}</div>`:''}${r.note?`<div class="text-xs text-slate-700">Message from ${esc(r.decidedBy||'the approver')}: ${esc(r.note)}</div>`:''}</div><div class="flex items-center gap-2"><span class="text-xs font-semibold px-2 py-1 rounded-md ${c[1]}">${c[0]}</span>${r.status==='pending'?`<button class="text-xs text-red-700 font-semibold" onclick="leaveCancel('${r.rid}')">Cancel</button>`:''}</div></div>`}).join(''):'<div class="text-sm text-slate-500">No requests yet.</div>')+'</div>';
+ return h}
+async function leaveApply(){const f=$v('lvFrom'),t=$v('lvTo');if(!f||!t||t<f)return toast('Choose valid dates.');try{await api('leaveApply',{from:f,to:t,reason:$v('lvWhy')});toast('Request sent.');leaveData=null;loadLeave()}catch(e){}}
+async function leaveCancel(rid){try{await api('leaveCancel',{rid});leaveData=null;loadLeave()}catch(e){}}
+async function leaveDecide(rid,sid,yes){const r=leaveData.queue.find(x=>x.rid===rid);if(!r)return;const approve=yes?r.days.filter(d=>{const e=document.getElementById('lv_'+rid+'_'+d);return e&&e.checked}):[];
+ if(yes&&!approve.length)return toast('Tick at least one day, or press Reject all.');
+ try{await api('leaveDecide',{sid,rid,approve,note:(document.getElementById('lvnote_'+rid)||{}).value||''});toast(yes?approve.length+' of '+r.days.length+' days approved.':'Request rejected.');leaveData=null;loadLeave()}catch(e){}}
+async function markLeaveForm(on){const f=findStaff($v('mlWho'),staffIndex());if(f.err)return toast(f.err==='empty'?'Type a name or Staff ID.':f.err);
+ try{await api('markLeave',{sid:f.s.id,from:$v('mlFrom'),to:$v('mlTo'),on});toast(on?f.s.name+' marked on leave.':'Leave removed.');render()}catch(e){}}
+
+/* ---------- AI ASSISTANT ---------- */
+const EXAMPLES=['Assign [name] to the Morning shift for the next 7 days','Give [name] Morning and Evening shifts next Monday','Clear all shifts for [name] this week','Put everyone in ICU on Night shift on weekdays next week','Assign everyone in [department] shifts next week with at least 24 hours rest between each person\'s shifts','Make a 2 week roster for everyone, 3 people on each shift, 2 days off between shifts','Put [name] on Night shift in [department] tomorrow (they stay in their own department otherwise)','Who is free tomorrow night? Who can cover [department]?','Make a roster for next week and let other departments help fill the gaps'];
+function previewHTML(pv,max){if(!pv)return '';const rows=(pv.sample||[]).slice(0,max||60);
+ return `<div class="text-sm font-semibold">${pv.total} change${pv.total===1?'':'s'} for ${pv.people} ${pv.people===1?'person':'people'}${pv.from?` (${fmtD(pv.from)} to ${fmtD(pv.to)})`:''}${pv.noop?` · ${pv.noop} already as requested`:''}</div>`+
+ (rows.length?`<div class="overflow-x-auto mt-2"><table class="w-full text-xs"><thead class="text-left text-slate-500"><tr><th class="py-1 pr-3">Staff</th><th class="pr-3">Date</th><th class="pr-3">Now</th><th>After</th></tr></thead><tbody>${rows.map(r=>`<tr class="border-t border-slate-100"><td class="py-1 pr-3">${esc(r.name)}</td><td class="pr-3 whitespace-nowrap">${fmtD(r.dt)}</td><td class="pr-3 text-slate-500">${r.before.length?esc(r.before.join(' + ')):'none'}</td><td class="font-semibold">${r.after.length?esc(r.after.join(' + ')):'day off'}</td></tr>`).join('')}</tbody></table></div>`:'')+
+ (pv.total>rows.length?`<div class="text-xs text-slate-500 mt-1">...and ${pv.total-rows.length} more</div>`:'')+
+ ((pv.problems||[]).length?`<div class="mt-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2"><b>Skipped or unclear:</b><br>${pv.problems.map(esc).join('<br>')}${pv.moreProblems?`<br>...and ${pv.moreProblems} more`:''}</div>`:'')}
+function assistantView(){
+ const msgs=chat.map((m,i)=>m.role==='user'?`<div class="flex justify-end"><div class="max-w-[85%] rounded-2xl bg-blue-700 text-white px-4 py-2 text-sm">${esc(m.text)}</div></div>`
+  :`<div class="flex"><div class="max-w-[95%] rounded-2xl bg-white border border-slate-200 px-4 py-3 text-sm space-y-2"><div>${esc(m.text)}</div>${m.plan?previewHTML(m.plan.preview,40):''}${m.plan&&m.plan.preview.total&&!m.plan.state?`<div class="flex gap-2 pt-1"><button class="btn" onclick="aiConfirm(${i})">Confirm and save ${m.plan.preview.total} change${m.plan.preview.total===1?'':'s'}</button><button class="btn2" onclick="aiCancel(${i})">Cancel</button></div>`:''}${m.plan&&m.plan.state==='saving'?'<div class="text-xs text-slate-500">Saving...</div>':''}${m.plan&&m.plan.state==='done'?'<div class="text-xs text-emerald-700 font-semibold">Saved.</div>':''}${m.plan&&m.plan.state==='cancelled'?'<div class="text-xs text-slate-500">Cancelled. Nothing was saved.</div>':''}</div></div>`).join('');
+ return `<h2 class="text-xl font-bold">AI Assistant</h2><p class="text-sm text-slate-500">Tell me what to change in plain English. I show you exactly what will change, and nothing is saved until you press Confirm.</p>
+ ${db.ai?'':'<div class="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm">The AI is not switched on yet. The Master Admin needs to add the AI_API_KEY setting in Netlify (see the guide, Part F).</div>'}
+ <div id="chatbox" class="card p-4 space-y-3 overflow-y-auto" style="max-height:55vh;min-height:180px">${msgs||'<div class="text-sm text-slate-500">Try an example below (replace [name] with a real name), or type your own request.</div>'}${chatBusy?'<div class="text-sm text-slate-500">Thinking...</div>':''}</div>
+ <div class="flex flex-wrap gap-2">${EXAMPLES.map((x,i)=>`<button class="btn2 text-xs" onclick="useExample(${i})">${esc(x)}</button>`).join('')}</div>
+ <div class="card p-3 flex gap-2 items-end"><textarea id="aiq" rows="2" class="inp" placeholder="e.g. Assign Anita Rao to the Morning shift for the next 7 days" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();aiSend()}"></textarea><button class="btn" ${chatBusy?'disabled':''} onclick="aiSend()">Send</button></div>
+ ${lastUndo?`<div><button class="btn2" onclick="aiUndo()">Undo the last saved change (${lastUndo.length} day${lastUndo.length===1?'':'s'})</button></div>`:''}`}
+function useExample(i){const q=document.getElementById('aiq');q.value=EXAMPLES[i];if(q.focus)q.focus()}
+async function aiSend(){const q=document.getElementById('aiq'),text=((q&&q.value)||'').trim();if(!text||chatBusy)return;
+ const hist=chat.slice(-6).map(m=>({role:m.role,text:m.text}));chat.push({role:'user',text});chatBusy=true;render();
+ try{const j=await api('aiPlan',{message:text,history:hist},1);chat.push({role:'ai',text:j.reply||'(no reply)',plan:j.preview?{preview:j.preview,changes:j.changes,note:text}:null})}
+ catch(e){chat.push({role:'ai',text:'Sorry: '+e.message})}
+ chatBusy=false;render()}
+async function aiConfirm(i){const m=chat[i];if(!m||!m.plan||m.plan.state)return;m.plan.state='saving';render();
+ try{const j=await api('applyChanges',{changes:m.plan.changes,source:'ai',note:m.plan.note},1);m.plan.state='done';lastUndo=j.undo&&j.undo.length?j.undo:null;chat.push({role:'ai',text:`Done. ${j.applied} day${j.applied===1?'':'s'} updated and recorded in the System Logs. The Roster tab now shows it.`})}
+ catch(e){m.plan.state=null;chat.push({role:'ai',text:'Could not save: '+e.message})}render()}
+function aiCancel(i){if(chat[i]&&chat[i].plan)chat[i].plan.state='cancelled';render()}
+async function aiUndo(){if(!lastUndo||!confirm('Put the roster back the way it was before the last change?'))return;
+ try{await api('applyChanges',{changes:lastUndo,source:'undo',note:'Undo'},1);lastUndo=null;chat.push({role:'ai',text:'Undone. The roster is back the way it was.'})}catch(e){chat.push({role:'ai',text:'Could not undo: '+e.message})}render()}
+
+/* ---------- IMPORT ROSTER: reads any file, in any layout ---------- */
+const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',PDF_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',PDF_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',ZIP_URL='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+const loadedJS={};
+function loadScript(u){return loadedJS[u]||(loadedJS[u]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>{delete loadedJS[u];rej(new Error('Could not load a helper tool. Check your internet, or save the file as CSV / paste the table instead.'))};document.head.appendChild(s)}))}
+function gptPrompt(){const dates=[...Array(7)].map((_,i)=>iso(addDays(ws,i)));return `Create a roster as a plain CSV table (no explanations, no markdown). Header row: Staff ID,Name,${dates.join(',')}\nOne row per staff member from the list I give you. Each cell holds shift names exactly as spelled here: ${db.tpl.map(t=>t.name).join(', ')}. Use + between two shifts on the same day (for example ${db.tpl[0]?db.tpl[0].name:'Morning'}+${db.tpl[1]?db.tpl[1].name:'Evening'}), write OFF for a day off, and leave a cell empty for no change.\nMy rules: [WRITE YOUR RULES HERE, for example: 2 nurses on every shift, nobody works more than 5 days in a row]\nMy staff (Staff ID, Name): [PASTE THE STAFF ID AND NAME COLUMNS FROM THE DOWNLOADED TEMPLATE HERE]`}
+function copyPrompt(){const t=document.getElementById('gptPrompt');t.select();const ok=()=>toast('Copied.');try{navigator.clipboard.writeText(t.value).then(ok,()=>{document.execCommand('copy');ok()})}catch(e){document.execCommand('copy');ok()}}
+function csvOut(rows){return rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n')}
+function downloadCSV(rows,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csvOut(rows)],{type:'text/csv'}));a.download=name;a.click()}
+function downloadTemplate(){const dates=[...Array(7)].map((_,i)=>iso(addDays(ws,i))),list=db.staff.filter(s=>s.role!=='master'&&(!rdept||rdept==='ALL'||s.dept===rdept)).slice(0,2000);
+ downloadCSV([['Staff ID','Name',...dates],...list.map(s=>[s.id,s.name,...dates.map(()=>'')])],'mediroster-roster-template.csv')}
+
+/* ---- names and shifts: tolerant matching, plus choices remembered on this device ---- */
+const nameKey=x=>String(x||'').toLowerCase().replace(/\b(dr|mr|mrs|ms|prof)\b\.?/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function staffIndex(){const byName={},byId={};db.staff.forEach(s=>{byId[s.id.toUpperCase()]=s;const k=nameKey(s.name);(byName[k]=byName[k]||[]).push(s)});return {byName,byId}}
+function findStaff(q,ix){const raw=String(q||'').trim();if(!raw)return {err:'empty'};const id=raw.toUpperCase().match(/EMP-\d{4}-[AWM]\d+/);
+ if(id){const s=ix.byId[id[0]];return s?{s}:{err:'Unknown Staff ID '+id[0]}}
+ const k=nameKey(raw);if(ix.byName[k])return ix.byName[k].length===1?{s:ix.byName[k][0]}:{err:'More than one person is called "'+raw+'". Use the Staff ID.'};
+ const toks=k.split(' ').filter(w=>w.length>=2);if(toks.length){const hits=db.staff.filter(s=>{const w=nameKey(s.name).split(' ');return toks.every(t=>w.includes(t))});if(hits.length===1)return {s:hits[0]};if(hits.length>1)return {err:'"'+raw+'" matches more than one person. Use the Staff ID.'}}
+ return {err:'No staff member found for "'+raw+'"'}}
+const ALK='mediroster_import_alias_v1';let AL={shift:{},staff:{}};
+try{const a=JSON.parse(localStorage.getItem(ALK)||'null');if(a&&a.shift&&a.staff)AL=a}catch(e){}
+function saveAL(){try{localStorage.setItem(ALK,JSON.stringify(AL))}catch(e){}}
+const clip=s=>String(s==null?'':s).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').trim();
+const lk=s=>clip(s).toLowerCase().replace(/[\u2013\u2014\u2212]/g,'-').replace(/\s*-\s*/g,'-').replace(/\s+/g,' ').replace(/[*.:]+$/,'').trim();
+function lev(a,b,max){if(a===b)return 0;if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){const v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));c.push(v);if(v<mn)mn=v}if(mn>max)return max+1;p=c}return p[b.length]}
+const KW=[['morn',/^(m|mor|morn|mng|mrng|morning|am|first|1st|s1|shift ?1|i|1)$/],['even',/^(e|eve|evg|evng|evening|second|2nd|s2|shift ?2|ii|2)$/],['after',/^(a|aft|afternoon|noon|pm)$/],['night',/^(n|nt|ngt|nite|night|third|3rd|s3|shift ?3|iii|3)$/],['day',/^(d|day|general|gen|g)$/]];
+const OFF_STRONG=/^(off|wo|w\.?o\.?|w\/o|weekly ?off|week ?off|day ?off|rest|holiday|public holiday|ph|leave|cl|sl|el|pl|ml|al|comp ?off|c\.?off|co|nil|none|free|absent|n\/?a|x|-+|–+|—+|\.+|_+)$/;
+const OFF_WEAK=/^(o|l|r|h|w)$/;
+function makeResolver(){
+ const staff=db.staff,tpl=db.tpl,byId={},byKey={},bySorted={},toks=staff.map(s=>({s,t:nameKey(s.name).split(' ').filter(Boolean)}));
+ staff.forEach(s=>{byId[s.id.toUpperCase()]=s;const k=nameKey(s.name);(byKey[k]=byKey[k]||[]).push(s);const sk=k.split(' ').sort().join(' ');(bySorted[sk]=bySorted[sk]||[]).push(s)});
+ const tn=tpl.map(t=>({t,n:lk(t.name).replace(/\b(shift|duty|timing|timings)\b/g,'').replace(/\s+/g,' ').trim()}));
+ const sc=new Map(),shc=new Map();
+ const tokHit=(t,w)=>w===t?1:(t.length===1&&w[0]===t)?0.3:(t.length>=3&&w.startsWith(t))?0.8:(t.length>=4&&lev(t,w,t.length>=8?2:1)<=(t.length>=8?2:1))?0.6:0;
+ function staffOf(q,idq){const ck=q+'|'+idq;if(sc.has(ck))return sc.get(ck);const out=(()=>{
+  const idt=clip(idq).toUpperCase();if(idt&&byId[idt])return {s:byId[idt]};
+  const raw=clip(q);if(!raw&&!idt)return {err:'empty',kind:'empty'};
+  const m=raw.toUpperCase().match(/EMP-\d{4}-[AWM]\d+/);if(m&&byId[m[0]])return {s:byId[m[0]]};
+  if(byId[raw.toUpperCase()])return {s:byId[raw.toUpperCase()]};
+  const al=AL.staff[nameKey(raw)];if(al==='SKIP')return {err:'skip',kind:'skip'};if(al&&byId[String(al).toUpperCase()])return {s:byId[String(al).toUpperCase()]};
+  const k=nameKey(raw.replace(/\(.*?\)/g,' '))||nameKey(raw);if(!k)return {err:'empty',kind:'empty'};
+  const amb=h=>({err:'More than one person matches "'+raw+'". Use the Staff ID.',kind:'ambiguous',amb:h.slice(0,6)});
+  let h=byKey[k];if(h)return h.length===1?{s:h[0]}:amb(h);
+  h=bySorted[k.split(' ').sort().join(' ')];if(h)return h.length===1?{s:h[0]}:amb(h);
+  const qt=k.split(' ').filter(Boolean);
+  h=toks.filter(x=>qt.every(t=>x.t.includes(t)));if(h.length===1)return {s:h[0].s};if(h.length>1)return amb(h.map(x=>x.s));
+  h=toks.filter(x=>x.t.length>=2&&x.t.every(t=>qt.includes(t)));if(h.length===1)return {s:h[0].s};if(h.length>1)return amb(h.map(x=>x.s));
+  h=toks.filter(x=>qt.every(t=>x.t.some(w=>tokHit(t,w)>=0.8||(t.length===1&&w[0]===t))));if(h.length===1)return {s:h[0].s};if(h.length>1)return amb(h.map(x=>x.s));
+  if(k.length>=5){h=toks.filter(x=>qt.every(t=>x.t.some(w=>tokHit(t,w)>0)));if(h.length===1)return {s:h[0].s};if(h.length>1)return amb(h.map(x=>x.s))}
+  return {err:'No staff member found for "'+raw+'"',kind:'none'}})();sc.set(ck,out);return out}
+ function suggest(q){const qt=nameKey(clip(q).replace(/\(.*?\)/g,' ')).split(' ').filter(Boolean);if(!qt.length)return [];
+  return toks.map(x=>({s:x.s,v:qt.reduce((a,t)=>a+Math.max(0,...x.t.map(w=>tokHit(t,w))),0)/qt.length})).filter(x=>x.v>=0.5).sort((a,b)=>b.v-a.v).slice(0,6).map(x=>x.s)}
+ const tryTime=(a,b)=>{const norm=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+  for(const s of a)for(const e of b){const hit=tpl.find(t=>t.start===norm(s)&&t.end===norm(e));if(hit)return hit}return null};
+ function timeRange(l){let m=/^(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a|p)?\s*(?:-|–|—|to|till|until)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a|p)?$/.exec(l),h1,m1,h2,m2,ap1,ap2;
+  if(m){h1=+m[1];m1=+(m[2]||0);ap1=m[3];h2=+m[4];m2=+(m[5]||0);ap2=m[6]}
+  else if(m=/^(\d{3,4})\s*(?:-|–|—|to)\s*(\d{3,4})$/.exec(l)){const f=x=>x.padStart(4,'0');h1=+f(m[1]).slice(0,2);m1=+f(m[1]).slice(2);h2=+f(m[2]).slice(0,2);m2=+f(m[2]).slice(2)}
+  else return null;
+  if(h1>24||h2>24||m1>59||m2>59)return null;
+  const cv=(h,mi,ap)=>{ap=ap&&ap[0];if(ap==='p'&&h<12)h+=12;if(ap==='a'&&h===12)h=0;return [h*60+mi]};
+  const A=ap1?cv(h1,m1,ap1):h1<12?[h1*60+m1,(h1+12)*60+m1]:[(h1%24)*60+m1],B=ap2?cv(h2,m2,ap2):h2<12?[h2*60+m2,(h2+12)*60+m2]:[(h2%24)*60+m2];
+  return tryTime(A,B)}
+ function one(k){const l=lk(k);if(!l)return {k:'skip'};
+  const al=AL.shift[l];if(al==='OFF')return {k:'off'};if(al==='SKIP')return {k:'skip'};if(al&&tpl.some(t=>t.id===al))return {k:'ok',ids:[al]};
+  const base=l.replace(/\(.*?\)/g,' ').replace(/\b(shift|duty|timing|timings|hrs|hours)\b/g,' ').replace(/\s+/g,' ').trim()||l;
+  let hit=tn.find(x=>x.n===base||x.t.name.toLowerCase()===l);if(hit)return {k:'ok',ids:[hit.t.id]};
+  if(OFF_STRONG.test(base)||OFF_STRONG.test(l))return {k:'off'};
+  hit=timeRange(base.replace(/\s+/g,' '));if(hit)return {k:'ok',ids:[hit.id]};
+  for(const [kw,re] of KW)if(re.test(base)){const t=tpl.find(t=>t.name.toLowerCase().includes(kw));if(t)return {k:'ok',ids:[t.id]}}
+  if(base.length===1){const c=tn.filter(x=>x.n[0]===base);if(c.length===1)return {k:'ok',ids:[c[0].t.id]}}
+  if(OFF_WEAK.test(base))return {k:'off'};
+  if(base.length>=2){let c=tn.filter(x=>x.n.startsWith(base));if(c.length===1)return {k:'ok',ids:[c[0].t.id]};
+   c=tn.filter(x=>x.n.length>=3&&base.includes(x.n));if(c.length===1)return {k:'ok',ids:[c[0].t.id]};if(c.length>1)return {k:'bad'}
+   c=tn.filter(x=>base.length>=3&&x.n.includes(base));if(c.length===1)return {k:'ok',ids:[c[0].t.id]};
+   if(base.length>=4){const mx=base.length>=7?2:1,sc2=tn.map(x=>({x,d:lev(base,x.n,mx)})).filter(y=>y.d<=mx).sort((a,b)=>a.d-b.d);if(sc2.length&&(sc2.length===1||sc2[0].d<sc2[1].d))return {k:'ok',ids:[sc2[0].x.t.id]}}}
+  return {k:'bad'}}
+ function shift(v){const t=clip(v);if(!t)return {skip:true};if(shc.has(t))return shc.get(t);
+  const whole=one(t);let toks2;if(whole.k==='ok'||whole.k==='off'||whole.k==='skip')toks2=[t];else toks2=t.split(/[+,&;\/\n]|\band\b/i).map(x=>x.trim()).filter(Boolean);
+  const ids=[],bad=[];let off=false;
+  for(const k of toks2){let r=k===t?whole:one(k);
+   if(r.k==='bad'&&/\s/.test(k)){const parts=k.split(/\s+/).map(one);if(parts.every(x=>x.k==='ok'||x.k==='off'))r={k:'multi',parts}}
+   const list=r.k==='multi'?r.parts:[r];
+   for(const x of list){if(x.k==='ok')x.ids.forEach(i=>ids.includes(i)||ids.push(i));else if(x.k==='off')off=true;else if(x.k==='bad')bad.push(k)}}
+  const out=bad.length?{bad}:ids.length?{tids:ids}:off?{tids:[],off:true}:{skip:true};shc.set(t,out);return out}
+ const idOf=t=>{t=clip(t).toUpperCase();return !!(t&&(byId[t]||(/EMP-\d{4}-[AWM]\d+/.exec(t)&&byId[/EMP-\d{4}-[AWM]\d+/.exec(t)[0]])))};
+ return {staff:staffOf,shift,suggest,idOf}}
+
+/* ---- dates ---- */
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11},FULLM=['january','february','march','april','may','june','july','august','september','october','november','december'];
+const monthIdx=w=>{w=String(w||'').toLowerCase();if(w.length<3)return undefined;const i=MON[w.slice(0,3)];return i!==undefined&&(FULLM[i].startsWith(w)||w==='sept')?i:undefined};
+function ymdOf(y,m,d){const t=new Date(Date.UTC(y,m,d));return t.getUTCFullYear()===y&&t.getUTCMonth()===m&&t.getUTCDate()===d?t.toISOString().slice(0,10):null}
+const addISO=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const mondayISO=d=>{const t=new Date(d+'T00:00:00Z');return addISO(d,-((t.getUTCDay()+6)%7))};
+const WDX='(mon|tue|wed|thu|fri|sat|sun)[a-z]*';
+function mkCtx(wk){wk=wk&&/^\d{4}-\d{2}-\d{2}$/.test(wk)?wk:iso(ws);return {wk:mondayISO(wk),ref:wk,yr:+wk.slice(0,4),mon:+wk.slice(5,7)-1,order:'dmy'}}
+function nearYear(mon,ctx){let best=ctx.yr,bd=1e18;for(const y of [ctx.yr-1,ctx.yr,ctx.yr+1]){const d=Math.abs(Date.UTC(y,mon,15)-Date.UTC(ctx.yr,ctx.mon,15));if(d<bd){bd=d;best=y}}return best}
+function detectOrder(grid){let dm=0,md=0;for(const r of grid)for(const v of r){const m=/^(?:[A-Za-z]{3,9}[ ,.]*)?(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/.exec(clip(v));if(m){if(+m[1]>12)dm++;else if(+m[2]>12)md++}}return md>dm?'mdy':'dmy'}
+function parseHead(h,ctx){h=clip(h);if(!h||h.length>40)return null;const L=h.replace(/\n/g,' ');let m;
+ if(m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:\D.*)?$/.exec(L)){const d=ymdOf(+m[1],+m[2]-1,+m[3]);return d?{t:'full',d}:null}
+ if(m=/^(?:[A-Za-z]{3,9}[ ,.]*)?(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})(?:\D.*)?$/.exec(L)){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;let dd=a,mm=b;if(a>12)[dd,mm]=[a,b];else if(b>12)[dd,mm]=[b,a];else if(ctx.order==='mdy')[dd,mm]=[b,a];const d=ymdOf(y,mm-1,dd);return d?{t:'full',d}:null}
+ if(m=/^(?:[A-Za-z]{3,9}[ ,.]*)?(\d{1,2})[\/.\-](\d{1,2})$/.exec(L)){let a=+m[1],b=+m[2],dd=a,mm=b;if(a>12)[dd,mm]=[a,b];else if(b>12)[dd,mm]=[b,a];else if(ctx.order==='mdy')[dd,mm]=[b,a];if(mm<1||mm>12)return null;const d=ymdOf(nearYear(mm-1,ctx),mm-1,dd);return d?{t:'full',d}:null}
+ if(m=/^(?:[A-Za-z]{3,9}[ ,.]*)?(\d{1,2})(?:st|nd|rd|th)?[ \-\/.,]*([A-Za-z]{3,9})\.?(?:[ \-\/.,']*(\d{2,4}))?$/.exec(L)){const mo=monthIdx(m[2]);if(mo!==undefined){let y=m[3]?+m[3]:null;if(y!==null&&y<100)y+=2000;const d=ymdOf(y||nearYear(mo,ctx),mo,+m[1]);return d?{t:'full',d}:null}}
+ if(m=/^(?:[A-Za-z]{3,9}[ ,.]*)?([A-Za-z]{3,9})\.?[ \-\/.,]*(\d{1,2})(?:st|nd|rd|th)?(?:[ ,\-\/.']*(\d{4}))?$/.exec(L)){const mo=monthIdx(m[1]);if(mo!==undefined){const d=ymdOf(m[3]?+m[3]:nearYear(mo,ctx),mo,+m[2]);return d?{t:'full',d}:null}}
+ if(/^\d{5}(\.\d+)?$/.test(L)){const n=Math.floor(+L);if(n>30000&&n<70000)return {t:'full',d:new Date(Date.UTC(1899,11,30)+n*864e5).toISOString().slice(0,10)}}
+ if(m=new RegExp('^'+WDX+'\\.?[ ,\\-\\/]*(\\d{1,2})(?:st|nd|rd|th)?$','i').exec(L)){const n=+m[2];if(n>=1&&n<=31)return {t:'day',n,wd:WD3.indexOf(m[1].toLowerCase())}}
+ if(m=new RegExp('^(\\d{1,2})(?:st|nd|rd|th)?[ ,\\-\\/]*'+WDX+'\\.?$','i').exec(L)){const n=+m[1];if(n>=1&&n<=31)return {t:'day',n,wd:WD3.indexOf(m[2].toLowerCase())}}
+ if(m=new RegExp('^'+WDX+'\\.?$','i').exec(L)){const i=WD3.indexOf(m[1].toLowerCase());return i>=0&&L.length<=10?{t:'wd',i}:null}
+ if(m=/^(\d{1,2})(?:st|nd|rd|th)?$/.exec(L)){const n=+m[1];if(n>=1&&n<=31)return {t:'day',n}}
+ return null}
+const WD3=['mon','tue','wed','thu','fri','sat','sun'];
+function monthIn(t){t=String(t||'');if(!t||t.length>90)return null;let m;
+ if(m=/\b(20\d{2})[\/\-](0?[1-9]|1[0-2])\b(?![\/\-]\d)/.exec(t))return {mon:+m[2]-1,yr:+m[1]};
+ if(m=/\b(0?[1-9]|1[0-2])[\/\-](20\d{2})\b/.exec(t))return {mon:+m[1]-1,yr:+m[2]};
+ const re=/\b([A-Za-z]{3,9})\b[\s,.\-'’\/]*(\d{4})?/g;let x;while(x=re.exec(t)){const mo=monthIdx(x[1]);if(mo!==undefined)return {mon:mo,yr:x[2]?+x[2]:null}}return null}
+function monthFor(grid,hr,env){for(let r=hr-1;r>=Math.max(0,hr-8);r--)for(const v of grid[r]||[]){const m=monthIn(clip(v));if(m)return fixMon(m,env.ctx)}
+ for(const h of env.hints||[]){const m=monthIn(h);if(m)return fixMon(m,env.ctx)}return {mon:env.ctx.mon,yr:env.ctx.yr}}
+const fixMon=(m,ctx)=>({mon:m.mon,yr:m.yr||nearYear(m.mon,ctx)});
+function resolveCols(cols,ctx,mc){const out=[];let mon=mc.mon,yr=mc.yr,prevN=0,prevWd=-1,wkOff=0;
+ for(const {c,p} of cols){let d=null;
+  if(p.t==='full')d=p.d;
+  else if(p.t==='day'){if(prevN&&p.n<prevN){mon++;if(mon>11){mon=0;yr++}}
+   if(p.wd!==undefined&&p.wd>=0){for(const o of [0,-1,1,-2,2]){let mm=mon+o,yy=yr;while(mm<0){mm+=12;yy--}while(mm>11){mm-=12;yy++}const t=ymdOf(yy,mm,p.n);if(t&&((new Date(t+'T00:00:00Z').getUTCDay()+6)%7)===p.wd){mon=mm;yr=yy;break}}}
+   d=ymdOf(yr,mon,p.n);prevN=p.n}
+  else if(p.t==='wd'){if(prevWd>=0&&p.i<=prevWd)wkOff++;prevWd=p.i;d=addISO(ctx.wk,wkOff*7+p.i)}
+  if(d)out.push({c,d})}
+ return out}
+function dateHeaders(grid,env){const ctx=env.ctx,min=env.minCols||3,hs=[];
+ for(let r=0;r<grid.length;r++){const row=grid[r];let ne=0;const f=[],dy=[],wd=[];
+  row.forEach((v,c)=>{const t=clip(v);if(!t)return;ne++;const p=parseHead(t,ctx);if(!p)return;if(p.t==='full')f.push({c,p});else if(p.t==='day')dy.push({c,p});else wd.push({c,p})});
+  let used=null,rank=0;
+  if(f.length>=Math.max(2,min)&&f.length>=ne*0.4)used=f,rank=3;
+  else if(dy.length>=Math.max(3,min)){let up=0;for(let i=1;i<dy.length;i++)if(dy[i].p.n>dy[i-1].p.n||(dy[i-1].p.n>=25&&dy[i].p.n<=5))up++;if(up>=(dy.length-1)*0.7&&dy.length>=ne*0.4)used=dy,rank=2}
+  else if(wd.length>=Math.max(3,min)&&wd.length>=ne*0.4)used=wd,rank=1;
+  if(!used)continue;
+  const last=hs[hs.length-1],set=new Set(used.map(x=>x.c));
+  if(last&&r-last.r<=2){const ov=last.cols.filter(x=>set.has(x.c)).length/Math.max(1,Math.min(last.cols.length,used.length));if(ov>=0.5){if(rank>last.rank)hs[hs.length-1]={r,cols:used,rank};continue}}
+  hs.push({r,cols:used,rank})}
+ return hs}
+const SKIPROW=/^(total|totals|grand total|count|sum|required|available|strength|headcount|remarks?|notes?|signature|prepared|approved|hod|in-?charge|s\.? ?no\.?|sr\.? ?no\.?|legend|key|shift timings?)\b/i;
+function leadStats(rows,lead,env,sample){const R=env.R,st=[];
+ for(const c of lead){let id=0,nm=0,al=0,sh=0;for(const row of rows.slice(0,sample||80)){const t=clip(row[c]);if(!t)continue;
+   if(R.idOf(t))id++;if(R.staff(t,'').s)nm++;if(/[A-Za-z]{2}/.test(t)&&t.length<=45&&!/^\d/.test(t))al++;const s=R.shift(t);if(s.tids&&s.tids.length)sh++}
+  st.push({c,id,nm,al,sh})}return st}
+function pickCol(st,key,exclude,need){let best=null;for(const s of st){if(s.c===exclude)continue;if(s[key]>=need&&(!best||s[key]>best[key]))best=s}return best?best.c:-1}
+function readMatrix(grid,env){const hs=dateHeaders(grid,env),ents=[];
+ hs.forEach((h,i)=>{const end=i+1<hs.length?hs[i+1].r:grid.length,cols=resolveCols(h.cols,env.ctx,monthFor(grid,h.r,env));if(cols.length<2&&!(cols.length===1&&h.rank===3))return;
+  const first=Math.min(...cols.map(x=>x.c)),lead=[];for(let c=0;c<Math.min(first,8);c++)lead.push(c);if(!lead.length)return;
+  const rows=grid.slice(h.r+1,end),st=leadStats(rows,lead,env);
+  let idc=pickCol(st,'id',-1,2);if(idc<0)idc=pickCol(st,'id',-1,1)>=0&&rows.length<=3?pickCol(st,'id',-1,1):-1;
+  let nmc=pickCol(st,'nm',idc,1);if(nmc<0)nmc=pickCol(st,'al',idc,2);
+  if(nmc<0){const hl=lead.find(c=>c!==idc&&/name|staff|employee|nurse|doctor|person/i.test(clip(grid[h.r][c])));if(hl!==undefined)nmc=hl}
+  if(idc<0&&nmc<0)return;
+  for(const row of rows){const who=nmc>=0?clip(row[nmc]):'',id=idc>=0?clip(row[idc]):'';if(!who&&!id)continue;if(SKIPROW.test(who||id))continue;
+   const vals=cols.map(({c,d})=>({d,v:clip(row[c])}));if(!vals.some(x=>x.v))continue;
+   vals.forEach(x=>{if(x.v)ents.push({who,id,d:x.d,v:x.v});else if(env.blank==='clear')ents.push({who,id,d:x.d,v:'OFF'})})}});
+ return ents}
+const WDRE=/^(mon(day)?|tue(s|sday)?|wed(nesday)?|thu(r|rs|rsday)?|fri(day)?|sat(urday)?|sun(day)?)\.?$/i,WDLAB=/^(day|days|weekday|weekdays|week ?day|dow)$/i;
+const splitNames=t=>clip(t).split(/\n|,|;|\/|&|\+|•|·|\band\b/i).map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(x=>x.length>=2&&!WDRE.test(x)&&!/^\d+$/.test(x));
+function readGrouped(grid,env){const hs=dateHeaders(grid,env),ents=[],R=env.R;
+ hs.forEach((h,i)=>{const end=i+1<hs.length?hs[i+1].r:grid.length,cols=resolveCols(h.cols,env.ctx,monthFor(grid,h.r,env));if(cols.length<2)return;
+  const first=Math.min(...cols.map(x=>x.c)),lead=[];for(let c=0;c<Math.min(first,8);c++)lead.push(c);if(!lead.length)return;
+  const rows=grid.slice(h.r+1,end),st=leadStats(rows,lead,env);let sc=pickCol(st,'sh',-1,2);
+  if(sc<0){/* shift headings not known to the system yet: take the label column whose rows hold people's names */
+   let best=null;for(const c of lead){const labs=new Set();let ppl=0;
+    for(const row of rows){const l=clip(row[c]);if(!l||WDLAB.test(l)||SKIPROW.test(l)||!/[A-Za-z]{2}/.test(l)||l.length>60)continue;labs.add(l.toLowerCase());
+     const nm=cols.flatMap(({c:cc})=>splitNames(clip(row[cc])));if(nm.length&&nm.filter(n=>R.staff(n,'').s).length>=nm.length*0.5)ppl++}
+    if(labs.size>=2&&ppl>=2&&(!best||labs.size>best.n||(labs.size===best.n&&ppl>best.ppl)))best={c,n:labs.size,ppl}}
+   if(best)sc=best.c}
+  if(sc<0)return;
+  let cur=null;
+  for(const row of rows){const lab=clip(row[sc]);
+   if(lab){const r=R.shift(lab);if(r.skip||SKIPROW.test(lab)||WDLAB.test(lab))cur=null;else cur=lab}
+   if(!cur)continue;
+   const vs=cols.map(({c})=>clip(row[c])).filter(Boolean);if(vs.length>=2&&vs.every(x=>WDRE.test(x)))continue;/* the Mon, Tue... row */
+   for(const {c,d} of cols){const t=clip(row[c]);if(!t)continue;for(const n of splitNames(t))ents.push({who:n,id:'',d,v:cur})}}});
+ return ents}
+function readLong(grid,env){const {R,ctx}=env,w=Math.max(0,...grid.map(r=>r.length));if(grid.length<3||w<2)return [];
+ let hr=-1;for(let r=0;r<Math.min(10,grid.length);r++){const ne=grid[r].filter(x=>clip(x)).length;if(ne>=2&&!grid[r].some(x=>{const p=parseHead(x,ctx);return p&&p.t==='full'})){hr=r;break}}
+ const lab=c=>hr>=0?lk(grid[hr][c]||''):'',st=[];
+ for(let c=0;c<w;c++){let ne=0,dt=0,nm=0,sh=0,tm=0,al=0;for(const r of grid.slice(0,500)){const t=clip(r[c]);if(!t)continue;ne++;const p=parseHead(t,ctx);
+   if(p&&p.t==='full'){dt++;continue}if(/^\d{1,2}[:.]\d{2}(\s?[ap]m)?$/i.test(t))tm++;const s=R.shift(t);if((s.tids&&s.tids.length)||s.off)sh++;if(R.staff(t,'').s)nm++;if(/[A-Za-z]{2}/.test(t)&&t.length<=45)al++}
+  st.push({c,ne,dt,nm,sh,tm,al})}
+ const dcols=st.filter(s=>s.dt>=3&&s.dt>=s.ne*0.6).map(s=>s.c);if(!dcols.length)return [];
+ let dc=dcols[0],dc2=-1;if(dcols.length>=2&&/from|start|begin/.test(lab(dcols[0]))&&/\bto\b|end|till|upto/.test(lab(dcols[1])))dc2=dcols[1];
+ const rest=st.filter(s=>!dcols.includes(s.c));
+ let nmc=-1,b=0;for(const s of rest)if(s.nm>b){b=s.nm;nmc=s.c}
+ if(nmc<0){b=0;for(const s of rest)if(/name|staff|employee|person|doctor|nurse/.test(lab(s.c))&&s.al>=2&&s.al>b){b=s.al;nmc=s.c}}
+ if(nmc<0){b=1;for(const s of rest)if(s.al>b){b=s.al;nmc=s.c}}
+ if(nmc<0)return [];
+ let shc=-1;b=0;for(const s of rest)if(s.c!==nmc&&s.sh>b){b=s.sh;shc=s.c}
+ if(shc<0)for(const s of rest)if(s.c!==nmc&&/shift|duty|roster|timing/.test(lab(s.c))){shc=s.c;break}
+ let tcs=[];if(shc<0){tcs=rest.filter(s=>s.tm>=3&&s.c!==nmc).map(s=>s.c).slice(0,2);if(tcs.length<2)return []}
+ const idc=rest.find(s=>s.c!==nmc&&s.c!==shc&&/\bid\b|code|emp/.test(lab(s.c)))?.c;
+ const ents=[];
+ for(const row of grid){const p=parseHead(row[dc],ctx);if(!p||p.t!=='full')continue;let who=clip(row[nmc]);if(!who)continue;
+  let v=shc>=0?clip(row[shc]):tcs.map(c=>clip(row[c])).join('-');if(!v||v==='-')continue;
+  let to=p.d;if(dc2>=0){const q=parseHead(row[dc2],ctx);if(q&&q.t==='full'&&q.d>=p.d&&Date.parse(q.d)-Date.parse(p.d)<=62*864e5)to=q.d}
+  for(let d=p.d;d<=to;d=addISO(d,1))ents.push({who,id:idc!==undefined?clip(row[idc]):'',d,v})}
+ return ents.length>=3?ents:[]}
+function transpose(g){const w=Math.max(0,...g.map(r=>r.length)),o=[];for(let c=0;c<w;c++)o.push(g.map(r=>r[c]==null?'':r[c]));return o}
+const KINDS={matrix:'staff down the side, dates across',matrixT:'dates down the side, staff across',grouped:'shifts down the side with the names written in the cells, dates across',groupedT:'dates down the side, shifts across, with the names written in the cells',long:'one line per person per day'};
+function interpretSheet(grid,env){if(!grid||grid.length<2)return null;
+ env={...env,ctx:{...env.ctx,order:detectOrder(grid)}};const T=transpose(grid),R=env.R;
+ const tryAll=minCols=>{const e={...env,minCols},cands=[['matrix',()=>readMatrix(grid,e)],['matrixT',()=>readMatrix(T,e)],['grouped',()=>readGrouped(grid,e)],['groupedT',()=>readGrouped(T,e)],['long',()=>readLong(grid,e)]];
+  return cands.map(([kind,f],pref)=>{let entries=[];try{entries=f()}catch(x){entries=[]}let rec=0,rs=0;for(const x of entries){if(R.staff(x.who,x.id).s){rs++;const s=R.shift(x.v);if((s.tids&&s.tids.length)||s.off)rec++}}return {kind,entries,rec,rs,pref}}).filter(x=>x.entries.length)};
+ let c=tryAll(3);if(!c.length)c=tryAll(1);if(!c.length)return null;
+ c.sort((a,b)=>b.rec-a.rec||b.rs-a.rs||a.pref-b.pref);return c[0]}
+
+/* ---- reading files of every kind ---- */
+function parseTextToGrid(text){const lines=String(text).replace(/\r/g,'').split('\n').filter(l=>l.trim());if(!lines.length)return [];
+ const cnt=ch=>lines.filter(l=>l.includes(ch)).length,half=Math.max(1,lines.length/2),pipes=cnt('|')>=half,tabs=cnt('\t')>=half,semis=cnt(';')>=half,commas=cnt(',')>=half,spaces=lines.filter(l=>/\S {2,}\S/.test(l)).length>=half;
+ return lines.map(l=>{if(pipes){const c=l.split('|').map(x=>x.trim());if(c[0]==='')c.shift();if(c.length&&c[c.length-1]==='')c.pop();return c}
+  if(tabs)return l.split('\t').map(x=>x.trim());if(commas)return csvLine(l);if(semis)return csvLine(l,';');if(spaces)return l.trim().split(/ {2,}/).map(x=>x.trim());return csvLine(l)}).filter(r=>r.length&&!r.every(c=>c===''||/^:?-{2,}:?$/.test(c)))}
+function csvLine(l,sep){sep=sep||',';const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===sep){out.push(cur.trim());cur=''}else cur+=ch}out.push(cur.trim());return out}
+const cellStr=v=>{if(v==null)return '';if(v instanceof Date){const d=new Date(+v+60000);if(d.getFullYear()<1901)return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}return String(v).trim()};
+function sheetGrid(ws){const rng=ws['!ref']?XLSX.utils.decode_range(ws['!ref']):null;if(!rng)return [];
+ const g=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',blankrows:true}).map(r=>r.map(cellStr));
+ (ws['!merges']||[]).forEach(m=>{const r0=m.s.r-rng.s.r,c0=m.s.c-rng.s.c;const v=(g[r0]||[])[c0];if(v===undefined||v==='')return;
+  for(let r=r0;r<=m.e.r-rng.s.r&&r<g.length;r++)for(let c=c0;c<=m.e.c-rng.s.c;c++){if(!g[r])continue;if((r!==r0||c!==c0)&&(g[r][c]===''||g[r][c]===undefined))g[r][c]=v}});
+ return g.filter(r=>r.some(x=>x!==''))}
+async function readBook(buf,name){await loadScript(XLSX_URL);const wb=XLSX.read(buf,{type:'array',cellDates:true}),hid=(wb.Workbook&&wb.Workbook.Sheets)||[],sheets=[];
+ wb.SheetNames.forEach((n,i)=>{if(hid[i]&&hid[i].Hidden)return;const g=sheetGrid(wb.Sheets[n]);if(g.length)sheets.push({name:n,grid:g})});
+ return {name,sheets,text:'',images:[]}}
+function htmlGrids(html){const doc=new DOMParser().parseFromString(html,'text/html'),out=[];
+ doc.querySelectorAll('table').forEach((t,i)=>{if(t.parentElement&&t.parentElement.closest('table'))return;const g=[];
+  [...t.querySelectorAll('tr')].forEach((tr,r)=>{g[r]=g[r]||[];let c=0;[...tr.children].filter(x=>/^t[dh]$/i.test(x.tagName)).forEach(td=>{while(g[r][c]!==undefined)c++;const txt=clip(td.innerText||td.textContent||''),cs=Math.min(+td.getAttribute('colspan')||1,60),rs=Math.min(+td.getAttribute('rowspan')||1,60);
+    for(let a=0;a<rs;a++){g[r+a]=g[r+a]||[];for(let b=0;b<cs;b++)g[r+a][c+b]=txt}c+=cs})});
+  const gg=g.map(r=>Array.from(r,x=>x==null?'':x)).filter(r=>r.some(x=>x!==''));if(gg.length)out.push({name:'Table '+(i+1),grid:gg})});
+ return {grids:out,text:clip(doc.body?doc.body.innerText||doc.body.textContent||'':'')}}
+function jsonGrids(j){const out=[],S=v=>v==null?'':typeof v==='object'?JSON.stringify(v):String(v),isD=k=>/^\d{4}-\d{2}-\d{2}/.test(k);
+ (function walk(v,name){if(Array.isArray(v)){if(v.length&&v.every(x=>Array.isArray(x)))out.push({name,grid:v.map(r=>r.map(S))});
+   else if(v.length&&v.every(x=>x&&typeof x==='object'&&!Array.isArray(x))){const keys=[...new Set(v.flatMap(o=>Object.keys(o)))];out.push({name,grid:[keys,...v.map(o=>keys.map(k=>S(o[k])))]})}
+   else v.forEach((x,i)=>walk(x,name+'['+i+']'))}
+  else if(v&&typeof v==='object'){const ks=Object.keys(v),rows=[];
+   if(ks.length&&ks.every(k=>v[k]&&typeof v[k]==='object'&&!Array.isArray(v[k])&&Object.keys(v[k]).length&&Object.keys(v[k]).every(isD))){ks.forEach(p=>Object.keys(v[p]).forEach(d=>rows.push([p,d.slice(0,10),Array.isArray(v[p][d])?v[p][d].join('+'):S(v[p][d])])));out.push({name,grid:[['Name','Date','Shift'],...rows]})}
+   else if(ks.length&&ks.every(isD)&&ks.every(k=>v[k]&&typeof v[k]==='object')){ks.forEach(d=>Object.keys(v[d]).forEach(sh=>[].concat(v[d][sh]).forEach(p=>rows.push([S(p),d.slice(0,10),sh]))));out.push({name,grid:[['Name','Date','Shift'],...rows]})}
+   else ks.forEach(k=>walk(v[k],k))}})(j,'data');return out}
+function ooxmlGrids(xml,kind){const doc=new DOMParser().parseFromString(xml,'application/xml'),W=kind==='docx',tbl=W?'tbl':'tbl',tr='tr',tc=W?'tc':'tc',tt=W?'t':'t',pp=W?'p':'p',out=[],lines=[];
+ const textOf=el=>{const ps=[...el.getElementsByTagNameNS('*',pp)].filter(p=>{let a=p.parentNode;while(a&&a!==el){if(a.localName==='tc')return false;a=a.parentNode}return true});
+  const one=p=>[...p.getElementsByTagNameNS('*',tt)].map(x=>x.textContent).join('');return (ps.length?ps:[el]).map(one).join('\n').trim()};
+ const top=[...doc.getElementsByTagNameNS('*',tbl)].filter(t=>{let a=t.parentNode;while(a){if(a.localName===tbl)return false;a=a.parentNode}return true});
+ top.forEach((t,i)=>{const g=[];[...t.childNodes].filter(n=>n.localName===tr).forEach((row,r)=>{g[r]=[];let c=0;[...row.childNodes].filter(n=>n.localName===tc).forEach(cell=>{
+   const tcPr=[...cell.childNodes].find(n=>n.localName==='tcPr'),span=W?(tcPr&&[...tcPr.childNodes].find(n=>n.localName==='gridSpan')):null,vm=W?(tcPr&&[...tcPr.childNodes].find(n=>n.localName==='vMerge')):null;
+   let cs=W?(span?+(span.getAttribute('w:val')||span.getAttribute('val')||1):1):(+cell.getAttribute('gridSpan')||1),txt=textOf(cell);
+   if(W&&vm&&!(vm.getAttribute('w:val')||vm.getAttribute('val'))&&r>0)txt=(g[r-1]||[])[c]||'';
+   if(!W&&(cell.getAttribute('vMerge')||cell.getAttribute('hMerge'))&&!txt&&r>0)txt=(g[r-1]||[])[c]||'';
+   for(let b=0;b<Math.min(cs,60);b++)g[r][c+b]=txt;c+=Math.max(1,cs)})});
+  const gg=g.map(r=>Array.from(r,x=>x==null?'':x)).filter(r=>r.some(x=>x!==''));if(gg.length)out.push({name:'Table '+(i+1),grid:gg})});
+ [...doc.getElementsByTagNameNS('*',pp)].forEach(p=>{let a=p.parentNode,inT=false;while(a){if(a.localName===tbl){inT=true;break}a=a.parentNode}if(inT)return;const s=[...p.getElementsByTagNameNS('*',tt)].map(x=>x.textContent).join('').trim();if(s)lines.push(s)});
+ return {grids:out,text:lines.join('\n')}}
+function odfGrids(xml){const doc=new DOMParser().parseFromString(xml,'application/xml'),out=[],lines=[];
+ [...doc.getElementsByTagNameNS('*','table')].forEach((t,i)=>{const g=[];[...t.getElementsByTagNameNS('*','table-row')].forEach(row=>{const r=[];[...row.childNodes].forEach(cell=>{if(cell.localName!=='table-cell'&&cell.localName!=='covered-table-cell')return;const rep=Math.min(+(cell.getAttribute('table:number-columns-repeated')||1),60),txt=cell.localName==='covered-table-cell'?'':[...cell.getElementsByTagNameNS('*','p')].map(p=>p.textContent).join('\n').trim();for(let k=0;k<rep;k++)r.push(txt)});if(r.some(x=>x!==''))g.push(r)});if(g.length)out.push({name:'Table '+(i+1),grid:g})});
+ [...doc.getElementsByTagNameNS('*','p')].forEach(p=>{if(p.closest&&p.closest('table'))return;const s=p.textContent.trim();if(s)lines.push(s)});return {grids:out,text:lines.join('\n')}}
+async function readZip(buf,name,depth){await loadScript(ZIP_URL);const z=await JSZip.loadAsync(buf),fl=z.files,has=p=>!!fl[p];
+ const src=(grids,text)=>({name,sheets:grids,text:text||'',images:[]});
+ if(has('word/document.xml')){const r=ooxmlGrids(await z.file('word/document.xml').async('string'),'docx');return [src(r.grids,r.text)]}
+ if(has('ppt/presentation.xml')){const ks=Object.keys(fl).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]),grids=[],txt=[];for(const k of ks){const r=ooxmlGrids(await z.file(k).async('string'),'pptx');r.grids.forEach((g,i)=>grids.push({name:'Slide '+k.match(/\d+/)[0]+(i?' table '+(i+1):''),grid:g.grid}));if(r.text)txt.push(r.text)}return [src(grids,txt.join('\n'))]}
+ if(has('xl/workbook.xml')||has('xl/workbook.bin'))return [await readBook(buf,name)];
+ if(has('content.xml')&&has('mimetype')){const mt=await z.file('mimetype').async('string');if(/spreadsheet/.test(mt))return [await readBook(buf,name)];const r=odfGrids(await z.file('content.xml').async('string'));return [src(r.grids,r.text)]}
+ if(depth>=1)throw new Error('This zip file contains another zip. Please unzip it first.');
+ const outs=[];let n=0;for(const k of Object.keys(fl)){const f=fl[k];if(f.dir||/(^|\/)(__MACOSX|\.DS_Store|Thumbs\.db)/.test(k))continue;if(++n>25)break;
+  const data=await f.async('arraybuffer');try{outs.push(...await readSource(new File([data],k.split('/').pop()),depth+1))}catch(e){}}
+ if(!outs.length)throw new Error('I could not find a roster inside this zip file.');return outs}
+async function shrinkImage(f,max){max=max||2200;const url=URL.createObjectURL(f);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('I could not open the picture '+f.name+'. Try a JPG or PNG.'));i.src=url});
+ const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+ return {mime:'image/jpeg',data:c.toDataURL('image/jpeg',0.82).split(',')[1]}}finally{URL.revokeObjectURL(url)}}
+function pdfGrid(items){if(!items.length)return [];const rows=[];items.sort((a,b)=>b.y-a.y||a.x0-b.x0);
+ for(const it of items){const r=rows.find(r=>Math.abs(r.y-it.y)<=Math.max(2.5,it.h*0.4));if(r){r.its.push(it);r.y=(r.y*(r.its.length-1)+it.y)/r.its.length}else rows.push({y:it.y,its:[it]})}
+ let lo=Infinity,hi=-Infinity;items.forEach(i=>{lo=Math.min(lo,i.x0);hi=Math.max(hi,i.x1)});const span=hi-lo;
+ rows.forEach(r=>{r.its.sort((a,b)=>a.x0-b.x0);const a=r.its[0].x0,z=r.its[r.its.length-1].x1;r.title=r.its.length<=3&&(z-a)>span*0.4&&rows.some(o=>o!==r&&o.its.length>=4)});
+ const body=items.filter(it=>!rows.find(r=>r.title&&r.its.includes(it))),W=Math.ceil(span)+2,cov=new Array(W).fill(0);
+ body.forEach(i=>{for(let x=Math.floor(i.x0-lo);x<=Math.min(W-1,Math.ceil(i.x1-lo));x++)cov[x]++});
+ const thr=Math.floor(body.length*0.01),cuts=[];let run=0;
+ for(let x=0;x<W;x++){if(cov[x]<=thr)run++;else{if(run>=4)cuts.push(x-run/2);run=0}}
+ const colOf=x=>{let c=0;while(c<cuts.length&&x-lo>cuts[c])c++;return c};
+ return rows.map(r=>{if(r.title)return [r.its.map(i=>i.s).join(' ')];const cells=[];r.its.forEach(it=>{const c=colOf((it.x0+it.x1)/2);cells[c]=(cells[c]?cells[c]+' ':'')+it.s});return Array.from(cells,x=>x||'')}).filter(r=>r.some(x=>x)).map(r=>{while(r.length&&!r[r.length-1])r.pop();return r})}
+async function readPdf(buf,name){await loadScript(PDF_URL);const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=PDF_WORKER;const doc=await lib.getDocument({data:buf.slice(0)}).promise,sheets=[],lines=[],images=[];let chars=0;
+ for(let p=1;p<=doc.numPages;p++){const page=await doc.getPage(p),tc=await page.getTextContent(),items=[];
+  tc.items.forEach(it=>{if(!it.str||!it.str.trim())return;items.push({s:it.str.trim(),x0:it.transform[4],x1:it.transform[4]+(it.width||it.str.length*3),y:it.transform[5],h:it.height||8})});
+  chars+=items.reduce((a,i)=>a+i.s.length,0);const g=pdfGrid(items);if(g.length){sheets.push({name:'Page '+p,grid:g});g.forEach(r=>lines.push(r.join('\t')))}}
+ if(chars<30*Math.max(1,Math.min(doc.numPages,3))){for(let p=1;p<=Math.min(doc.numPages,6);p++){const page=await doc.getPage(p),vp=page.getViewport({scale:Math.min(2.5,2400/Math.max(...page.getViewport({scale:1}).viewBox.slice(2)))}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;images.push({mime:'image/jpeg',data:c.toDataURL('image/jpeg',0.82).split(',')[1]})}}
+ return {name,sheets,text:lines.join('\n'),images}}
+function decodeText(u8){let enc='utf-8',off=0;if(u8[0]===0xFF&&u8[1]===0xFE){enc='utf-16le';off=2}else if(u8[0]===0xFE&&u8[1]===0xFF){enc='utf-16be';off=2}else if(u8[0]===0xEF&&u8[1]===0xBB&&u8[2]===0xBF)off=3;return new TextDecoder(enc).decode(u8.subarray(off))}
+async function readSource(f,depth){depth=depth||0;const buf=await f.arrayBuffer(),u8=new Uint8Array(buf),name=f.name,ext=(name.split('.').pop()||'').toLowerCase(),b4=(u8[0]<<24|u8[1]<<16|u8[2]<<8|u8[3])>>>0;
+ const isZip=u8[0]===0x50&&u8[1]===0x4B&&(u8[2]===3||u8[2]===5),isPdf=b4===0x25504446,isOle=b4===0xD0CF11E0,isImg=(f.type||'').startsWith('image/')||b4===0x89504E47||(u8[0]===0xFF&&u8[1]===0xD8)||b4===0x47494638||(b4===0x52494646&&u8[8]===0x57)||/^(png|jpe?g|webp|gif|bmp|heic|heif)$/.test(ext);
+ if(isImg)return [{name,sheets:[],text:'',images:[await shrinkImage(f)]}];
+ if(isPdf)return [await readPdf(buf,name)];
+ if(isZip)return await readZip(buf,name,depth);
+ if(isOle){if(/^(doc|dot|ppt|pps|msg|wps)$/.test(ext))throw new Error(name+' is an old Word/PowerPoint format that I cannot open. Please save it as .docx, .pptx or PDF (or copy the table and paste it) and try again.');return [await readBook(buf,name)]}
+ const text=decodeText(u8);
+ if(/^(html?|xhtml|mht|mhtml)$/.test(ext)||/^\s*(<!doctype html|<html|<table)/i.test(text)){const r=htmlGrids(text);return [{name,sheets:r.grids,text:r.text,images:[]}]}
+ if(ext==='json'||/^\s*[\[{]/.test(text)&&ext!=='csv'){try{const j=JSON.parse(text);const g=jsonGrids(j);return [{name,sheets:g,text:g.length?'':text.slice(0,12000),images:[]}]}catch(e){}}
+ if(ext==='rtf'||/^\{\\rtf/.test(text)){const t=text.replace(/\\cell/g,'\t').replace(/\\row/g,'\n').replace(/\\par[d]?/g,'\n').replace(/\\'[0-9a-f]{2}/gi,'').replace(/\\[a-z]+-?\d* ?/gi,'').replace(/[{}]/g,'');return [{name,sheets:[{name:'',grid:parseTextToGrid(t)}],text:t,images:[]}]}
+ if(/^(xml|svg)$/.test(ext)){const t=text.replace(/<[^>]+>/g,'\t');return [{name,sheets:[{name:'',grid:parseTextToGrid(t)}],text:t,images:[]}]}
+ if((text.match(/\u0000/g)||[]).length>10){try{return [await readBook(buf,name)]}catch(e){throw new Error('I could not open '+name+'. Please save it as Excel, CSV, Word, PDF or a picture and try again.')}}
+ return [{name,sheets:[{name:'',grid:parseTextToGrid(text)}],text,images:[]}]}
+
+/* ---- AI helpers (photos, scans and unusual layouts) ---- */
+const gridText=g=>g.map(r=>r.join('\t')).join('\n');
+function srcText(s){return s.text||s.sheets.map(x=>(x.name?'## '+x.name+'\n':'')+gridText(x.grid)).join('\n')}
+async function aiGrid(s,hint){const grids=[];for(let i=0;i<s.images.length;i++){imp.msg='Reading picture '+(i+1)+' of '+s.images.length+' with AI...';render();const j=await api('aiParse',{mode:'grid',images:[s.images[i]],hint},1);if(j.grid&&j.grid.length)grids.push({name:'Picture '+(i+1),grid:j.grid})}return grids}
+async function aiEntries(text,hint,label){const lines=text.split('\n').filter(l=>l.trim()),chunks=[];let cur=[],n=0;for(const l of lines){if(n+l.length>5200&&cur.length){chunks.push(cur);cur=[];n=0}cur.push(l.slice(0,1500));n+=l.length+1}if(cur.length)chunks.push(cur);
+ const head=lines.slice(0,2).join('\n'),ents=[];
+ for(let i=0;i<chunks.length;i++){imp.msg='Reading '+label+' with AI: part '+(i+1)+' of '+chunks.length+'...';render();
+  const j=await api('aiParse',{text:(i&&/\t|\|/.test(head)?'(header lines repeated for context)\n'+head+'\n---\n':'')+chunks[i].join('\n'),hint},1);
+  for(const [who,d,v] of j.rows||[])if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&who&&v)ents.push({who,id:'',d,v})}
+ return ents}
+
+/* ---- the import screens and steps ---- */
+const KNOWN_FILES='Excel, CSV, Word, PDF, PowerPoint, OpenDocument, HTML, JSON, text, a zip of files, or a photo / screenshot';
+function importView(){if(imp.step==='map')return importMapView();if(imp.step==='preview')return importPreviewView();
+ return `<h2 class="text-xl font-bold">Import Roster</h2><p class="text-sm text-slate-500">Upload a roster in <b>any</b> file type and <b>any</b> layout (${KNOWN_FILES}), or paste it. I work out where the names, dates and shifts are, then show you exactly what will change before anything is saved.</p>
+ ${imp.msg?`<div class="rounded-lg border border-slate-300 bg-white p-3 text-sm">${esc(imp.msg)}</div>`:''}
+ <div class="card p-4 space-y-3"><div class="font-bold">Upload your roster, or paste it</div>
+  <div class="flex flex-wrap gap-3 items-end"><input id="impFile" type="file" multiple class="text-sm"><div><label class="text-xs font-semibold">Roster starts on (only needed if the file shows days like Mon, Tue or 1, 2, 3 without the month)</label><input id="impWeek" type="date" class="inp" value="${iso(ws)}"></div></div>
+  <textarea id="impText" rows="5" class="inp text-sm font-mono" placeholder="...or paste the roster here (you can also paste a screenshot)" onpaste="impPaste(event)"></textarea>
+  ${imp.pasted&&imp.pasted.length?`<div class="text-xs text-slate-600">${imp.pasted.length} pasted picture${imp.pasted.length===1?'':'s'} ready. <button class="underline" onclick="imp.pasted=[];render()">Remove</button></div>`:''}
+  <div class="flex flex-wrap items-center gap-4 text-sm"><label><input type="radio" name="impMode" value="set" ${imp.mode==='set'?'checked':''} onchange="imp.mode='set'"> Replace that day's shifts (recommended)</label><label><input type="radio" name="impMode" value="add" ${imp.mode==='add'?'checked':''} onchange="imp.mode='add'"> Add to existing shifts</label></div>
+  <div class="flex flex-wrap items-center gap-4 text-sm"><label>Empty cells: <select id="impBlank" class="inp !w-auto !py-1"><option value="keep" ${imp.blank==='keep'?'selected':''}>leave that day unchanged</option><option value="clear" ${imp.blank==='clear'?'selected':''}>make it a day off</option></select></label>
+   <label title="Slower. Use for photos, scans or very unusual layouts."><input id="impAI" type="checkbox" ${imp.ai?'checked':''} ${db.ai?'':'disabled'}> Always read with AI</label></div>
+  <button class="btn" ${imp.busy?'disabled':''} onclick="importRead()">${imp.busy?'Reading...':'Read roster and show preview'}</button></div>
+ <details class="card p-4"><summary class="font-bold cursor-pointer">Other helpers: fill-in template and ChatGPT request</summary><div class="space-y-3 mt-3"><div class="text-sm text-slate-500">A ready-made spreadsheet with your staff down the side and the dates shown on the Roster tab across the top (${esc(rdept&&rdept!=='ALL'?rdept:'all departments')}). Not required: any layout works.</div><button class="btn2" onclick="downloadTemplate()">Download template (CSV, opens in Excel)</button>
+  <div class="font-bold">Using ChatGPT? Copy this request</div><textarea readonly rows="7" class="inp text-xs font-mono" id="gptPrompt">${esc(gptPrompt())}</textarea><button class="btn2" onclick="copyPrompt()">Copy request</button></div></details>
+ ${AL&&(Object.keys(AL.shift).length||Object.keys(AL.staff).length)?`<div class="text-xs text-slate-500">I remember ${Object.keys(AL.shift).length} shift name${Object.keys(AL.shift).length===1?'':'s'} and ${Object.keys(AL.staff).length} person name${Object.keys(AL.staff).length===1?'':'s'} you matched before on this device. <button class="underline" onclick="forgetAliases()">Forget them</button></div>`:''}
+ ${lastUndo?`<div><button class="btn2" onclick="aiUndo()">Undo the last saved change (${lastUndo.length} day${lastUndo.length===1?'':'s'})</button></div>`:''}`}
+function forgetAliases(){AL={shift:{},staff:{}};saveAL();render()}
+async function impPaste(ev){const items=[...((ev.clipboardData||{}).items||[])].filter(i=>i.kind==='file'&&i.type.startsWith('image/'));if(!items.length)return;ev.preventDefault();
+ try{for(const it of items)imp.pasted.push(await shrinkImage(it.getAsFile()));render()}catch(e){toast(e.message)}}
+function importSummaryHTML(){return (imp.summary||[]).length?`<div class="text-xs text-slate-600 space-y-0.5 mb-2">${imp.summary.map(x=>'<div>'+esc(x)+'</div>').join('')}</div>`:''}
+function importPreviewView(){const pv=imp.preview;return `<h2 class="text-xl font-bold">Check before saving</h2><p class="text-sm text-slate-500">Source: ${esc(imp.fileName)}. Nothing has been saved yet.</p><div class="card p-4">${importSummaryHTML()}${previewHTML(pv,200)}</div>`+
+ (pv.total?`<div class="flex flex-wrap gap-2"><button class="btn" ${imp.busy?'disabled':''} onclick="importConfirm()">${imp.busy?'Saving...':'Confirm and save '+pv.total+' change'+(pv.total===1?'':'s')}</button><button class="btn2" onclick="importCancel()">Cancel</button>${db.ai&&!imp.ai?'<button class="btn2" onclick="importRerunAI()">Not right? Read it again with AI</button>':''}</div>`:'<div class="text-sm">Nothing would change.</div><div class="flex gap-2"><button class="btn2" onclick="importCancel()">Back</button>'+(db.ai&&!imp.ai?'<button class="btn2" onclick="importRerunAI()">Read it again with AI</button>':'')+'</div>')+(imp.msg?`<div class="text-sm">${esc(imp.msg)}</div>`:'')}
+function importMapView(){const sk=Object.keys(imp.unkShift),pk=Object.keys(imp.unkStaff),M=user&&user.role==='master',opt=(v,t,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(t)}</option>`;
+ const shRows=sk.map((k,i)=>{const g=guessTimes(k);return `<tr class="border-t border-slate-100"><td class="py-2 pr-3 align-top"><b>${esc(k)}</b><div class="text-xs text-slate-500">${imp.unkShift[k]} cell${imp.unkShift[k]===1?'':'s'}</div></td><td class="py-2"><select id="ms${i}" class="inp !py-1" onchange="document.getElementById('mt${i}').style.display=this.value==='NEW'?'flex':'none'">${opt('SKIP','Ignore these cells (leave unchanged)')}${opt('OFF','Day off')}${db.tpl.map(t=>opt(t.id,t.name+' ('+t.start+'-'+t.end+')')).join('')}${M?opt('NEW','Create a new shift called "'+k+'"'):''}</select>
+  <div id="mt${i}" class="gap-2 items-center mt-1 text-xs" style="display:none"><span>from</span><input id="mts${i}" type="time" class="inp !py-1 !w-auto" value="${g[0]}"><span>to</span><input id="mte${i}" type="time" class="inp !py-1 !w-auto" value="${g[1]}"></div></td></tr>`}).join('');
+ const pRows=pk.map((k,i)=>{const u=imp.unkStaff[k];return `<tr class="border-t border-slate-100"><td class="py-2 pr-3 align-top"><b>${esc(k)}</b><div class="text-xs text-slate-500">${u.count} entr${u.count===1?'y':'ies'}${u.kind==='ambiguous'?' · matches several people':''}</div></td><td class="py-2"><select id="mp${i}" class="inp !py-1">${opt('SKIP','Skip this person')}${u.sugg.map(s=>opt(s.id,s.name+' · '+(s.dept||'')+' · '+s.id)).join('')}</select><input id="mpt${i}" class="inp !py-1 mt-1 text-xs" placeholder="or type the exact name or Staff ID"></td></tr>`}).join('');
+ return `<h2 class="text-xl font-bold">Match what I could not recognise</h2><p class="text-sm text-slate-500">Choose what each item should be. I remember your choices on this device, so next time this happens automatically. Source: ${esc(imp.fileName)}.</p>${imp.msg?`<div class="rounded-lg border border-slate-300 bg-white p-3 text-sm">${esc(imp.msg)}</div>`:''}
+ <div class="card p-4">${importSummaryHTML()}</div>
+ ${sk.length?`<div class="card p-4 overflow-x-auto"><div class="font-bold mb-1">Shift names</div><table class="w-full text-sm"><tbody>${shRows}</tbody></table></div>`:''}
+ ${pk.length?`<div class="card p-4 overflow-x-auto"><div class="font-bold mb-1">People</div><table class="w-full text-sm"><tbody>${pRows}</tbody></table></div>`:''}
+ <div class="flex flex-wrap gap-2"><button class="btn" ${imp.busy?'disabled':''} onclick="importMapContinue()">${imp.busy?'Working...':'Continue to preview'}</button><button class="btn2" onclick="importCancel()">Cancel</button>${db.ai&&!imp.ai?'<button class="btn2" onclick="importRerunAI()">Read it again with AI</button>':''}</div>`}
+function guessTimes(label){const l=lk(label);let m=/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s*(?:-|–|to)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/.exec(l);if(!m)return ['08:00','16:00'];
+ const f=(h,mi,ap)=>{h=+h;if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return String(h%24).padStart(2,'0')+':'+(mi||'00')};return [f(m[1],m[2],m[3]),f(m[4],m[5],m[6])]}
+async function importRead(){imp.msg='';const fi=document.getElementById('impFile'),files=[...((fi&&fi.files)||[])],txt=((document.getElementById('impText')||{}).value||'').trim(),wk=(document.getElementById('impWeek')||{}).value||iso(ws);
+ imp.ai=!!(document.getElementById('impAI')||{}).checked;imp.blank=(document.getElementById('impBlank')||{}).value||'keep';
+ if(!files.length&&!txt&&!(imp.pasted&&imp.pasted.length)){imp.msg='Choose a file, paste a table or paste a picture first.';return render()}
+ imp.busy=true;imp.fileName=[...files.map(f=>f.name),...(txt?['pasted text']:[]),...((imp.pasted||[]).length?['pasted picture']:[])].join(', ');imp.wk=wk;render();
+ try{const srcs=[];for(const f of files){imp.msg='Opening '+f.name+'...';render();srcs.push(...await readSource(f))}
+  if(txt)srcs.push({name:'pasted text',sheets:[{name:'',grid:parseTextToGrid(txt)}],text:txt,images:[]});
+  if((imp.pasted||[]).length)srcs.push({name:'pasted picture',sheets:[],text:'',images:imp.pasted.slice()});
+  imp.src=srcs;await importInterpret()}
+ catch(e){imp.msg=e.message;imp.step='start'}
+ imp.busy=false;render()}
+async function importInterpret(){const ctx=mkCtx(imp.wk),R=makeResolver(),all=[],sum=[];
+ for(const s of imp.src){let got=0;const hints=[s.name],base={ctx,R,blank:imp.blank,hints:[]};
+  const run=(sh,tag)=>{const r=interpretSheet(sh.grid,{...base,hints:[sh.name,s.name]});if(!r)return 0;r.entries.forEach(e=>all.push({...e,src:tag}));sum.push((tag?tag+': ':'')+'read as '+KINDS[r.kind]+' ('+r.entries.length+' entr'+(r.entries.length===1?'y':'ies')+').');return r.entries.length};
+  if(!imp.ai)for(const sh of s.sheets)got+=run(sh,s.name+(sh.name&&s.sheets.length>1?' / '+sh.name:''));
+  if(!got&&s.images.length&&db.aiVision){const gs=await aiGrid(s,s.name+' '+imp.wk);s.sheets=gs;for(const sh of gs)got+=run(sh,s.name+' / '+sh.name)}
+  if(!got&&db.ai){const txt=srcText(s);if(txt.trim()){const e=await aiEntries(txt,s.name+'; roster context date '+imp.wk,s.name);e.forEach(x=>all.push({...x,src:s.name}));got+=e.length;if(e.length)sum.push(s.name+': read with AI ('+e.length+' entr'+(e.length===1?'y':'ies')+').')}}
+  if(!got)sum.push(s.name+': no roster found in this file.')}
+ imp.msg='';
+ if(!all.length){throw new Error('I could not find any roster entries in '+imp.fileName+'.'+(db.ai?'':' The AI helper is not switched on, so only clear tables can be read. Ask the Master Admin to add the AI_API_KEY setting.')+' Check the dates are in the file and try again, or tick "Always read with AI".')}
+ imp.raw=all;imp.summary=sum;imp.mapped=false;await importBuild()}
+async function importRerunAI(){imp.ai=true;imp.busy=true;imp.msg='';imp.step='start';render();try{await importInterpret()}catch(e){imp.msg=e.message;imp.step='start'}imp.busy=false;render()}
+function buildFrom(raw,R){const map=new Map(),unkS={},unkP={},problems=[];
+ for(const e of raw){const f=R.staff(e.who,e.id);
+  if(f.err){if(f.kind==='empty'||f.kind==='skip')continue;const k=clip(e.who||e.id);const u=unkP[k]||(unkP[k]={count:0,kind:f.kind,sugg:f.kind==='ambiguous'?f.amb:R.suggest(k)});u.count++;continue}
+  const pc=R.shift(e.v);if(pc.skip)continue;if(pc.bad){for(const b of pc.bad)unkS[b]=(unkS[b]||0)+1;continue}
+  const key=f.s.id+'|'+e.d,rec=map.get(key)||{sid:f.s.id,dt:e.d,tids:new Set()};pc.tids.forEach(t=>rec.tids.add(t));map.set(key,rec)}
+ const changes=[...map.values()].map(r=>({sid:r.sid,dt:r.dt,tids:[...r.tids],mode:r.tids.size?imp.mode:'set'}));return {changes,unkS,unkP,problems}}
+async function importBuild(){const R=makeResolver(),b=buildFrom(imp.raw,R);imp.unkShift=b.unkS;imp.unkStaff=b.unkP;
+ if(!imp.mapped&&(Object.keys(b.unkS).length||Object.keys(b.unkP).length)){imp.step='map';imp.proposed=b.changes;return}
+ const probs=[];Object.keys(b.unkS).forEach(k=>probs.push('Unknown shift "'+k+'" ('+b.unkS[k]+' cell'+(b.unkS[k]===1?'':'s')+' skipped)'));Object.keys(b.unkP).forEach(k=>probs.push('"'+k+'" was not matched to a person ('+b.unkP[k].count+' entr'+(b.unkP[k].count===1?'y':'ies')+' skipped)'));
+ if(!b.changes.length)throw new Error('I read the file but none of it could be matched to your staff and shifts.');
+ imp.problems=probs;imp.proposed=b.changes;
+ const all=imp.proposed;let total=0,noop=0,sample=[],problems=[...probs],from='',to='';
+ for(let i=0;i<all.length;i+=3000){const pv=(await api('previewChanges',{changes:all.slice(i,i+3000)},1)).preview;total+=pv.total;noop+=pv.noop;if(sample.length<300)sample=sample.concat(pv.sample).slice(0,300);problems.push(...pv.problems);if(pv.from&&(!from||pv.from<from))from=pv.from;if(pv.to&&pv.to>to)to=pv.to}
+ imp.preview={total,noop,people:new Set(all.map(x=>x.sid)).size,from,to,sample,problems:problems.slice(0,40),moreProblems:Math.max(0,problems.length-40)};imp.step='preview';imp.msg=''}
+async function importMapContinue(){imp.busy=true;imp.msg='';render();
+ try{const sk=Object.keys(imp.unkShift),pk=Object.keys(imp.unkStaff),R0=makeResolver(),pal=['#2563eb','#16a34a','#f59e0b','#7c3aed','#0891b2','#dc2626','#db2777','#65a30d'];
+  for(let i=0;i<sk.length;i++){let v=document.getElementById('ms'+i).value;
+   if(v==='NEW'){const st=document.getElementById('mts'+i).value||'08:00',en=document.getElementById('mte'+i).value||'16:00',nm=sk[i].slice(0,40);
+    await api('addTpl',{name:nm,start:st,end:en,color:pal[db.tpl.length%pal.length]});const t=[...db.tpl].reverse().find(x=>x.name===nm);if(!t)throw new Error('Could not create the shift "'+nm+'".');v=t.id}
+   AL.shift[lk(sk[i])]=v}
+  for(let i=0;i<pk.length;i++){const typed=(document.getElementById('mpt'+i).value||'').trim();let v=document.getElementById('mp'+i).value;
+   if(typed){const f=R0.staff(typed,'');if(!f.s)throw new Error('I could not find "'+typed+'". Check the spelling or use the Staff ID.');v=f.s.id}
+   AL.staff[nameKey(pk[i])]=v}
+  saveAL();imp.mapped=true;await importBuild()}
+ catch(e){imp.msg=e.message;imp.step='map'}
+ imp.busy=false;render()}
+async function importConfirm(){imp.busy=true;render();let applied=0,undo=[];
+ try{const all=imp.proposed;for(let i=0;i<all.length;i+=1500){const j=await api('applyChanges',{changes:all.slice(i,i+1500),source:'import',note:imp.fileName},1);applied+=j.applied;undo=undo.concat(j.undo||[])}
+  lastUndo=undo.length?undo:null;imp={step:'start',mode:imp.mode,blank:imp.blank,ai:false,pasted:[],busy:false,msg:'Done. '+applied+' roster change'+(applied===1?'':'s')+' saved and recorded in the System Logs. Open the Roster tab to see them.',fileName:'',proposed:[],problems:[],preview:null,src:null,raw:[]}}
+ catch(e){imp.busy=false;imp.msg='Could not finish saving: '+e.message+' Some changes may already be saved. Importing the same file again is safe.'}render()}
+function importCancel(){imp={step:'start',mode:imp.mode,blank:imp.blank,ai:false,pasted:[],busy:false,msg:'',fileName:'',proposed:[],problems:[],preview:null,src:null,raw:[]};render()}
+
+/* ---------- STATUS BAR, IN-APP ALERTS, LIVE REFRESH ---------- */
+const SHIFT_MSG='Your shift has started. Please ensure you are logged into your dashboard and have clocked in via the designated hospital geofence.';
+function statusHTML(){const l=db.mailLog||[];return `<div class="rounded-xl bg-slate-900 text-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2"><div class="text-sm"><span class="text-slate-400 mr-2">Email status:</span><span id="stxt">${l.length?esc(l[0].t+'  '+l[0].msg):'📧 Waiting for the next automated email…'}</span></div><span class="text-xs font-semibold px-2 py-1 rounded-md bg-emerald-600">Live: server email</span></div>`}
+const NK=()=>'mr_notes_'+(user?user.id:'');
+function notes(){try{return JSON.parse(localStorage.getItem(NK())||'[]')}catch(e){return[]}}
+function putNotes(a){try{localStorage.setItem(NK(),JSON.stringify(a.slice(0,50)))}catch(e){}}
+function badgeHTML(){const u=user?notes().filter(n=>!n.read).length:0;return u?`<span class="absolute -top-1.5 -right-1.5 bg-red-600 text-xs rounded-full px-1.5">${u}</span>`:''}
+function updBadge(){const e=document.getElementById('bb');if(e)e.innerHTML=badgeHTML()}
+function toggleBell(){bell=!bell;if(!bell)putNotes(notes().map(n=>({...n,read:true})));render()}
+function fire(msg){const b=document.getElementById('banner');b.innerHTML=`<div class="font-bold text-sm mb-1">🔔 Shift started</div><div class="text-sm">${esc(msg)}</div><button class="mt-2 bg-white text-blue-800 rounded-lg px-3 py-1 text-sm font-semibold" onclick="this.parentNode.classList.add('hidden')">Dismiss</button>`;b.classList.remove('hidden');
+ try{if('Notification' in window&&Notification.permission==='granted')new Notification('MediRoster',{body:msg})}catch(e){}
+ try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.25)}catch(e){}}
+function enableAlerts(){if(!('Notification' in window))return toast('Device alerts are not supported in this browser.');try{Notification.requestPermission().then(p=>toast(p==='granted'?'Device alerts enabled.':'Device alerts were not allowed.'))}catch(e){toast('Device alerts are blocked here.')}}
+function inApp(msg){putNotes([{msg,t:new Date().toLocaleString(LOC()),read:false},...notes()]);fire(msg);updBadge()}
+/* In-app banner for the signed-in person's own shift start (emails are sent by the server). */
+function tick(){if(!user||!db)return;const n=Date.now();
+ for(let d=-1;d<=0;d++){const dt=iso(addDays(new Date(),d));for(const t of shifts(user.id,dt)){
+  const diff=n-new Date(dt+'T'+t.start).getTime();if(diff<0||diff>6e5)continue;
+  const key='mr_seen_'+user.id+'|'+dt+'|'+t.id;try{if(localStorage.getItem(key))continue;localStorage.setItem(key,'1')}catch(e){continue}inApp(SHIFT_MSG)}}}
+function startPolling(){clearInterval(poll);clearInterval(tk);poll=setInterval(softRefresh,300000);tk=setInterval(tick,30000);clearInterval(pingIv);pingIv=setInterval(chatPing,120000);
+ if(!vis){vis=true;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastFetch>120000)softRefresh()})}}
+async function softRefresh(){if(!user||document.hidden)return;const f=document.activeElement;if(f&&/INPUT|SELECT|TEXTAREA/.test(f.tagName))return;
+ const before=JSON.stringify(db);try{await api('state',{},1);if(JSON.stringify(db)!==before)render()}catch(e){}}
+function prefill(){const m=/^#u=([A-Za-z0-9-]+)&p=([A-Za-z0-9]+)$/.exec(location.hash||'');if(!m)return;const a=document.getElementById('lid'),b=document.getElementById('lpw');
+ if(a&&b){a.value=m[1];b.value=m[2];toast('Your Staff ID and temporary passcode are filled in. Press Sign In.')}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+async function boot(){if(!token){loginView();prefill();return}
+ try{await api('state',{},1);await enter();openLink(location.hash)}
+ catch(e){if(!token){loginView();prefill();return}
+  document.getElementById('app').innerHTML=`<div class="p-8 text-center space-y-3"><div class="text-lg font-bold">Cannot reach MediRoster right now</div><div class="text-slate-500 text-sm">You are still signed in. Check your internet connection. Trying again...</div><div class="flex justify-center gap-2"><button class="btn" onclick="boot()">Try again</button>${rawPack()?'<button class="btn2" onclick="openSaved()">Open saved copy</button>':''}</div>${langSw()}</div>`;
+  clearTimeout(boot.t);boot.t=setTimeout(boot,4000)}}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open)openLink(e.data.open);if(e.data&&e.data.buzz)fireBuzz(e.data.buzz)});
+window.addEventListener('hashchange',()=>openLink(location.hash));
+let deferredPrompt=null;
+if(window.addEventListener)window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+function isStandalone(){return !!((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true)}
+function showInstall(){const b=document.getElementById('installbox');if(!b)return;const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua),android=/Android/i.test(ua);
+ if(isStandalone())b.innerHTML='The app is already installed on this device.';
+ else if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null},()=>{});return}
+ else b.innerHTML=ios?'<b>iPhone or iPad:</b> open this page in <b>Safari</b>, tap the <b>Share</b> button (the square with an arrow), choose <b>Add to Home Screen</b>, then tap <b>Add</b>.':android?'<b>Android:</b> in Chrome tap the menu (three dots) and choose <b>Install app</b> (or <b>Add to Home screen</b>).':'<b>Computer:</b> in Chrome or Edge click the install icon in the address bar, or open the menu and choose <b>Install MediRoster</b>.';
+ b.classList.remove('hidden')}
+if('serviceWorker' in navigator&&window.addEventListener)window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
+boot();
+</script></body></html>
