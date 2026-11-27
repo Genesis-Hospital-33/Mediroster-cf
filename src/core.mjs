@@ -59,10 +59,10 @@ async function unsign(env, tk) {
 }
 
 /* ---------- email: Gmail (no domain needed) or Resend (needs a verified domain) ---------- */
-export async function sendMail(env, to, subject, text) {
+export async function sendMail(env, to, subject, text, attachments) {
   if (env.GMAIL_USER && env.GMAIL_APP_PASSWORD) {
     try {
-      await smtpSend({ host: 'smtp.gmail.com', port: 465, user: env.GMAIL_USER, pass: String(env.GMAIL_APP_PASSWORD).replace(/\s+/g, ''), fromName: env.EMAIL_FROM_NAME || 'MediRoster', to, subject, text });
+      await smtpSend({ host: 'smtp.gmail.com', port: 465, user: env.GMAIL_USER, pass: String(env.GMAIL_APP_PASSWORD).replace(/\s+/g, ''), fromName: env.EMAIL_FROM_NAME || 'MediRoster', to, subject, text, attachments });
       return { ok: true, status: 200 };
     } catch (e) { return { ok: false, status: String(e.code || e.message).slice(0, 80) }; }
   }
@@ -71,7 +71,7 @@ export async function sendMail(env, to, subject, text) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: env.EMAIL_FROM || 'MediRoster <onboarding@resend.dev>', to: [to], subject, text }),
+      body: JSON.stringify({ from: env.EMAIL_FROM || 'MediRoster <onboarding@resend.dev>', to: [to], subject, text, ...(attachments && attachments.length ? { attachments: attachments.map((f) => ({ filename: f.name, content: btoa(unescape(encodeURIComponent(f.data))) })) } : {}) }),
     });
     return { ok: r.ok, status: r.status };
   } catch (e) { return { ok: false, status: e.message }; }
@@ -154,7 +154,9 @@ export async function serveMedia({ kv, env }, id, token, rangeHeader) {
   if (partial) { h['Content-Range'] = `bytes ${start}-${end}/${size}`; return new Response(body, { status: 206, headers: h }); }
   return new Response(body, { status: 200, headers: h });
 }
-const readWeek = async (kv, mon) => Object.assign({}, ...(await Promise.all(SHARDS.map((h) => kv.get('roster/' + mon + '/' + h)))).filter(Boolean));
+const readWeek = async (kv, mon) => kv.range
+  ? Object.assign({}, ...(await kv.range('roster/' + mon + '/', 'roster/' + mon + '/\uffff', 16, false)).map((r) => r.value).filter(Boolean))
+  : Object.assign({}, ...(await Promise.all(SHARDS.map((h) => kv.get('roster/' + mon + '/' + h)))).filter(Boolean));
 const defaultCfg = () => ({
   depts: ['Management', 'Emergency', 'ICU', 'General Ward', 'Pharmacy'],
   tpl: [
@@ -253,12 +255,12 @@ function previewOf(rows, noop, problems, cfg, byId) {
 }
 
 /* ---------- AI assistant plumbing (the AI only PROPOSES; nothing is saved without Confirm) ---------- */
-async function callAI(env, system, user, totalMs = 8500) {
+async function callAI(env, system, user, totalMs = 8500, strong = false) {
   const key = env.AI_API_KEY || env.GEMINI_API_KEY;
   if (!key && !env.AI) fail(400, 'The AI assistant is not switched on yet. The Master Admin needs to add AI_API_KEY in Netlify (see the guide, Part F).');
   const provider = String(env.AI_PROVIDER || 'gemini').toLowerCase();
   // A fast "lite" model first (quick and rarely overloaded), the regular one as backup. AI_MODEL overrides both.
-  const models = env.AI_MODEL ? [env.AI_MODEL] : provider === 'gemini' ? ['gemini-flash-lite-latest', 'gemini-flash-latest'] : [provider === 'anthropic' ? 'claude-haiku-5-5' : 'gpt-4o-mini'];
+  const models = env.AI_MODEL ? [env.AI_MODEL] : provider === 'gemini' ? (strong ? ['gemini-flash-latest', 'gemini-flash-lite-latest'] : ['gemini-flash-lite-latest', 'gemini-flash-latest']) : [provider === 'anthropic' ? 'claude-haiku-5-5' : 'gpt-4o-mini'];
   const t0 = Date.now(); let last = 'no answer';
   const attempt = async (model, ms) => {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
@@ -292,7 +294,7 @@ async function callAI(env, system, user, totalMs = 8500) {
   };
   for (let i = 0; key && i < models.length; i++) {
     const left = totalMs - (Date.now() - t0); if (left < 1200) break;
-    const r = await attempt(models[i], i < models.length - 1 ? Math.min(left, 5500) : left);
+    const r = await attempt(models[i], i < models.length - 1 ? Math.min(left, strong ? 9500 : 5500) : left);
     if (r.ok) return r.data; last = r.why;
   }
   // Backup: Cloudflare's own AI (only when the AI binding is set up in wrangler.jsonc). Used when the main AI is busy or limited.
@@ -312,6 +314,7 @@ Rules:
 - Use ONLY shift names listed under SHIFTS, written exactly as listed.
 - mode "set" = replace that day's shifts with exactly these shifts; "add" = keep existing shifts and add these (use for "also", "in addition", "add"); "remove" = take these shifts away; "clear" = remove every shift (day off, "clear", "cancel all"). When the user simply says "assign", use "set".
 - Use dept (exact name from DEPARTMENTS) for "everyone in ICU"; use all=true only when the user clearly says everyone/all staff; otherwise use ids.
+- RESOLVED DATES (when given) are exact: use them as written. A whole month means its first to last day: never stop early. NAME HINTS are worked out by the server and already allow spelling mistakes and nicknames: when a hint maps a name to exactly one person, use that person and do NOT ask the manager to confirm; ask only when a hint lists several people or nothing fits.
 - Dates: use the CALENDAR to resolve words. "next N days" starts TOMORROW and covers N days. "this week" = Monday to Sunday of the current week; "next week" = Monday to Sunday of the following week. "today" and "tomorrow" are single days. A weekday name means the next such date from today. Set "from" and "to" (inclusive); use "weekdays" only when the user restricts days (for example "weekdays only" = mon..fri). Never cover more than 62 days.
 - AUTO-PLANNING: when the manager wants shifts arranged automatically under a rule (for example "assign everyone shifts so nobody works back to back", "give everyone a day off between shifts", "at least 12 hours rest", "rotate fairly"), return "ops": [] and fill "gen": {"ids": [staff ids], "dept": string|null, "all": boolean, "from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "shifts": [shift names, or [] for all shifts], "restHours": number, "perShift": number|null, "maxPerWeek": number|null, "offWeekdays": ["sun",...]|null, "deptShifts": {"DEPARTMENT": [shift names]}|null, "replace": boolean}. Otherwise "gen" is null.
 - restHours is the minimum gap in hours between the END of one shift and the START of the same person's next shift. Convert the manager's words: "N hours rest" = N; "N days off in between" = N*24; "a day gap", "no back to back", "not consecutive" with no number = 24 (a person on the Morning shift today may next work tomorrow night). If the manager gives no rule at all, return "gen": null and ask in "reply" how much rest is needed.
@@ -445,7 +448,170 @@ async function genRoster(kv, g, cfg, staff, fixedChanges = []) {
   out.note = `Planned ${total} shifts for ${people.length} people, each department planned on its own (${[...perTplAll].map(([n, c]) => n + ' ' + c).join(', ')}). At least ${restTxt} between a person's shifts${maxWk ? ', at most ' + maxWk + ' shifts per week' : ''}. Each person works ${Math.min(...cnts)} to ${Math.max(...cnts)} shifts.` + (reqOff.size + reqShift.size ? ' Your personal requests were applied.' : '') + (shortages.length || conflicts.length ? ` I found ${shortages.length} staffing shortage${shortages.length === 1 ? '' : 's'} and ${conflicts.length} conflict${conflicts.length === 1 ? '' : 's'} (listed below).` : ' No shortages or conflicts found.') + ' Nothing is saved until you press Confirm.';
   return out;
 }
+
+
+/* ---------- monthly attendance sheet ---------- */
+const rangeRows = async (kv, from, to, limit) => {
+  if (kv.range) return kv.range(from, to, limit, false);
+  const pre = from.slice(0, from.indexOf('/') + 1), ks = (await kv.list(pre)).filter((k) => k >= from && k < to).sort().slice(0, limit);
+  return Promise.all(ks.map(async (key) => ({ key, value: await kv.get(key) })));
+};
+const wallMs = (date, hhmm) => Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10), +hhmm.slice(0, 2), +hhmm.slice(2, 4));
+async function monthSheet(kv, cfg, month, people, today, own) {
+  const Y = +month.slice(0, 4), M = +month.slice(5, 7), nDays = new Date(Date.UTC(Y, M, 0)).getUTCDate(), nextFirst = ymd(Date.UTC(Y, M, 1));
+  const ids = new Set(people.map((x) => x.id));
+  let inRows, outRows;
+  if (own) { const id = people[0].id; [inRows, outRows] = await Promise.all([rangeRows(kv, `attp/${id}/${month}-`, `attp/${id}/${month}-\uffff`, 200), rangeRows(kv, `atop/${id}/${month}-`, `atop/${id}/${nextFirst}\uffff`, 200)]); }
+  else [inRows, outRows] = await Promise.all([rangeRows(kv, 'att/' + month + '-', 'att/' + month + '-\uffff', 9000), rangeRows(kv, 'ato/' + month + '-', 'ato/' + nextFirst + '\uffff', 9000)]);
+  const ev = (rows, pre) => rows.map((r) => { const q = r.key.split('/'), id = own ? q[1] : q[2], date = own ? q[2] : q[1]; return { id, date, hhmm: q[3], d: Number(q[4]), t: wallMs(date, q[3]) }; }).filter((e) => ids.has(e.id));
+  const ins = ev(inRows).sort((a, b) => a.t - b.t), outs = ev(outRows).sort((a, b) => a.t - b.t);
+  const mondays = [...new Set(Array.from({ length: nDays }, (_, i) => mondayOf(ymd(Date.UTC(Y, M - 1, i + 1)))))];
+  const roster = Object.assign({}, ...(await Promise.all(mondays.map((m) => readWeek(kv, m)))));
+  const tplName = new Map(cfg.tpl.map((t) => [t.id, t.name]));
+  const byIn = new Map(), byOut = new Map();
+  for (const e of ins) { if (!byIn.has(e.id)) byIn.set(e.id, []); byIn.get(e.id).push(e); }
+  for (const e of outs) { if (!byOut.has(e.id)) byOut.set(e.id, []); byOut.get(e.id).push(e); }
+  const hm = (h) => h.slice(0, 2) + ':' + h.slice(2, 4);
+  const rows = people.map((s) => {
+    const days = Array.from({ length: nDays }, () => 0); let hours = 0;
+    const mine = byIn.get(s.id) || [], os = byOut.get(s.id) || [], used = new Set();
+    mine.forEach((inn, i) => {
+      const nextIn = mine[i + 1] ? mine[i + 1].t : Infinity, out = os.find((o) => !used.has(o) && o.t > inn.t && o.t < nextIn && o.t - inn.t < 24 * 36e5);
+      if (out) used.add(out);
+      const di = Number(inn.date.slice(8, 10)) - 1; if (inn.date.slice(0, 7) !== month) return;
+      const cell = days[di] || (days[di] = { n: 0 }); cell.n++;
+      if (cell.n === 1) { cell.i = hm(inn.hhmm); if (out) { cell.o = hm(out.hhmm); if (out.date !== inn.date) cell.od = out.date.slice(8, 10) + '/' + out.date.slice(5, 7); } }
+      if (out) hours += (out.t - inn.t) / 36e5;
+    });
+    for (let d = 1; d <= nDays; d++) {
+      const date = `${month}-${String(d).padStart(2, '0')}`, list = asList(roster[s.id + '|' + date]), cell = days[d - 1] || (days[d - 1] = {});
+      if (list.includes('LEAVE')) cell.l = 1;
+      const sh = list.filter((x) => x !== 'LEAVE').map((x) => tplName.get(x)).filter(Boolean); if (sh.length) cell.s = sh;
+    }
+    return { id: s.id, name: s.name, dept: s.dept || '', des: s.designation || '', days: days.map((c) => (c && Object.keys(c).length ? c : 0)), h: Math.round(hours * 10) / 10 };
+  });
+  return { month, nDays, today, rows };
+}
+
+/* ---------- full backup file: one self-contained web page with everything, readable offline ---------- */
+const hesc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function collectBackup(kv, cfg, staff, me, tz, at = new Date()) {
+  const w = wall(at, tz), today = ymd(Date.UTC(w.y, w.m - 1, w.d)), mgr = me.role !== 'worker', t0 = Date.parse(today + 'T00:00:00Z');
+  const first = mondayOf(ymd(t0 - 21 * 864e5)), weeks = Array.from({ length: 12 }, (_, i) => ymd(Date.parse(first + 'T00:00:00Z') + i * 7 * 864e5));
+  const maps = await Promise.all(weeks.map((m) => readWeek(kv, m))), since = ymd(t0 - 45 * 864e5);
+  const people = mgr ? staff : staff.filter((x) => x.id === me.id), ids = new Set(people.map((x) => x.id));
+  const roster = {}; weeks.forEach((m, i) => { const o = {}; for (const [k, v] of Object.entries(maps[i])) if (ids.has(k.split('|')[0])) o[k] = v; roster[m] = o; });
+  let att = [], leaves = [];
+  const toRow = (r, type, own) => { const q = r.key.split('/'), id = own ? q[1] : q[2], date = own ? q[2] : q[1], v = r.value; return { type, id, date, time: q[3].slice(0, 2) + ':' + q[3].slice(2), d: Number(q[4]), ...(v && typeof v === 'object' && v.lat != null ? { lat: v.lat, lng: v.lng } : {}) }; };
+  if (mgr) {
+    const [a, o, x, lv] = await Promise.all([rangeRows(kv, 'att/' + since, 'att/\uffff', 6000), rangeRows(kv, 'ato/' + since, 'ato/\uffff', 6000), rangeRows(kv, 'atx/' + since, 'atx/\uffff', 2000), rangeRows(kv, 'lvreq/', 'lvreq/\uffff', 800)]);
+    att = [...a.map((r) => toRow(r, 'in', false)), ...o.map((r) => toRow(r, 'out', false)), ...x.map((r) => toRow(r, 'blocked', false))]; leaves = lv.map((r) => r.value).filter(Boolean);
+  } else {
+    const id = me.id, [a, o, lv] = await Promise.all([rangeRows(kv, `attp/${id}/${since}`, `attp/${id}/\uffff`, 400), rangeRows(kv, `atop/${id}/${since}`, `atop/${id}/\uffff`, 400), rangeRows(kv, `lvreq/${id}/`, `lvreq/${id}/\uffff`, 100)]);
+    att = [...a.map((r) => toRow(r, 'in', true)), ...o.map((r) => toRow(r, 'out', true))]; leaves = lv.map((r) => r.value).filter(Boolean);
+  }
+  att.sort((x, y) => (y.date + y.time).localeCompare(x.date + x.time));
+  return { app: 'MediRoster backup', generated: stamp(tz, at), today, scope: mgr ? 'all' : 'me', by: me.name, depts: cfg.depts, tpl: cfg.tpl, zone: cfg.zone, staff: people.map((x) => ({ id: x.id, name: x.name, role: x.role, dept: x.dept || '', designation: x.designation || '', email: mgr ? x.email || '' : '' })), weeks, roster, leaves, att };
+}
+function buildBackupHtml(b) {
+  const tplBy = new Map(b.tpl.map((t) => [t.id, t])), nm = new Map(b.staff.map((x) => [x.id, x]));
+  const dn = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const cell = (list) => asList(list).map((id) => id === 'LEAVE' ? '<span class="lv">Leave</span>' : tplBy.get(id) ? `<span class="sh" style="background:${hesc(tplBy.get(id).color)}">${hesc(tplBy.get(id).name)}<small>${hesc(tplBy.get(id).start)}-${hesc(tplBy.get(id).end)}</small></span>` : '').join('');
+  const thisMon = mondayOf(b.today), groups = [...b.depts]; if (b.staff.some((x) => !b.depts.includes(x.dept))) groups.push('');
+  const week = (mon) => {
+    const days = Array.from({ length: 7 }, (_, i) => ymd(Date.parse(mon + 'T00:00:00Z') + i * 864e5)), map = b.roster[mon] || {};
+    let h = `<h3 ${mon === thisMon ? 'id="thisweek"' : ''}>Week of ${dn(mon)}${mon === thisMon ? ' (this week)' : ''}</h3><div class="wrap"><table><thead><tr><th>Staff</th>${days.map((d) => `<th class="${d === b.today ? 'tod' : ''}">${dn(d)}</th>`).join('')}</tr></thead><tbody>`;
+    for (const g of groups) {
+      const rows = b.staff.filter((x) => (g ? x.dept === g : !b.depts.includes(x.dept)) && x.role !== 'master'); if (!rows.length) continue;
+      h += `<tr class="dept"><td colspan="8">${hesc(g || 'Unassigned')}</td></tr>` + rows.map((x) => `<tr><td class="nm">${hesc(x.name)}<small>${hesc(x.id)}</small></td>${days.map((d) => `<td>${cell(map[x.id + '|' + d])}</td>`).join('')}</tr>`).join('');
+    }
+    return h + '</tbody></table></div>';
+  };
+  const leaveRows = b.leaves.slice().sort((x, y) => String(y.from).localeCompare(String(x.from))).map((r) => `<tr><td>${hesc((nm.get(r.sid) || {}).name || r.sid)}</td><td>${hesc(r.from)}</td><td>${hesc(r.to)}</td><td>${hesc(r.days)}</td><td>${hesc(r.status)}</td><td>${hesc(r.reason)}</td></tr>`).join('');
+  const attRows = b.att.slice(0, 3000).map((r) => `<tr><td>${hesc(r.date)}</td><td>${hesc((nm.get(r.id) || {}).name || r.id)}</td><td>${r.type === 'in' ? 'Clock in' : r.type === 'out' ? 'Clock out' : 'Blocked (outside zone)'}</td><td>${hesc(r.time)}</td><td>${r.d} m</td><td>${r.lat != null ? `<a href="https://www.google.com/maps?q=${hesc(r.lat)},${hesc(r.lng)}">map</a>` : ''}</td></tr>`).join('');
+  const json = JSON.stringify(b).replace(/</g, '\\u003c');
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MediRoster backup ${hesc(b.today)}</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;padding:16px;color:#0f172a;background:#fff;font-size:14px}h1{font-size:22px;margin:0 0 4px}h2{margin:28px 0 8px;border-bottom:2px solid #0f172a;padding-bottom:4px}h3{margin:18px 0 6px;font-size:15px}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:4px 6px;vertical-align:top;text-align:left}th{background:#f1f5f9;font-size:12px}th.tod{background:#dbeafe}.dept td{background:#e2e8f0;font-weight:700;font-size:12px}.nm small{display:block;color:#64748b;font-size:11px}.sh{display:block;color:#fff;border-radius:5px;padding:2px 5px;margin:1px 0;font-size:12px;font-weight:600}.sh small{display:block;font-weight:400;font-size:10px}.lv{display:block;background:#fde68a;color:#78350f;border-radius:5px;padding:2px 5px;font-size:12px;font-weight:600}.note{background:#fef9c3;border:1px solid #fde047;padding:8px 10px;border-radius:6px;margin:10px 0}nav a{margin-right:12px}@media print{nav{display:none}body{padding:0}h3{page-break-after:avoid}table{page-break-inside:auto}tr{page-break-inside:avoid}}
+</style></head><body><h1>MediRoster ${b.scope === 'all' ? 'backup' : 'my shifts'}</h1><div>${hesc((b.zone || {}).name)} &middot; created ${hesc(b.generated)} by ${hesc(b.by)}</div>
+<div class="note">This is a saved copy. It works without internet and can be printed. It never contains passwords. Changes made after the time above are not shown.</div>
+<nav><a href="#thisweek">This week</a><a href="#staff">Staff</a><a href="#shifts">Shifts</a><a href="#leave">Leave</a><a href="#att">Attendance</a></nav>
+<h2>Roster</h2>${b.weeks.map(week).join('')}
+<h2 id="staff">Staff list</h2><div class="wrap"><table><thead><tr><th>Name</th><th>ID</th><th>Role</th><th>Department</th><th>Designation</th>${b.scope === 'all' ? '<th>Email</th>' : ''}</tr></thead><tbody>${b.staff.map((x) => `<tr><td>${hesc(x.name)}</td><td>${hesc(x.id)}</td><td>${hesc(x.role)}</td><td>${hesc(x.dept)}</td><td>${hesc(x.designation)}</td>${b.scope === 'all' ? `<td>${hesc(x.email)}</td>` : ''}</tr>`).join('')}</tbody></table></div>
+<h2 id="shifts">Shift templates and hospital zone</h2><div class="wrap"><table><thead><tr><th>Shift</th><th>Start</th><th>End</th></tr></thead><tbody>${b.tpl.map((t) => `<tr><td>${hesc(t.name)}</td><td>${hesc(t.start)}</td><td>${hesc(t.end)}</td></tr>`).join('')}</tbody></table></div><p>Zone: ${hesc((b.zone || {}).name)}, latitude ${hesc((b.zone || {}).lat)}, longitude ${hesc((b.zone || {}).lng)}, radius ${hesc((b.zone || {}).radius)} m</p>
+<h2 id="leave">Leave requests</h2><div class="wrap"><table><thead><tr><th>Staff</th><th>From</th><th>To</th><th>Days</th><th>Status</th><th>Reason</th></tr></thead><tbody>${leaveRows || '<tr><td colspan="6">None</td></tr>'}</tbody></table></div>
+<h2 id="att">Attendance (last 45 days)</h2><div class="wrap"><table><thead><tr><th>Date</th><th>Staff</th><th>Action</th><th>Time</th><th>Distance</th><th>Location</th></tr></thead><tbody>${attRows || '<tr><td colspan="6">None</td></tr>'}</tbody></table></div>
+<script type="application/json" id="mediroster-data">${json}</script></body></html>`;
+}
+async function sendBackupEmail({ kv, env, cfg, staff, tz, send, at = new Date() }) {
+  const master = staff.find((x) => x.role === 'master'), to = cfg.backupTo || (master && master.email);
+  const date = stamp0(tz, at);
+  let out;
+  if (!to) out = { ok: false, status: 'no email address on the Master Admin account', to: '' };
+  else {
+    const b = await collectBackup(kv, cfg, staff, master, tz, at), html = buildBackupHtml(b);
+    const r = await send(env, to, 'MediRoster daily backup ' + b.today, 'The attached file is a saved copy of all staff, shifts, the roster, leave and attendance. Open it in any browser, even without internet. If the MediRoster website is ever unavailable, use this file.', [{ name: `MediRoster-backup-${b.today}.html`, type: 'text/html', data: html }]);
+    out = { ...r, to, date: b.today };
+  }
+  await kv.set('backup/last', { t: Date.now(), ok: !!out.ok, status: String(out.status), to: out.to, date: out.date || date });
+  return out;
+}
+const stamp0 = (tz, at) => { const w = wall(at, tz); return ymd(Date.UTC(w.y, w.m - 1, w.d)); };
 const normName = (x) => String(x || '').toLowerCase().replace(/\b(dr|mr|mrs|ms|prof)\b\.?/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/* ---------- understanding dates and names in the manager's own words (the server works these out, so the AI does not have to guess) ---------- */
+const MON_RE = '(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec)';
+const monthNo = (w) => ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(w.slice(0, 3)) + 1;
+function dateHints(msg, today) {
+  const t = ' ' + String(msg).toLowerCase().replace(/[,.;]/g, ' ') + ' ', [Y, M, D] = today.split('-').map(Number), pad = (n) => String(n).padStart(2, '0');
+  const dim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate(), ranges = [], dates = [], seen = new Set();
+  const wd = (d) => DAYS[new Date(d + 'T00:00:00Z').getUTCDay()], nice = (d) => wd(d) + ' ' + Number(d.slice(8)) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(d.slice(5, 7)) - 1] + ' ' + d.slice(0, 4);
+  const addDate = (mm, dd, y, phrase) => { if (mm < 1 || dd < 1 || dd > dim(2024, mm)) return; const yy = y ? +y : (mm < M ? Y + 1 : Y); dates.push({ phrase: phrase.trim(), date: `${yy}-${pad(mm)}-${pad(dd)}` }); };
+  const addRange = (from, to, phrase) => { if (to < from || seen.has(from + to)) return; seen.add(from + to); ranges.push({ from, to, phrase: phrase.trim() }); };
+  let rest = t;
+  rest = rest.replace(new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?' + MON_RE + '\\b(?:\\s+(\\d{4}))?', 'g'), (m0, d, mon, y) => { addDate(monthNo(mon), +d, y, m0); return ' '; });
+  rest = rest.replace(new RegExp('\\b' + MON_RE + '\\s+(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)', 'g'), (m0, mon, d) => { addDate(monthNo(mon), +d, null, m0); return ' '; });
+  for (const m of rest.matchAll(new RegExp('(?:\\b(whole|entire|full|all of|complete|for|in|during|throughout|of|month of|from)\\s+)?(?:the\\s+)?' + MON_RE + '\\b(?:\\s+(\\d{4}))?', 'g'))) {
+    const mon = m[2], y = m[3]; if (mon === 'may' && !m[1] && !y) continue;
+    const mm = monthNo(mon), yy = y ? +y : (mm < M ? Y + 1 : Y);
+    addRange(`${yy}-${pad(mm)}-01`, `${yy}-${pad(mm)}-${pad(dim(yy, mm))}`, m[0]);
+  }
+  const eom = `${Y}-${pad(M)}-${pad(dim(Y, M))}`, tomorrow = ymd(Date.parse(today) + 864e5), nm = M === 12 ? [Y + 1, 1] : [Y, M + 1];
+  if (/\bnext month\b/.test(t)) addRange(`${nm[0]}-${pad(nm[1])}-01`, `${nm[0]}-${pad(nm[1])}-${pad(dim(nm[0], nm[1]))}`, 'next month');
+  else if (/\b(whole|entire|full|complete|all of|rest of)\s+(the\s+)?(this\s+)?month\b|\bthis month\b|\bfor the month\b/.test(t)) {
+    if (/\b(whole|entire|full|complete|all of)\s+(the\s+)?(this\s+)?month\b|\bfor the month\b/.test(t)) addRange(`${Y}-${pad(M)}-01`, eom, 'whole month');
+    else if (tomorrow <= eom) addRange(tomorrow, eom, 'rest of this month');
+  } else if (/\b(remaining days|end of the month|end of this month)\b/.test(t) && tomorrow <= eom) addRange(tomorrow, eom, 'rest of this month');
+  const soft = /\b(week|weeks|weekend|weekends|except|excluding|apart|till|until|between|first|last|second|third|half|alternate)\b/.test(t) || dates.length > 0;
+  const lines = [...ranges.map((r) => `"${r.phrase}" = ${r.from} to ${r.to} (${nice(r.from)} to ${nice(r.to)})`), ...dates.map((d) => `"${d.phrase}" = ${d.date} (${nice(d.date)})`)];
+  return { ranges, dates, soft, text: lines.join('; ') };
+}
+// only when the request is just "a whole month": make sure the planned dates really cover all of it
+function applyDateHints(items, hint) {
+  if (hint.soft || hint.ranges.length !== 1) return null;
+  const r = hint.ranges[0]; let changed = false;
+  for (const o of items) { if (!o || typeof o !== 'object') continue; const f = clean(o.from, 10); if (f >= r.from && f <= r.to) { if (o.from !== r.from || o.to !== r.to) changed = true; o.from = r.from; o.to = r.to; } }
+  return changed ? r : null;
+}
+const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+const NAME_STOP = new Set('the for and shift shifts night morning evening whole week next this from till until all give assign make put set clear remove add day days off month please everyone staff dept department leave not with that also only weekdays weekend weekends today tomorrow yesterday monday tuesday wednesday thursday friday saturday sunday mon tue wed thu fri sat sun january february march april may june july august september october november december jan feb mar apr jun jul aug sep oct nov dec his her their them yes you can are was will would could should rest other every each both than then into onto after before over under about same plus too very much more less like need want would does did has have had get got let one two three four five six seven eight nine ten who whom which what when where why how any some none'.split(' '));
+// finds staff whose name is close to a word in the request (typos, nicknames, different spellings, e.g. "ragini" = "ragni")
+function nameHints(msg, staff, cfg) {
+  const stop = new Set([...NAME_STOP, ...cfg.tpl.flatMap((t) => normName(t.name).split(' ')), ...cfg.depts.flatMap((d) => normName(d).split(' '))]);
+  const toks = [...new Set(normName(msg).split(' ').filter((w) => w.length >= 3 && !/^\d/.test(w) && !stop.has(w)))].slice(0, 40), found = [];
+  for (const tk of toks) {
+    const scored = [];
+    for (const s of staff) {
+      let best = 99;
+      for (const w of normName(s.name).split(' ')) { if (w.length < 3) continue; const d = lev(tk, w), lim = Math.min(w.length, tk.length) <= 4 ? 1 : Math.min(w.length, tk.length) <= 7 ? 2 : 3; if (d <= lim && tk[0] === w[0] && d < best) best = d; }
+      if (best < 99) scored.push({ s, best });
+    }
+    if (!scored.length) continue;
+    scored.sort((a, b) => a.best - b.best);
+    found.push({ tk, matches: scored.filter((x) => x.best === scored[0].best).slice(0, 4).map((x) => x.s), exact: scored[0].best === 0 });
+  }
+  const text = found.map((h) => h.matches.length === 1 ? `"${h.tk}" = ${h.matches[0].name} (${h.matches[0].id})${h.exact ? '' : ' [spelling differs but this is the same person]'}` : `"${h.tk}" could be: ${h.matches.map((x) => x.name + ' (' + x.id + ')').join(' or ')} [ask which one]`).join('\n');
+  return { found, text, people: found.flatMap((h) => h.matches) };
+}
 function expandOps(ops, cfg, staff) {
   const changes = [], problems = [], tplBy = new Map();
   cfg.tpl.forEach((t) => { tplBy.set(t.name.toLowerCase(), t.id); tplBy.set(t.start + '-' + t.end, t.id); });
@@ -851,6 +1017,32 @@ export async function handle({ kv, env, origin, send = sendMail, defer }, body) 
         await Promise.all([kv.set(`atop/${me.id}/${date}/${hhmm}/${d}`, v), kv.set(`ato/${date}/${me.id}/${hhmm}/${d}`, v)]);
         return reply();
       }
+      case 'attMonth': {
+        const month = String(p.month || ''); if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month < '2020-01') fail(400, 'Choose a month.');
+        let list = [me]; if (isMgr) list = staff.filter((x) => x.role !== 'master' && (!p.dept || p.dept === 'ALL' || x.dept === p.dept));
+        list = list.slice(0, 200);
+        return ok(await monthSheet(kv, cfg, month, list, stamp0(tz, new Date()), !isMgr));
+      }
+      case 'backup': {
+        const lk = 'bklast/' + me.id, last = (await kv.get(lk)) || 0; if (Date.now() - last < 4000) fail(429, 'Please wait a few seconds.');
+        await kv.set(lk, Date.now());
+        const b = await collectBackup(kv, cfg, staff, me, tz);
+        return ok({ html: buildBackupHtml(b), name: (b.scope === 'all' ? 'MediRoster-backup-' : 'MediRoster-my-shifts-') + b.today + '.html', t: Date.now() });
+      }
+      case 'backupInfo': {
+        needMgr(); const master = staff.find((x) => x.role === 'master') || {};
+        return ok({ on: cfg.backupEmail !== false, last: await kv.get('backup/last'), email: cfg.backupTo || master.email || '', canEdit: isMaster });
+      }
+      case 'setBackup': {
+        needMaster();
+        if (p.on !== undefined) cfg.backupEmail = !!p.on;
+        if (p.to !== undefined) { const t = clean(p.to, 120); if (t && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(t)) fail(400, 'Enter a valid email address.'); cfg.backupTo = t; }
+        await saveCfg(); await log(me.name, p.to !== undefined ? 'Changed the daily backup email address' : (cfg.backupEmail ? 'Turned on' : 'Turned off') + ' the daily backup email'); return ok({ on: cfg.backupEmail !== false, email: cfg.backupTo || '' });
+      }
+      case 'backupNow': {
+        needMaster(); const r = await sendBackupEmail({ kv, env, cfg, staff, tz, send });
+        return ok({ ok: !!r.ok, status: String(r.status), to: r.to || '' });
+      }
       case 'buzzList': {
         needBuzz();
         return ok({ staff: staff.filter((x) => x.id !== me.id).map((x) => ({ id: x.id, name: x.name, role: x.role, designation: x.designation || '', dept: x.dept })) });
@@ -885,12 +1077,17 @@ export async function handle({ kv, env, origin, send = sendMail, defer }, body) 
       case 'aiPlan': {
         needMgr(); const msg = clean(p.message, 2000); if (!msg) fail(400, 'Type a request first.');
         await aiGate(me.id);
-        const today = todayIn(tz), cal = [...Array(21)].map((_, i) => { const d = ymd(Date.parse(today) + i * 864e5); return DAYS[new Date(d + 'T00:00:00Z').getUTCDay()] + ' ' + d; }).join(', ');
+        const today = todayIn(tz), cal = [...Array(35)].map((_, i) => { const d = ymd(Date.parse(today) + i * 864e5); return DAYS[new Date(d + 'T00:00:00Z').getUTCDay()] + ' ' + d; }).join(', ');
         const hist = (Array.isArray(p.history) ? p.history : []).slice(-6).map((h) => (h.role === 'user' ? 'MANAGER: ' : 'ASSISTANT: ') + clean(h.text, 300)).join('\n');
         const words = new Set((msg + ' ' + hist).toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 2));
-        const wl = [...words], pool = staff, cand = (pool.length <= 60 ? pool : pool.filter((s) => normName(s.name).split(' ').some((w) => words.has(w) || (w.length >= 4 && wl.some((x) => x.length >= 4 && x.slice(0, 4) === w.slice(0, 4)))))).slice(0, 40);
-        const user = `TODAY: ${DAYS[new Date(today + 'T00:00:00Z').getUTCDay()]} ${today}\nCALENDAR: ${cal}\nSHIFTS: ${cfg.tpl.map((t) => `${t.name} (${t.start}-${t.end})`).join('; ')}\nDEPARTMENTS: ${cfg.depts.join('; ')}\nCANDIDATES (id | name | department):\n${cand.map((s) => `${s.id} | ${s.name} | ${s.dept}`).join('\n') || '(none matched)'}\n${hist ? 'RECENT CONVERSATION:\n' + hist + '\n' : ''}REQUEST: ${msg}`;
-        const out = await callAI(env, PLAN_SYSTEM, user), reply0 = clean(out && out.reply, 500);
+        const wl = [...words], pool = staff, nh = nameHints(msg, staff, cfg), dh = dateHints(msg, today), near = new Set(nh.people.map((x) => x.id));
+        const cand = (pool.length <= 60 ? pool : pool.filter((s) => near.has(s.id) || normName(s.name).split(' ').some((w) => words.has(w) || (w.length >= 4 && wl.some((x) => x.length >= 4 && x.slice(0, 4) === w.slice(0, 4)))))).slice(0, 40);
+        const user = `TODAY: ${DAYS[new Date(today + 'T00:00:00Z').getUTCDay()]} ${today}\nCALENDAR: ${cal}\nSHIFTS: ${cfg.tpl.map((t) => `${t.name} (${t.start}-${t.end})`).join('; ')}\nDEPARTMENTS: ${cfg.depts.join('; ')}\nCANDIDATES (id | name | department):\n${cand.map((s) => `${s.id} | ${s.name} | ${s.dept}`).join('\n') || '(none matched)'}\n${nh.text ? 'NAME HINTS (worked out by the server, spelling mistakes allowed):\n' + nh.text + '\n' : ''}${dh.text ? 'RESOLVED DATES (exact): ' + dh.text + '\n' : ''}${hist ? 'RECENT CONVERSATION:\n' + hist + '\n' : ''}REQUEST: ${msg}`;
+        const strong = msg.length > 140 || /\b(everyone|all staff|each|every|rest|rotate|balanced|fair|department|dept|except|whole|entire|month|roster for)\b/i.test(msg);
+        const out = await callAI(env, PLAN_SYSTEM, user, strong ? 16000 : 8500, strong);
+        let reply0 = clean(out && out.reply, 500);
+        const fixedRange = out ? applyDateHints([...(Array.isArray(out.ops) ? out.ops : []), out.gen && typeof out.gen === 'object' ? out.gen : null], dh) : null;
+        if (fixedRange) { const nd = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); reply0 = `Understood as the whole period: ${nd(fixedRange.from)} to ${nd(fixedRange.to)} (${(Date.parse(fixedRange.to) - Date.parse(fixedRange.from)) / 864e5 + 1} days).`; }
         if (out && out.gen && typeof out.gen === 'object') {
           const exg = expandOps(Array.isArray(out.ops) ? out.ops.slice(0, 40) : [], cfg, staff);
           const g = await genRoster(kv, out.gen, cfg, staff, exg.changes); g.problems.unshift(...exg.problems);
@@ -967,6 +1164,13 @@ export async function runReminders({ kv, env, send = sendMail, at = new Date(), 
       const cut = Date.now() - MEDIA_KEEP_DAYS * 864e5;
       for (const k of (await kv.list('media/')).filter((x) => x.endsWith('/m')).slice(0, 400)) { const m = await kv.get(k); if (m && m.ts < cut) await kv.delPrefix(k.slice(0, -1)); }
     } catch (e) { /* try again tomorrow */ }
+  }
+  /* daily backup file by email (about 06:00 local time): a copy that still works if this website is ever down */
+  if (cfg.backupEmail !== false && w.h === 6 && w.mi < 5) {
+    try {
+      const last = await kv.get('backup/last');
+      if (!last || last.date !== dates[1]) { const r = await sendBackupEmail({ kv, env, cfg, staff, tz, send, at }); entry(r.ok ? `📧 Daily backup file emailed to ${r.to}.` : `⚠ Daily backup email failed (${r.status}).`); }
+    } catch (e) { entry('⚠ Daily backup email failed (' + clean(e && e.message, 60) + ').'); }
   }
   if (logs.length) { const ml = (await kv.get('maillog')) || []; await kv.set('maillog', [...logs.reverse(), ...ml].slice(0, 100)); }
   return { sent, due: due.length, onboard };
