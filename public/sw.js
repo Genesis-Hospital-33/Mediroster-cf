@@ -1,13 +1,17 @@
 // MediRoster service worker: makes the site installable and shows a friendly page when offline.
-// It never stores logins, rosters or any server data: requests to the server always go to the network.
-const CACHE = 'mediroster-shell-v6';
+// It only keeps the app page itself (no logins, rosters or server data): requests to the server always go to the network.
+const CACHE = 'mediroster-shell-v7';
 const SHELL = ['/offline.html', '/logo-192.png', '/logo-512.png', '/logo-180.png', '/manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin || u.pathname === '/api') return;
-  if (r.mode === 'navigate') { e.respondWith(fetch(r).catch(() => caches.match('/offline.html'))); return; }
+  if (r.mode === 'navigate') {
+    // online: normal page (and keep a copy of the app page); offline: the last copy of the app page, which then offers the saved roster
+    e.respondWith(fetch(r).then((res) => { if (res.ok && u.pathname === '/') { const c = res.clone(); caches.open(CACHE).then((k) => k.put('/', c)); } return res; }).catch(() => caches.match('/').then((hit) => hit || caches.match('/offline.html'))));
+    return;
+  }
   if (SHELL.includes(u.pathname)) e.respondWith(caches.match(r).then((hit) => hit || fetch(r)));
 });
 
