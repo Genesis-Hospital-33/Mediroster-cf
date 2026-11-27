@@ -269,9 +269,9 @@ function previewOf(rows, noop, problems, cfg, byId) {
 }
 
 /* ---------- AI assistant plumbing (the AI only PROPOSES; nothing is saved without Confirm) ---------- */
-async function callAI(env, system, user, totalMs = 8500, strong = false) {
+async function callAI(env, system, user, totalMs = 8500, strong = false, ex = {}) {
   const key = env.AI_API_KEY || env.GEMINI_API_KEY;
-  if (!key && !env.AI) fail(400, 'The AI assistant is not switched on yet. The Master Admin needs to add AI_API_KEY in Netlify (see the guide, Part F).');
+  if (!key && !env.AI) fail(400, 'The AI assistant is not switched on yet. The Master Admin needs to add AI_API_KEY in Cloudflare (see the guide, Part F).');
   const provider = String(env.AI_PROVIDER || 'gemini').toLowerCase();
   // A fast "lite" model first (quick and rarely overloaded), the regular one as backup. AI_MODEL overrides both.
   const models = env.AI_MODEL ? [env.AI_MODEL] : provider === 'gemini' ? (strong ? ['gemini-flash-latest', 'gemini-flash-lite-latest'] : ['gemini-flash-lite-latest', 'gemini-flash-latest']) : [provider === 'anthropic' ? 'claude-haiku-5-5' : 'gpt-4o-mini'];
@@ -282,18 +282,18 @@ async function callAI(env, system, user, totalMs = 8500, strong = false) {
       let r;
       if (provider === 'gemini') {
         r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } }) });
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [...(ex.images || []).map((i) => ({ inlineData: { mimeType: i.mime, data: i.data } })), { text: user }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json', ...(ex.maxOut ? { maxOutputTokens: ex.maxOut } : {}) } }) });
       } else if (provider === 'anthropic') {
         r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: ctl.signal, headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-          body: JSON.stringify({ model, max_tokens: 3000, temperature: 0, system, messages: [{ role: 'user', content: user }] }) });
+          body: JSON.stringify({ model, max_tokens: Math.min(ex.maxOut || 3000, 8000), temperature: 0, system, messages: [{ role: 'user', content: (ex.images || []).length ? [...ex.images.map((i) => ({ type: 'image', source: { type: 'base64', media_type: i.mime, data: i.data } })), { type: 'text', text: user }] : user }] }) });
       } else {
         r = await fetch((env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '') + '/chat/completions', { method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model, temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
+          body: JSON.stringify({ model, temperature: 0, response_format: { type: 'json_object' }, ...(ex.maxOut ? { max_tokens: Math.min(ex.maxOut, 16000) } : {}), messages: [{ role: 'system', content: system }, { role: 'user', content: (ex.images || []).length ? [...ex.images.map((i) => ({ type: 'image_url', image_url: { url: 'data:' + i.mime + ';base64,' + i.data } })), { type: 'text', text: user }] : user }] }) });
       }
       const j = await r.json().catch(() => ({}));
       if (!r.ok) {
         if ((r.status === 401 || r.status === 403) && env.AI) return { retry: true, why: 'key refused' };
-        if (r.status === 401 || r.status === 403) fail(502, `The AI service refused the key (${r.status}). Check AI_API_KEY in Netlify. ${clean((j.error && (j.error.message || j.error)) || '', 120)}`);
+        if (r.status === 401 || r.status === 403) fail(502, `The AI service refused the key (${r.status}). Check AI_API_KEY in Cloudflare. ${clean((j.error && (j.error.message || j.error)) || '', 120)}`);
         if ([400, 404, 408, 429, 500, 502, 503, 504].includes(r.status)) return { retry: true, why: String(r.status) };
         fail(502, `The AI service refused the request (${r.status}). ${clean((j.error && (j.error.message || j.error)) || '', 140)}`);
       }
@@ -308,13 +308,13 @@ async function callAI(env, system, user, totalMs = 8500, strong = false) {
   };
   for (let i = 0; key && i < models.length; i++) {
     const left = totalMs - (Date.now() - t0); if (left < 1200) break;
-    const r = await attempt(models[i], i < models.length - 1 ? Math.min(left, strong ? 9500 : 5500) : left);
+    const r = await attempt(models[i], i < models.length - 1 ? Math.min(left, ex.perMs || (strong ? 9500 : 5500)) : left);
     if (r.ok) return r.data; last = r.why;
   }
   // Backup: Cloudflare's own AI (only when the AI binding is set up in wrangler.jsonc). Used when the main AI is busy or limited.
-  if (env.AI && typeof env.AI.run === 'function') {
+  if (env.AI && typeof env.AI.run === 'function' && !(ex.images || []).length) {
     try {
-      const res = await Promise.race([env.AI.run(env.AI_FALLBACK_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 2000, temperature: 0 }), new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 20000))]);
+      const res = await Promise.race([env.AI.run(env.AI_FALLBACK_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 4096, temperature: 0 }), new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 20000))]);
       const raw = res && res.response, t = (typeof raw === 'string' ? raw : JSON.stringify(raw || {})).replace(/^```(?:json)?/i, '').replace(/```\s*$/, '').trim();
       try { return JSON.parse(t); } catch (e) { const m = t.match(/\{[\s\S]*\}/); if (m) return JSON.parse(m[0]); }
     } catch (e) { last = last + ' / backup AI: ' + clean(e && e.message, 40); }
@@ -340,7 +340,13 @@ Rules:
 - With "gen", ALSO list the manager's personal requests in "ops" (they are kept exactly and everything else is planned around them): a day off = {"ids":[..],"from":D,"to":D,"shifts":[],"mode":"clear"}; a required shift = the same with "shifts":[name] and "mode":"set". Departments are planned separately, so never invent per-person ops for coverage.
 - If the manager only asks to avoid overlaps or a night shift followed by a morning shift, use restHours 12. If the manager mentions weekly offs or days off each week, use maxPerWeek 5 (or the number they state). Use replace true when asked to create, make or generate a (complete or new) roster for a period; false when asked to fill gaps or add to what exists.
 - If the request is not about the roster, return "ops": [] and a short helpful reply.`;
-const PARSE_SYSTEM = `You extract roster entries from messy text copied from a spreadsheet or PDF. Output ONLY one JSON object: {"rows": [[person, date, shifts], ...]} where person is the staff name or id exactly as written, date is YYYY-MM-DD, and shifts is the shift names joined by "+" (for example "Morning+Evening"), or "OFF" for a day off. Use only shift names from SHIFTS (map obvious abbreviations such as M, E, N to them). Dates may be written as columns headers, weekdays (use WEEKSTART to turn Monday..Sunday into dates), or day/month/year (day first). Skip empty cells and anything that is not a roster entry. Never invent entries.`;
+const PARSE_SYSTEM = `You read a hospital duty roster that arrives as messy text (copied from a spreadsheet, Word file, PDF, photo, chat or handwritten notes) and list EVERY roster entry. Output ONLY one JSON object: {"rows": [[person, date, shifts], ...]}.
+- person: the staff name or id exactly as written. If one cell lists several people, output one row per person.
+- date: YYYY-MM-DD. Work dates out from column or row headings, titles such as "November 2026", day numbers, weekday names (use WEEKSTART as the Monday of the roster week and TODAY for the year), or day/month/year (day first unless the text clearly shows month first). A range such as "1-5 Nov" means one row for each day.
+- shifts: shift names joined by "+" (for example "Morning+Evening"). Use ONLY names from SHIFTS and map abbreviations (M, E, N, A, G), shift numbers, and times (for example "7-3", "0700-1500") onto them. If nothing in SHIFTS fits, copy the label exactly as written. Use "OFF" for day off, weekly off, rest, holiday or leave.
+- Layouts vary: staff down the side with dates across, dates down the side, one line per person per day, shifts as headings with names listed under them, calendar grids with the day number in each box, or free sentences. A heading that is a shift, date or department applies to the lines under it.
+- Skip totals, counts, legends, signatures, remarks and empty cells. Never invent entries or dates.`;
+const PARSE_GRID_SYSTEM = `You transcribe a roster table from a photo, screenshot or scan. Output ONLY one JSON object: {"grid": [[cell, cell, ...], ...]} with one inner array per table row, in reading order, keeping every column so cells line up (use "" for an empty cell). Include the heading rows (dates, weekdays, shift names) and the name column exactly as written. If there are several tables, put them one after another with an empty row between. If the picture is a calendar, give one row per week. Copy text exactly; do not interpret, fix or invent anything. Ignore decoration.`;
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
 /* ---------- auto-planner: builds a roster that follows ANY rest rule the manager states (the AI only reads the rules; this code does the planning) ---------- */
@@ -769,7 +775,8 @@ export async function handle({ kv, env, origin, send = sendMail, defer }, body) 
         staff: list.map((s) => ({ id: s.id, name: s.name, role: s.role, designation: s.designation || '', dept: s.dept, ...(mgr ? { email: s.email || '' } : {}), ...(s.buzzer ? { buzzer: true } : {}) })),
       };
       if (mgr) {
-        out.ai = !!(env.AI_API_KEY || env.GEMINI_API_KEY);
+        out.ai = !!(env.AI_API_KEY || env.GEMINI_API_KEY || env.AI);
+        out.aiVision = !!(env.AI_API_KEY || env.GEMINI_API_KEY);
         out.leavePending = (await kv.list('lvpend/')).filter((k) => { const sid = k.split('/')[1], t = byId.get(sid); return t && t.id !== me.id && (me.role === 'master' || t.role === 'worker'); }).length;
         out.att = (await listAtt(kv, 'att/' + today + '/', byId)).slice(0, 500);
         out.pending = (await kv.list('pend/')).map((k) => k.slice(5)).filter((id) => byId.has(id)).map((id) => ({ id, name: byId.get(id).name }));
@@ -1197,11 +1204,17 @@ export async function handle({ kv, env, origin, send = sendMail, defer }, body) 
         return ok({ reply: reply0, preview: previewOf(r.rows, r.noop, [...ex.problems, ...r.problems], cfg, byId), changes: r.rows.map((x) => ({ sid: x.sid, dt: x.dt, tids: x.after, depts: x.depts, mode: 'set' })) });
       }
       case 'aiParse': {
-        needMgr(); const text = String(p.text || '').slice(0, 6000); if (!text.trim()) fail(400, 'There is no text to read.');
+        needMgr();
+        const grid = p.mode === 'grid', text = String(p.text || '').slice(0, 14000);
+        const imgs = (Array.isArray(p.images) ? p.images : []).slice(0, 3).filter((i) => i && /^image\/(jpeg|png|webp)$/.test(i.mime) && typeof i.data === 'string' && /^[A-Za-z0-9+/=]+$/.test(i.data.slice(0, 400)) && i.data.length < 6e6);
+        if (!text.trim() && !imgs.length) fail(400, 'There is no text to read.');
+        if (imgs.length && !(env.AI_API_KEY || env.GEMINI_API_KEY)) fail(400, 'Reading photos and scanned pages needs an AI key. The Master Admin needs to add AI_API_KEY (a free Gemini key works) in Cloudflare.');
         await aiGate(me.id);
-        const hint = validDate(clean(p.hint, 10)) ? clean(p.hint, 10) : mondayOf(todayIn(tz));
-        const out = await callAI(env, PARSE_SYSTEM, `TODAY: ${todayIn(tz)}\nWEEKSTART (Monday): ${hint}\nSHIFTS: ${cfg.tpl.map((t) => `${t.name} (${t.start}-${t.end})`).join('; ')}\nTEXT:\n${text}`);
-        const rows = (Array.isArray(out && out.rows) ? out.rows : []).filter((r) => Array.isArray(r) && r.length >= 3).slice(0, 400).map((r) => [clean(r[0], 80), clean(r[1], 10), clean(r[2], 80)]);
+        const hint = validDate(clean(p.hint, 10)) ? clean(p.hint, 10) : mondayOf(todayIn(tz)), note = clean(p.hint, 160);
+        const user = `TODAY: ${todayIn(tz)}\nWEEKSTART (Monday): ${hint}\nFILE / CONTEXT: ${note}\nSHIFTS: ${cfg.tpl.map((t) => `${t.name} (${t.start}-${t.end})`).join('; ')}\n${grid ? 'Transcribe the table in the picture.' : 'TEXT:\n' + text}`;
+        const out = await callAI(env, grid ? PARSE_GRID_SYSTEM : PARSE_SYSTEM, user, 60000, true, { images: imgs, perMs: 40000, maxOut: 16000 });
+        if (grid) return ok({ grid: (Array.isArray(out && out.grid) ? out.grid : []).slice(0, 500).map((r) => (Array.isArray(r) ? r.slice(0, 80).map((x) => clean(x, 80)) : [])) });
+        const rows = (Array.isArray(out && out.rows) ? out.rows : []).filter((r) => Array.isArray(r) && r.length >= 3).slice(0, 1500).map((r) => [clean(r[0], 80), clean(r[1], 10), clean(r[2], 80)]);
         return ok({ rows });
       }
       default: fail(400, 'Unknown request.');
