@@ -475,13 +475,13 @@ function rosterView(edit){
  let h=`<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl font-bold">${edit?'Roster Planner':'General Roster'}</h2><p class="text-sm text-slate-500">${edit?'Tap any cell to choose one or more shifts for that day. No automatic checks are applied.':'Read-only facility schedule.'}</p></div>
  <div class="flex flex-wrap items-center gap-2"><select class="inp !w-auto" onchange="setDept(this.value)"><option value="ALL" ${(!rdept||rdept==='ALL')?'selected':''}>All departments</option>${db.depts.map(d=>`<option ${d===rdept?'selected':''}>${esc(d)}</option>`).join('')}</select><button class="btn2" onclick="go(-7)">‹ Prev</button><button class="btn2" onclick="goToday()">This week</button><button class="btn2" onclick="go(7)">Next ›</button><button class="btn2 noprint" onclick="window.print()">Print</button></div></div>${legend()}
  <div class="card overflow-x-auto"><table class="w-full text-sm"><thead><tr class="bg-slate-50 text-slate-600"><th class="text-left p-3 sticky left-0 bg-slate-50 min-w-[170px]">Staff</th>${days.map(d=>`<th class="p-2 text-center min-w-[104px] ${iso(d)===today()?'text-blue-700':''}">${d.toLocaleDateString(LOC(),{weekday:'short'})}<div class="font-normal text-xs">${d.getDate()} ${d.toLocaleDateString(LOC(),{month:'short'})}</div></th>`).join('')}</tr></thead><tbody>`;
- groups.forEach(g=>{const ppl=db.staff.filter(s=>g==='Unassigned'?!db.depts.includes(s.dept):s.dept===g);if(!ppl.length)return;
+ groups.forEach(g=>{const ppl=db.staff.filter(s=>g==='Unassigned'?!db.depts.includes(s.dept):s.dept===g),gst=g==='Unassigned'?[]:db.staff.filter(s=>s.dept!==g&&days.some(d=>shifts(s.id,iso(d)).some(t=>shiftDept(s.id,iso(d),t.id)===g)));if(!ppl.length&&!gst.length)return;
   h+=`<tr class="bg-slate-100"><td colspan="8" class="px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-slate-600">${esc(g)}</td></tr>`;
   ppl.forEach(s=>{h+=`<tr class="border-t border-slate-100 ${s.id===user.id?'bg-blue-50/60':''}"><td class="p-2 sticky left-0 ${s.id===user.id?'bg-blue-50':'bg-white'}"><div class="font-semibold">${esc(s.name)}${bdg(s)}</div><div class="text-xs text-slate-500">${s.id}</div></td>`+
    days.map(d=>{const dt=iso(d),L=shifts(s.id,dt);
     const inner=L.length?L.map(t=>chipHTML(t,shiftDept(s.id,dt,t.id))).join(''):onLeave(s.id,dt)?`<div class="rounded-lg py-3 text-center text-xs font-bold bg-slate-200 text-slate-600 border border-slate-300">On leave</div>`:`<div class="rounded-lg py-3 text-center text-slate-300 ${edit?'border border-dashed border-slate-300':''}">${edit?'+':'–'}</div>`;
     return `<td class="p-1">${edit?`<button class="w-full" onclick="pick(event,'${s.id}','${dt}')">${inner}</button>`:inner}</td>`}).join('')+'</tr>'});
-  if(g!=='Unassigned'){const guests=db.staff.filter(s=>s.dept!==g&&days.some(d=>shifts(s.id,iso(d)).some(t=>shiftDept(s.id,iso(d),t.id)===g)));
+  if(g!=='Unassigned'){const guests=gst;
    guests.forEach(s=>{h+=`<tr class="border-t border-slate-100 bg-amber-50/60"><td class="p-2 sticky left-0 bg-amber-50"><div class="font-semibold">${esc(s.name)}${bdg(s)}</div><div class="text-xs text-amber-800"><span>Visiting from</span> <span data-nt>${esc(s.dept)}</span></div></td>`+
     days.map(d=>{const dt=iso(d),L=shifts(s.id,dt).filter(t=>shiftDept(s.id,dt,t.id)===g),inner=L.length?L.map(t=>chipHTML(t,'')).join(''):`<div class="rounded-lg py-3 text-center text-slate-300">–</div>`;
      return `<td class="p-1">${edit?`<button class="w-full" onclick="pick(event,'${s.id}','${dt}')">${inner}</button>`:inner}</td>`}).join('')+'</tr>'})}});
@@ -888,9 +888,12 @@ function findStaff(q,ix){const raw=String(q||'').trim();if(!raw)return {err:'emp
  return {err:'No staff member found for "'+raw+'"'}}
 const ALK='mediroster_import_alias_v1';let AL={shift:{},staff:{}};
 try{const a=JSON.parse(localStorage.getItem(ALK)||'null');if(a&&a.shift&&a.staff)AL=a}catch(e){}
+for(const k of Object.keys(AL.shift))if(AL.shift[k]==='SKIP')delete AL.shift[k];
 function saveAL(){try{localStorage.setItem(ALK,JSON.stringify(AL))}catch(e){}}
 const clip=s=>String(s==null?'':s).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').trim();
 const lk=s=>clip(s).toLowerCase().replace(/[\u2013\u2014\u2212]/g,'-').replace(/\s*-\s*/g,'-').replace(/\s+/g,' ').replace(/[*.:]+$/,'').trim();
+const deptIn=b=>{const w=String(b).split(/[^a-z0-9]+/).filter(Boolean);return (db.depts||[]).find(d=>{const x=lk(d);return x.length>=3&&(w.includes(x)||(x.length>=5&&String(b).includes(x)))})};
+const cleanDeptName=k=>String(k).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim().replace(/\b\w/g,c=>c.toUpperCase()).slice(0,40);
 function lev(a,b,max){if(a===b)return 0;if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){const v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));c.push(v);if(v<mn)mn=v}if(mn>max)return max+1;p=c}return p[b.length]}
 const KW=[['morn',/^(m|mor|morn|mng|mrng|morning|am|first|1st|s1|shift ?1|i|1)$/],['even',/^(e|eve|evg|evng|evening|second|2nd|s2|shift ?2|ii|2)$/],['after',/^(a|aft|afternoon|noon|pm)$/],['night',/^(n|nt|ngt|nite|night|third|3rd|s3|shift ?3|iii|3)$/],['day',/^(d|day|general|gen|g)$/]];
 const OFF_STRONG=/^(off|wo|w\.?o\.?|w\/o|weekly ?off|week ?off|day ?off|rest|holiday|public holiday|ph|leave|cl|sl|el|pl|ml|al|comp ?off|c\.?off|co|nil|none|free|absent|n\/?a|x|-+|–+|—+|\.+|_+)$/;
@@ -929,8 +932,8 @@ function makeResolver(){
   const cv=(h,mi,ap)=>{ap=ap&&ap[0];if(ap==='p'&&h<12)h+=12;if(ap==='a'&&h===12)h=0;return [h*60+mi]};
   const A=ap1?cv(h1,m1,ap1):h1<12?[h1*60+m1,(h1+12)*60+m1]:[(h1%24)*60+m1],B=ap2?cv(h2,m2,ap2):h2<12?[h2*60+m2,(h2+12)*60+m2]:[(h2%24)*60+m2];
   return tryTime(A,B)}
- function one(k){const l=lk(k);if(!l)return {k:'skip'};
-  const al=AL.shift[l];if(al==='OFF')return {k:'off'};if(al==='SKIP')return {k:'skip'};if(al&&tpl.some(t=>t.id===al))return {k:'ok',ids:[al]};
+ function one0(k){const l=lk(k);if(!l)return {k:'skip'};
+  const al=AL.shift[l];if(al==='OFF')return {k:'off'};if(al==='SKIP')return {k:'skip'};if(al){const ap=String(al).split('|');if(tpl.some(t=>t.id===ap[0]))return {k:'ok',ids:[ap[0]],dept:ap[1]||null}}
   const base=l.replace(/\(.*?\)/g,' ').replace(/\b(shift|duty|timing|timings|hrs|hours)\b/g,' ').replace(/\s+/g,' ').trim()||l;
   let hit=tn.find(x=>x.n===base||x.t.name.toLowerCase()===l);if(hit)return {k:'ok',ids:[hit.t.id]};
   if(OFF_STRONG.test(base)||OFF_STRONG.test(l))return {k:'off'};
@@ -943,14 +946,15 @@ function makeResolver(){
    c=tn.filter(x=>base.length>=3&&x.n.includes(base));if(c.length===1)return {k:'ok',ids:[c[0].t.id]};
    if(base.length>=4){const mx=base.length>=7?2:1,sc2=tn.map(x=>({x,d:lev(base,x.n,mx)})).filter(y=>y.d<=mx).sort((a,b)=>a.d-b.d);if(sc2.length&&(sc2.length===1||sc2[0].d<sc2[1].d))return {k:'ok',ids:[sc2[0].x.t.id]}}}
   return {k:'bad'}}
+ function one(k){const r=one0(k);if(r.k==='ok'&&r.dept===undefined){const b=lk(k).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim(),d=deptIn(b);if(d){const t=tpl.find(x=>x.id===r.ids[0]);if(!(t&&lk(t.name).includes(lk(d))))r.dept=d}}return r}
  function shift(v){const t=clip(v);if(!t)return {skip:true};if(shc.has(t))return shc.get(t);
   const whole=one(t);let toks2;if(whole.k==='ok'||whole.k==='off'||whole.k==='skip')toks2=[t];else toks2=t.split(/[+,&;\/\n]|\band\b/i).map(x=>x.trim()).filter(Boolean);
-  const ids=[],bad=[];let off=false;
+  const ids=[],bad=[],dps={};let off=false;
   for(const k of toks2){let r=k===t?whole:one(k);
    if(r.k==='bad'&&/\s/.test(k)){const parts=k.split(/\s+/).map(one);if(parts.every(x=>x.k==='ok'||x.k==='off'))r={k:'multi',parts}}
    const list=r.k==='multi'?r.parts:[r];
-   for(const x of list){if(x.k==='ok')x.ids.forEach(i=>ids.includes(i)||ids.push(i));else if(x.k==='off')off=true;else if(x.k==='bad')bad.push(k)}}
-  const out=bad.length?{bad}:ids.length?{tids:ids}:off?{tids:[],off:true}:{skip:true};shc.set(t,out);return out}
+   for(const x of list){if(x.k==='ok'){x.ids.forEach(i=>ids.includes(i)||ids.push(i));if(x.dept)x.ids.forEach(i=>{dps[i]=x.dept})}else if(x.k==='off')off=true;else if(x.k==='bad')bad.push(k)}}
+  const out=bad.length?{bad}:ids.length?(Object.keys(dps).length?{tids:ids,depts:dps}:{tids:ids}):off?{tids:[],off:true}:{skip:true};shc.set(t,out);return out}
  const idOf=t=>{t=clip(t).toUpperCase();return !!(t&&(byId[t]||(/EMP-\d{4}-[AWM]\d+/.exec(t)&&byId[/EMP-\d{4}-[AWM]\d+/.exec(t)[0]])))};
  return {staff:staffOf,shift,suggest,idOf}}
 
@@ -1199,8 +1203,12 @@ function importSummaryHTML(){return (imp.summary||[]).length?`<div class="text-x
 function importPreviewView(){const pv=imp.preview;return `<h2 class="text-xl font-bold">Check before saving</h2><p class="text-sm text-slate-500">Source: ${esc(imp.fileName)}. Nothing has been saved yet.</p><div class="card p-4">${importSummaryHTML()}${previewHTML(pv,200)}</div>`+
  (pv.total?`<div class="flex flex-wrap gap-2"><button class="btn" ${imp.busy?'disabled':''} onclick="importConfirm()">${imp.busy?'Saving...':'Confirm and save '+pv.total+' change'+(pv.total===1?'':'s')}</button><button class="btn2" onclick="importCancel()">Cancel</button>${db.ai&&!imp.ai?'<button class="btn2" onclick="importRerunAI()">Not right? Read it again with AI</button>':''}</div>`:'<div class="text-sm">Nothing would change.</div><div class="flex gap-2"><button class="btn2" onclick="importCancel()">Back</button>'+(db.ai&&!imp.ai?'<button class="btn2" onclick="importRerunAI()">Read it again with AI</button>':'')+'</div>')+(imp.msg?`<div class="text-sm">${esc(imp.msg)}</div>`:'')}
 function importMapView(){const sk=Object.keys(imp.unkShift),pk=Object.keys(imp.unkStaff),M=user&&user.role==='master',opt=(v,t,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(t)}</option>`;
- const shRows=sk.map((k,i)=>{const g=guessTimes(k);return `<tr class="border-t border-slate-100"><td class="py-2 pr-3 align-top"><b>${esc(k)}</b><div class="text-xs text-slate-500">${imp.unkShift[k]} cell${imp.unkShift[k]===1?'':'s'}</div></td><td class="py-2"><select id="ms${i}" class="inp !py-1" onchange="document.getElementById('mt${i}').style.display=this.value==='NEW'?'flex':'none'">${opt('SKIP','Ignore these cells (leave unchanged)')}${opt('OFF','Day off')}${db.tpl.map(t=>opt(t.id,t.name+' ('+t.start+'-'+t.end+')')).join('')}${M?opt('NEW','Create a new shift called "'+k+'"'):''}</select>
-  <div id="mt${i}" class="gap-2 items-center mt-1 text-xs" style="display:none"><span>from</span><input id="mts${i}" type="time" class="inp !py-1 !w-auto" value="${g[0]}"><span>to</span><input id="mte${i}" type="time" class="inp !py-1 !w-auto" value="${g[1]}"></div></td></tr>`}).join('');
+ const dayTpl=(db.tpl.find(t=>/morning|day/i.test(t.name)&&t.start<t.end)||db.tpl.find(t=>t.start<t.end)||db.tpl[0]||{}).id;
+ const shRows=sk.map((k,i)=>{const g=guessTimes(k),base=lk(k).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim(),known=deptIn(base),looksShift=KW.some(x=>x[1].test(base)),
+   preDept=known?known:(M&&!looksShift&&!/\d/.test(base)&&/[a-z]{3}/.test(base))?'@NEW':'',preShift=preDept?dayTpl:'SKIP';
+  return `<tr class="border-t border-slate-100"><td class="py-2 pr-3 align-top"><b>${esc(k)}</b><div class="text-xs text-slate-500">${imp.unkShift[k]} cell${imp.unkShift[k]===1?'':'s'}</div></td><td class="py-2"><select id="ms${i}" class="inp !py-1" onchange="document.getElementById('mt${i}').style.display=this.value==='NEW'?'flex':'none'">${opt('SKIP','Ignore these cells (leave unchanged)',preShift==='SKIP')}${opt('OFF','Day off')}${db.tpl.map(t=>opt(t.id,t.name+' ('+t.start+'-'+t.end+')',t.id===preShift)).join('')}${M?opt('NEW','Create a new shift called "'+k+'"'):''}</select>
+  <div id="mt${i}" class="gap-2 items-center mt-1 text-xs" style="display:none"><span>from</span><input id="mts${i}" type="time" class="inp !py-1 !w-auto" value="${g[0]}"><span>to</span><input id="mte${i}" type="time" class="inp !py-1 !w-auto" value="${g[1]}"></div>
+  <select id="md${i}" class="inp !py-1 mt-1">${opt('','Works in their own department')}${db.depts.map(d=>opt(d,'Works in '+d,d===preDept)).join('')}${M?opt('@NEW','Works in a new department: '+cleanDeptName(k),preDept==='@NEW'):''}</select></td></tr>`}).join('');
  const pRows=pk.map((k,i)=>{const u=imp.unkStaff[k];return `<tr class="border-t border-slate-100"><td class="py-2 pr-3 align-top"><b>${esc(k)}</b><div class="text-xs text-slate-500">${u.count} entr${u.count===1?'y':'ies'}${u.kind==='ambiguous'?' · matches several people':''}</div></td><td class="py-2"><select id="mp${i}" class="inp !py-1">${opt('SKIP','Skip this person')}${u.sugg.map(s=>opt(s.id,s.name+' · '+(s.dept||'')+' · '+s.id)).join('')}</select><input id="mpt${i}" class="inp !py-1 mt-1 text-xs" placeholder="or type the exact name or Staff ID"></td></tr>`}).join('');
  return `<h2 class="text-xl font-bold">Match what I could not recognise</h2><p class="text-sm text-slate-500">Choose what each item should be. I remember your choices on this device, so next time this happens automatically. Source: ${esc(imp.fileName)}.</p>${imp.msg?`<div class="rounded-lg border border-slate-300 bg-white p-3 text-sm">${esc(imp.msg)}</div>`:''}
  <div class="card p-4">${importSummaryHTML()}</div>
@@ -1234,8 +1242,8 @@ function buildFrom(raw,R){const map=new Map(),unkS={},unkP={},problems=[];
  for(const e of raw){const f=R.staff(e.who,e.id);
   if(f.err){if(f.kind==='empty'||f.kind==='skip')continue;const k=clip(e.who||e.id);const u=unkP[k]||(unkP[k]={count:0,kind:f.kind,sugg:f.kind==='ambiguous'?f.amb:R.suggest(k)});u.count++;continue}
   const pc=R.shift(e.v);if(pc.skip)continue;if(pc.bad){for(const b of pc.bad)unkS[b]=(unkS[b]||0)+1;continue}
-  const key=f.s.id+'|'+e.d,rec=map.get(key)||{sid:f.s.id,dt:e.d,tids:new Set()};pc.tids.forEach(t=>rec.tids.add(t));map.set(key,rec)}
- const changes=[...map.values()].map(r=>({sid:r.sid,dt:r.dt,tids:[...r.tids],mode:r.tids.size?imp.mode:'set'}));return {changes,unkS,unkP,problems}}
+  const key=f.s.id+'|'+e.d,rec=map.get(key)||{sid:f.s.id,dt:e.d,tids:new Set(),depts:{}};pc.tids.forEach(t=>rec.tids.add(t));if(pc.depts)Object.assign(rec.depts,pc.depts);map.set(key,rec)}
+ const changes=[...map.values()].map(r=>({sid:r.sid,dt:r.dt,tids:[...r.tids],mode:r.tids.size?imp.mode:'set',...(Object.keys(r.depts).length?{depts:r.depts}:{})}));return {changes,unkS,unkP,problems}}
 async function importBuild(){const R=makeResolver(),b=buildFrom(imp.raw,R);imp.unkShift=b.unkS;imp.unkStaff=b.unkP;
  if(!imp.mapped&&(Object.keys(b.unkS).length||Object.keys(b.unkP).length)){imp.step='map';imp.proposed=b.changes;return}
  const probs=[];Object.keys(b.unkS).forEach(k=>probs.push('Unknown shift "'+k+'" ('+b.unkS[k]+' cell'+(b.unkS[k]===1?'':'s')+' skipped)'));Object.keys(b.unkP).forEach(k=>probs.push('"'+k+'" was not matched to a person ('+b.unkP[k].count+' entr'+(b.unkP[k].count===1?'y':'ies')+' skipped)'));
@@ -1249,7 +1257,9 @@ async function importMapContinue(){imp.busy=true;imp.msg='';render();
   for(let i=0;i<sk.length;i++){let v=document.getElementById('ms'+i).value;
    if(v==='NEW'){const st=document.getElementById('mts'+i).value||'08:00',en=document.getElementById('mte'+i).value||'16:00',nm=sk[i].slice(0,40);
     await api('addTpl',{name:nm,start:st,end:en,color:pal[db.tpl.length%pal.length]});const t=[...db.tpl].reverse().find(x=>x.name===nm);if(!t)throw new Error('Could not create the shift "'+nm+'".');v=t.id}
-   AL.shift[lk(sk[i])]=v}
+   let dp=(document.getElementById('md'+i)||{}).value||'';
+   if(dp==='@NEW'){dp=cleanDeptName(sk[i]);if(!db.depts.includes(dp)){await api('addDept',{name:dp});if(!db.depts.includes(dp))db.depts.push(dp)}}
+   const ak=lk(sk[i]);if(v==='SKIP')delete AL.shift[ak];else AL.shift[ak]=(v==='OFF'||!dp)?v:v+'|'+dp}
   for(let i=0;i<pk.length;i++){const typed=(document.getElementById('mpt'+i).value||'').trim();let v=document.getElementById('mp'+i).value;
    if(typed){const f=R0.staff(typed,'');if(!f.s)throw new Error('I could not find "'+typed+'". Check the spelling or use the Staff ID.');v=f.s.id}
    AL.staff[nameKey(pk[i])]=v}
