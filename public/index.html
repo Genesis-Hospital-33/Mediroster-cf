@@ -279,7 +279,14 @@ body.menu-open #scrim{opacity:1;pointer-events:auto}body.menu-open #drawer{trans
 @media print{.ponly{display:block}.mssign{display:flex!important;justify-content:space-between;margin-top:26px;font-size:12px}body.print-ms main>*{display:none!important}body.print-ms main>#mssheet{display:block!important}body.print-ms main{padding:0!important;max-width:none!important}.mst{font-size:7px}.mst th,.mst td{padding:1px;min-width:0}.mst .nm{min-width:90px;position:static}.card{box-shadow:none!important}}
 #viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:80;display:grid;place-items:center}#viewer img{max-width:100%;max-height:100%;object-fit:contain}
 </style>
-</head><body>
+<style id="irCss">.ir>*+*{margin-top:.75rem}.ir-card{border:1px solid #cbd5e1;border-left-width:5px;border-radius:.6rem;background:#fff;padding:.7rem .85rem;font-size:.875rem}.ir-err{border-left-color:#dc2626;background:#fef2f2}.ir-warn{border-left-color:#d97706;background:#fffbeb}.ir-note{border-left-color:#2563eb;background:#eff6ff}.ir-ok{border-left-color:#059669;background:#ecfdf5}
+.ir-tag{display:inline-block;font-size:.65rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.1rem .45rem;border-radius:999px;color:#fff;vertical-align:middle}.ir-t-err{background:#dc2626}.ir-t-warn{background:#d97706}.ir-t-note{background:#2563eb}
+.ir-p{margin-top:.25rem;color:#334155}.ir-fixh{margin-top:.5rem;font-weight:700;font-size:.8rem;color:#0f172a}.ir-card ol{list-style:decimal;margin:.2rem 0 0 1.2rem}.ir-card li{margin:.15rem 0;color:#334155}
+.ir-eg{margin-top:.4rem;font-size:.75rem;color:#475569;font-family:ui-monospace,Menlo,monospace;background:rgba(255,255,255,.75);border-radius:.4rem;padding:.4rem .55rem;white-space:pre-wrap;word-break:break-word}
+.ir-det{border:1px solid #cbd5e1;border-radius:.6rem;background:#fff;padding:.55rem .85rem}.ir-det>summary{cursor:pointer;font-weight:700;font-size:.9rem}.ir-det[open]>summary{margin-bottom:.5rem}.ir-det .ir-card{margin-top:.5rem}
+.ir-h{margin:.7rem 0 .25rem;font-weight:700;font-size:.8rem;color:#0f172a}.ir-ul{list-style:disc;margin:.2rem 0 0 1.2rem;font-size:.85rem;color:#334155}.ir-mini{font-size:.72rem;color:#64748b;margin-top:.15rem}
+.ir-scroll{overflow-x:auto}.ir-table{width:100%;font-size:.78rem;border-collapse:collapse}.ir-table th{text-align:left;color:#64748b;font-weight:600;padding:.25rem .5rem;border-bottom:1px solid #e2e8f0;vertical-align:bottom}.ir-table td{padding:.25rem .5rem;border-top:1px solid #f1f5f9;vertical-align:top}.ir-bad td{background:#fef2f2;color:#991b1b}
+.ir-raw td{font-family:ui-monospace,Menlo,monospace;font-size:.7rem;border:1px solid #e2e8f0;white-space:nowrap;color:#334155}.ir-row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-top:.5rem;font-size:.8rem}.ir-row label{display:flex;flex-direction:column;gap:.2rem;font-weight:600}.ir-chk{flex-direction:row!important;align-items:center;gap:.35rem!important;font-weight:500!important}</style></head><body>
 <div id="app"><div class="p-8 text-slate-500">Loading…</div></div>
 <div id="pop" class="fixed hidden z-50 bg-white border border-slate-300 rounded-xl shadow-xl p-2 w-56"></div>
 <div id="banner" class="fixed top-3 left-1/2 -translate-x-1/2 hidden z-50 bg-blue-700 text-white rounded-xl shadow-2xl px-5 py-4 max-w-lg w-[92vw]"></div>
@@ -879,7 +886,7 @@ function downloadTemplate(){const dates=[...Array(7)].map((_,i)=>iso(addDays(ws,
  downloadCSV([['Staff ID','Name',...dates],...list.map(s=>[s.id,s.name,...dates.map(()=>'')])],'mediroster-roster-template.csv')}
 
 /* ---- names and shifts: tolerant matching, plus choices remembered on this device ---- */
-const nameKey=x=>String(x||'').toLowerCase().replace(/\b(dr|mr|mrs|ms|prof)\b\.?/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const nameKey=x=>String(x||'').toLowerCase().replace(/\b(dr|mr|mrs|ms|prof|sr|sister|nurse|miss|smt|shri)\b\.?/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function staffIndex(){const byName={},byId={};db.staff.forEach(s=>{byId[s.id.toUpperCase()]=s;const k=nameKey(s.name);(byName[k]=byName[k]||[]).push(s)});return {byName,byId}}
 function findStaff(q,ix){const raw=String(q||'').trim();if(!raw)return {err:'empty'};const id=raw.toUpperCase().match(/EMP-\d{4}-[AWM]\d+/);
  if(id){const s=ix.byId[id[0]];return s?{s}:{err:'Unknown Staff ID '+id[0]}}
@@ -892,7 +899,8 @@ for(const k of Object.keys(AL.shift))if(AL.shift[k]==='SKIP')delete AL.shift[k];
 function saveAL(){try{localStorage.setItem(ALK,JSON.stringify(AL))}catch(e){}}
 const clip=s=>String(s==null?'':s).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').trim();
 const lk=s=>clip(s).toLowerCase().replace(/[\u2013\u2014\u2212]/g,'-').replace(/\s*-\s*/g,'-').replace(/\s+/g,' ').replace(/[*.:]+$/,'').trim();
-const deptIn=b=>{const w=String(b).split(/[^a-z0-9]+/).filter(Boolean);return (db.depts||[]).find(d=>{const x=lk(d);return x.length>=3&&(w.includes(x)||(x.length>=5&&String(b).includes(x)))})};
+const DSYN={er:'emergency',casualty:'emergency',ae:'emergency',emerg:'emergency',opd:'outpatient',ot:'theatre',lab:'laborator',pharm:'pharmac',recep:'reception',frontdesk:'reception'};
+const deptIn=b=>{b=String(b).replace(/a\s*&\s*e/g,'ae').replace(/front desk/g,'frontdesk');const w=b.split(/[^a-z0-9]+/).filter(Boolean),sy=w.map(t=>DSYN[t]).filter(Boolean);return (db.depts||[]).find(d=>{const x=lk(d);return (x.length>=3&&w.includes(x))||(x.length>=5&&b.includes(x))||sy.some(q=>x.includes(q))})};
 const cleanDeptName=k=>String(k).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim().replace(/\b\w/g,c=>c.toUpperCase()).slice(0,40);
 function lev(a,b,max){if(a===b)return 0;if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){const v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));c.push(v);if(v<mn)mn=v}if(mn>max)return max+1;p=c}return p[b.length]}
 const KW=[['morn',/^(m|mor|morn|mng|mrng|morning|am|first|1st|s1|shift ?1|i|1)$/],['even',/^(e|eve|evg|evng|evening|second|2nd|s2|shift ?2|ii|2)$/],['after',/^(a|aft|afternoon|noon|pm)$/],['night',/^(n|nt|ngt|nite|night|third|3rd|s3|shift ?3|iii|3)$/],['day',/^(d|day|general|gen|g)$/]];
@@ -905,20 +913,20 @@ function makeResolver(){
  const sc=new Map(),shc=new Map();
  const tokHit=(t,w)=>w===t?1:(t.length===1&&w[0]===t)?0.3:(t.length>=3&&w.startsWith(t))?0.8:(t.length>=4&&lev(t,w,t.length>=8?2:1)<=(t.length>=8?2:1))?0.6:0;
  function staffOf(q,idq){const ck=q+'|'+idq;if(sc.has(ck))return sc.get(ck);const out=(()=>{
-  const idt=clip(idq).toUpperCase();if(idt&&byId[idt])return {s:byId[idt]};
+  const idt=clip(idq).toUpperCase();if(idt&&byId[idt])return {s:byId[idt],how:'id'};
   const raw=clip(q);if(!raw&&!idt)return {err:'empty',kind:'empty'};
-  const m=raw.toUpperCase().match(/EMP-\d{4}-[AWM]\d+/);if(m&&byId[m[0]])return {s:byId[m[0]]};
-  if(byId[raw.toUpperCase()])return {s:byId[raw.toUpperCase()]};
-  const al=AL.staff[nameKey(raw)];if(al==='SKIP')return {err:'skip',kind:'skip'};if(al&&byId[String(al).toUpperCase()])return {s:byId[String(al).toUpperCase()]};
+  const m=raw.toUpperCase().match(/EMP-\d{4}-[AWM]\d+/);if(m&&byId[m[0]])return {s:byId[m[0]],how:'id'};
+  if(byId[raw.toUpperCase()])return {s:byId[raw.toUpperCase()],how:'id'};
+  const al=AL.staff[nameKey(raw)];if(al==='SKIP')return {err:'skip',kind:'skip'};if(al&&byId[String(al).toUpperCase()])return {s:byId[String(al).toUpperCase()],how:'chosen'};
   const k=nameKey(raw.replace(/\(.*?\)/g,' '))||nameKey(raw);if(!k)return {err:'empty',kind:'empty'};
   const amb=h=>({err:'More than one person matches "'+raw+'". Use the Staff ID.',kind:'ambiguous',amb:h.slice(0,6)});
-  let h=byKey[k];if(h)return h.length===1?{s:h[0]}:amb(h);
-  h=bySorted[k.split(' ').sort().join(' ')];if(h)return h.length===1?{s:h[0]}:amb(h);
+  let h=byKey[k];if(h)return h.length===1?{s:h[0],how:'exact'}:amb(h);
+  h=bySorted[k.split(' ').sort().join(' ')];if(h)return h.length===1?{s:h[0],how:'reordered'}:amb(h);
   const qt=k.split(' ').filter(Boolean);
-  h=toks.filter(x=>qt.every(t=>x.t.includes(t)));if(h.length===1)return {s:h[0].s};if(h.length>1)return amb(h.map(x=>x.s));
-  h=toks.filter(x=>x.t.length>=2&&x.t.every(t=>qt.includes(t)));if(h.length===1)return {s:h[0].s};if(h.length>1)return amb(h.map(x=>x.s));
-  h=toks.filter(x=>qt.every(t=>x.t.some(w=>tokHit(t,w)>=0.8||(t.length===1&&w[0]===t))));if(h.length===1)return {s:h[0].s};if(h.length>1)return amb(h.map(x=>x.s));
-  if(k.length>=5){h=toks.filter(x=>qt.every(t=>x.t.some(w=>tokHit(t,w)>0)));if(h.length===1)return {s:h[0].s};if(h.length>1)return amb(h.map(x=>x.s))}
+  h=toks.filter(x=>qt.every(t=>x.t.includes(t)));if(h.length===1)return {s:h[0].s,how:'partial'};if(h.length>1)return amb(h.map(x=>x.s));
+  h=toks.filter(x=>x.t.length>=2&&x.t.every(t=>qt.includes(t)));if(h.length===1)return {s:h[0].s,how:'extra'};if(h.length>1)return amb(h.map(x=>x.s));
+  h=toks.filter(x=>qt.every(t=>x.t.some(w=>tokHit(t,w)>=0.8||(t.length===1&&w[0]===t))));if(h.length===1)return {s:h[0].s,how:'close'};if(h.length>1)return amb(h.map(x=>x.s));
+  if(k.length>=5){h=toks.filter(x=>qt.every(t=>x.t.some(w=>tokHit(t,w)>0)));if(h.length===1)return {s:h[0].s,how:'close'};if(h.length>1)return amb(h.map(x=>x.s))}
   return {err:'No staff member found for "'+raw+'"',kind:'none'}})();sc.set(ck,out);return out}
  function suggest(q){const qt=nameKey(clip(q).replace(/\(.*?\)/g,' ')).split(' ').filter(Boolean);if(!qt.length)return [];
   return toks.map(x=>({s:x.s,v:qt.reduce((a,t)=>a+Math.max(0,...x.t.map(w=>tokHit(t,w))),0)/qt.length})).filter(x=>x.v>=0.5).sort((a,b)=>b.v-a.v).slice(0,6).map(x=>x.s)}
@@ -946,7 +954,7 @@ function makeResolver(){
    c=tn.filter(x=>base.length>=3&&x.n.includes(base));if(c.length===1)return {k:'ok',ids:[c[0].t.id]};
    if(base.length>=4){const mx=base.length>=7?2:1,sc2=tn.map(x=>({x,d:lev(base,x.n,mx)})).filter(y=>y.d<=mx).sort((a,b)=>a.d-b.d);if(sc2.length&&(sc2.length===1||sc2[0].d<sc2[1].d))return {k:'ok',ids:[sc2[0].x.t.id]}}}
   return {k:'bad'}}
- function one(k){const r=one0(k);if(r.k==='ok'&&r.dept===undefined){const b=lk(k).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim(),d=deptIn(b);if(d){const t=tpl.find(x=>x.id===r.ids[0]);if(!(t&&lk(t.name).includes(lk(d))))r.dept=d}}return r}
+ function one(k){const r=one0(k);if(r.k==='ok'&&!r.how){const l0=lk(k),b0=l0.replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim()||l0;r.how=AL.shift[l0]?'chosen':tn.some(x=>x.n===b0||String(x.t.name).toLowerCase()===l0)?'name':timeRange(b0)?'time':KW.some(x=>x[1].test(b0))?'keyword':'close'}if(r.k==='ok'&&r.dept===undefined){const b=lk(k).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim(),d=deptIn(b);if(d){const t=tpl.find(x=>x.id===r.ids[0]);if(!(t&&lk(t.name).includes(lk(d))))r.dept=d}}return r}
  function shift(v){const t=clip(v);if(!t)return {skip:true};if(shc.has(t))return shc.get(t);
   const whole=one(t);let toks2;if(whole.k==='ok'||whole.k==='off'||whole.k==='skip')toks2=[t];else toks2=t.split(/[+,&;\/\n]|\band\b/i).map(x=>x.trim()).filter(Boolean);
   const ids=[],bad=[],dps={};let off=false;
@@ -956,7 +964,7 @@ function makeResolver(){
    for(const x of list){if(x.k==='ok'){x.ids.forEach(i=>ids.includes(i)||ids.push(i));if(x.dept)x.ids.forEach(i=>{dps[i]=x.dept})}else if(x.k==='off')off=true;else if(x.k==='bad')bad.push(k)}}
   const out=bad.length?{bad}:ids.length?(Object.keys(dps).length?{tids:ids,depts:dps}:{tids:ids}):off?{tids:[],off:true}:{skip:true};shc.set(t,out);return out}
  const idOf=t=>{t=clip(t).toUpperCase();return !!(t&&(byId[t]||(/EMP-\d{4}-[AWM]\d+/.exec(t)&&byId[/EMP-\d{4}-[AWM]\d+/.exec(t)[0]])))};
- return {staff:staffOf,shift,suggest,idOf}}
+ return {staff:staffOf,shift,suggest,idOf,one}}
 
 /* ---- dates ---- */
 const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11},FULLM=['january','february','march','april','may','june','july','august','september','october','november','december'];
@@ -1073,11 +1081,11 @@ function readLong(grid,env){const {R,ctx}=env,w=Math.max(0,...grid.map(r=>r.leng
 function transpose(g){const w=Math.max(0,...g.map(r=>r.length)),o=[];for(let c=0;c<w;c++)o.push(g.map(r=>r[c]==null?'':r[c]));return o}
 const KINDS={matrix:'staff down the side, dates across',matrixT:'dates down the side, staff across',grouped:'shifts down the side with the names written in the cells, dates across',groupedT:'dates down the side, shifts across, with the names written in the cells',long:'one line per person per day'};
 function interpretSheet(grid,env){if(!grid||grid.length<2)return null;
- env={...env,ctx:{...env.ctx,order:detectOrder(grid)}};const T=transpose(grid),R=env.R;
- const tryAll=minCols=>{const e={...env,minCols},cands=[['matrix',()=>readMatrix(grid,e)],['matrixT',()=>readMatrix(T,e)],['grouped',()=>readGrouped(grid,e)],['groupedT',()=>readGrouped(T,e)],['long',()=>readLong(grid,e)]];
+ env={...env,ctx:{...env.ctx,order:env.orderOv||detectOrder(grid)}};const T=transpose(grid),R=env.R;
+ const tryAll=minCols=>{const e={...env,minCols},cands=[['matrix',()=>readMatrix(grid,e)],['matrixT',()=>readMatrix(T,e)],['grouped',()=>readGrouped(grid,e)],['groupedT',()=>readGrouped(T,e)],['long',()=>readLong(grid,e)]].filter(x=>!env.force||x[0]===env.force);
   return cands.map(([kind,f],pref)=>{let entries=[];try{entries=f()}catch(x){entries=[]}let rec=0,rs=0;for(const x of entries){if(R.staff(x.who,x.id).s){rs++;const s=R.shift(x.v);if((s.tids&&s.tids.length)||s.off)rec++}}return {kind,entries,rec,rs,pref}}).filter(x=>x.entries.length)};
  let c=tryAll(3);if(!c.length)c=tryAll(1);if(!c.length)return null;
- c.sort((a,b)=>b.rec-a.rec||b.rs-a.rs||a.pref-b.pref);return c[0]}
+ c.sort((a,b)=>b.rec-a.rec||b.rs-a.rs||a.pref-b.pref);const top=c[0];top.alts=c.map(x=>({kind:x.kind,n:x.entries.length,rec:x.rec,rs:x.rs}));return top}
 
 /* ---- reading files of every kind ---- */
 function parseTextToGrid(text){const lines=String(text).replace(/\r/g,'').split('\n').filter(l=>l.trim());if(!lines.length)return [];
@@ -1087,13 +1095,13 @@ function parseTextToGrid(text){const lines=String(text).replace(/\r/g,'').split(
 function csvLine(l,sep){sep=sep||',';const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===sep){out.push(cur.trim());cur=''}else cur+=ch}out.push(cur.trim());return out}
 const cellStr=v=>{if(v==null)return '';if(v instanceof Date){const d=new Date(+v+60000);if(d.getFullYear()<1901)return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}return String(v).trim()};
 function sheetGrid(ws){const rng=ws['!ref']?XLSX.utils.decode_range(ws['!ref']):null;if(!rng)return [];
- const g=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',blankrows:true}).map(r=>r.map(cellStr));
+ const g=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',blankrows:true}).map(r=>Array.from(r,cellStr));
  (ws['!merges']||[]).forEach(m=>{const r0=m.s.r-rng.s.r,c0=m.s.c-rng.s.c;const v=(g[r0]||[])[c0];if(v===undefined||v==='')return;
   for(let r=r0;r<=m.e.r-rng.s.r&&r<g.length;r++)for(let c=c0;c<=m.e.c-rng.s.c;c++){if(!g[r])continue;if((r!==r0||c!==c0)&&(g[r][c]===''||g[r][c]===undefined))g[r][c]=v}});
  return g.filter(r=>r.some(x=>x!==''))}
-async function readBook(buf,name){await loadScript(XLSX_URL);const wb=XLSX.read(buf,{type:'array',cellDates:true}),hid=(wb.Workbook&&wb.Workbook.Sheets)||[],sheets=[];
- wb.SheetNames.forEach((n,i)=>{if(hid[i]&&hid[i].Hidden)return;const g=sheetGrid(wb.Sheets[n]);if(g.length)sheets.push({name:n,grid:g})});
- return {name,sheets,text:'',images:[]}}
+async function readBook(buf,name){await loadScript(XLSX_URL);const wb=XLSX.read(buf,{type:'array',cellDates:true,sheetStubs:true}),hid=(wb.Workbook&&wb.Workbook.Sheets)||[],sheets=[],hidden=[];
+ wb.SheetNames.forEach((n,i)=>{if(hid[i]&&hid[i].Hidden){hidden.push(n);return}const w=wb.Sheets[n],g=sheetGrid(w);let fe=0;for(const a in w){if(a[0]==='!')continue;const c=w[a];if(c&&c.f&&(c.t==='z'||c.v===undefined||c.v===''))fe++}if(g.length)sheets.push({name:n,grid:g,fe})});
+ return {name,sheets,text:'',images:[],hidden}}
 function htmlGrids(html){const doc=new DOMParser().parseFromString(html,'text/html'),out=[];
  doc.querySelectorAll('table').forEach((t,i)=>{if(t.parentElement&&t.parentElement.closest('table'))return;const g=[];
   [...t.querySelectorAll('tr')].forEach((tr,r)=>{g[r]=g[r]||[];let c=0;[...tr.children].filter(x=>/^t[dh]$/i.test(x.tagName)).forEach(td=>{while(g[r][c]!==undefined)c++;const txt=clip(td.innerText||td.textContent||''),cs=Math.min(+td.getAttribute('colspan')||1,60),rs=Math.min(+td.getAttribute('rowspan')||1,60);
@@ -1181,9 +1189,233 @@ async function aiEntries(text,hint,label){const lines=text.split('\n').filter(l=
 
 /* ---- the import screens and steps ---- */
 const KNOWN_FILES='Excel, CSV, Word, PDF, PowerPoint, OpenDocument, HTML, JSON, text, a zip of files, or a photo / screenshot';
+/* ---------- READING REPORT: what I read, what looks wrong, and how to fix it ---------- */
+const MONN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOWN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fday=d=>{const t=new Date(d+'T00:00:00Z');return DOWN[t.getUTCDay()]+' '+t.getUTCDate()+' '+MONN[t.getUTCMonth()]+' '+t.getUTCFullYear()};
+const nz=(n,a,b)=>n+' '+(n===1?a:(b||a+'s'));
+const lst=(a,m)=>{m=m||6;const s=a.slice(0,m).join(', ');return a.length>m?s+' and '+(a.length-m)+' more':s};
+const tpLab=id=>{const t=db.tpl.find(x=>x.id===id);return t?t.name:String(id)};
+const tMin=t=>{const f=x=>(+x.slice(0,2))*60+(+x.slice(3,5));const s=f(t.start);let e=f(t.end);if(e<=s)e+=1440;return [s,e]};
+const dayN=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5);
+const sheetTag=(s,sh)=>s.name+(sh.name&&s.sheets.length>1?' / '+sh.name:'');
+const sName=id=>{const s=db.staff.find(x=>x.id===id);return s?s.name:id};
+const HOWN={id:'Staff ID',chosen:'your earlier choice',exact:'exact name',reordered:'same name, different order',partial:'only part of the name',extra:'name with extra words',close:'closest spelling'};
+const HOWS={chosen:'your earlier choice',name:'the shift name',time:'the hours',keyword:'a short code (like M, E or N)',close:'closest spelling'};
+const NOTEWORD=/^(holiday|closed|vacant|vacancy|tbd|tba|nil|none|leave|off|required|weekly off|not available|n\/a|na|open|empty|training|meeting)$/i;
+
+function scanDates(grids,ctx){const o={full:0,yr:0,noyr:0,dm:0,md:0,amb:0,ambEx:'',wdBad:[],wdN:0};
+ const chk=(d,w)=>{o.wdN++;const dow=(new Date(d+'T00:00:00Z').getUTCDay()+6)%7;if(dow!==w&&o.wdBad.length<40)o.wdBad.push({d,w})};
+ for(const g of grids){const cx={...ctx,order:ctx.ov||detectOrder(g)};
+  const P=g.map(row=>row.map(v=>{const t=clip(v);if(!t||t.length>40)return null;if(WDRE.test(t))return {wd:WD3.indexOf(t.slice(0,3).toLowerCase())};const p=parseHead(t,cx);return p&&p.t==='full'?{d:p.d,t}:null}));
+  P.forEach((pr,r)=>{
+   pr.forEach(x=>{if(!x||!x.d)return;o.full++;const t=x.t;
+    if(/\b\d{4}\b/.test(t)||/^\d{5}/.test(t)||/[\/.\-]\d{1,2}[\/.\-]\d{2}\b/.test(t))o.yr++;else o.noyr++;
+    const m=/^(?:[A-Za-z]{3,9}[ ,.]*)?(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-]\d{2,4})?$/.exec(t);
+    if(m){const a=+m[1],b=+m[2];if(a>12)o.dm++;else if(b>12)o.md++;else if(a!==b){o.amb++;if(!o.ambEx)o.ambEx=t+' → '+fday(x.d)}}});
+   const ds=pr.filter(x=>x&&x.d),ws=pr.filter(x=>x&&x.wd!==undefined);
+   if(ds.length===1&&ws.length===1)chk(ds[0].d,ws[0].wd);
+   else if(ds.length>=3&&!ws.length)for(const r2 of [r+1,r-1]){const q=P[r2];if(!q)continue;pr.forEach((x,c)=>{const y=q[c];if(x&&x.d&&y&&y.wd!==undefined)chk(x.d,y.wd)})}})}
+ return o}
+
+function scanSheet(g,R,ctx){const r={rows:g.length,cols:Math.max(0,...g.map(x=>x.length)),dFull:0,dLoose:0,staff:new Set(),names:new Map(),texts:new Map(),shiftHits:0};
+ for(let i=0;i<Math.min(g.length,400);i++)for(let c=0;c<Math.min(g[i].length,40);c++){const t=clip(g[i][c]);if(!t||t.length>40)continue;
+  const p=parseHead(t,ctx);if(p){if(p.t==='full')r.dFull++;else r.dLoose++;continue}
+  if(/^[\d\s:.,\-–\/]+$/.test(t))continue;
+  r.texts.set(t,(r.texts.get(t)||0)+1);
+  const f=R.staff(t,'');if(f.s&&f.how!=='close'){r.staff.add(f.s.name);continue}
+  const s1=R.shift(t);if((s1.tids&&s1.tids.length)||s1.off){r.shiftHits++;continue}
+  if(/^[A-Za-z][A-Za-z .'-]{2,24}$/.test(t)&&t.split(' ').length<=3&&!NOTEWORD.test(t))r.names.set(t,(r.names.get(t)||0)+1)}
+ return r}
+
+function diagnose(o){o=o||{};const R=makeResolver(),iss=[],add=(lvl,id,title,what,fix,eg)=>iss.push({lvl,id,title,what:what||'',fix:fix||[],eg:eg||[]});
+ const raw=imp.raw||[],res=imp.sheetRes||[],M=!!(user&&user.role==='master'),b=o.b||imp.lastB||null,ch=(b&&b.changes)||[],ctx=mkCtx(imp.wk),op=imp.opts||{};
+ const rep={issues:iss,failed:!!o.failed,layout:[],dates:null,shifts:[],names:[],conf:'high',headline:'',sub:'',assign:0,people:0,matched:!!ch.length};
+ const used=res.filter(x=>x.n>0),nothing=!ch.length&&!!o.failed;
+ used.forEach(x=>rep.layout.push((x.name?'Sheet “'+x.name+'”':x.src)+': '+(x.kind?KINDS[x.kind]:'read with the AI helper')));
+ if(op.layout&&op.layout!=='auto')add('note','forced','You chose the layout yourself','You told me to read the file as “'+KINDS[op.layout]+'”, and that is what I did.',['If the result looks wrong, choose “Work it out automatically” under “Did I read it wrong?” and read again.']);
+ if(op.order&&op.order!=='auto')add('note','forced-order','You chose how dates are written','I read all numeric dates as '+(op.order==='mdy'?'month/day (12/31/2026 = 31 December)':'day/month (31/12/2026 = 31 December)')+'.',[]);
+
+ /* ---- files and sheets ---- */
+ for(const s of (imp.src||[]))if(s.hidden&&s.hidden.length)add('note','hidden','Hidden sheets were not read',nz(s.hidden.length,'hidden sheet')+' in '+s.name+' ('+lst(s.hidden.map(x=>'“'+x+'”'),4)+') are ignored on purpose.',['If a hidden sheet holds the roster, unhide it in Excel (right-click a sheet tab → Unhide) and upload again.']);
+ const mixed=used.length>0;
+ for(const x of res.filter(x=>!x.n)){const nm=x.name?'“'+x.name+'”':x.src;
+  if(x.skipped){add('note','sheet-skipped','Sheet '+nm+' was left out','You switched this sheet off under “Did I read it wrong?”.',[]);continue}
+  if(mixed)add('note','sheet-empty','Sheet '+nm+' was skipped: no roster found in it',x.fe?nz(x.fe,'cell')+' here hold formulas that were never calculated, so they look empty to me.':'It does not look like a roster (it may hold totals, notes or a summary).',x.fe?['Open the file in Excel, press Ctrl+S once so the formulas are saved with their results, then upload it again.','If this sheet is not a roster, ignore this note.']:['If this sheet is a roster, pick its layout under “Did I read it wrong?” and read again.','If it only holds totals or notes, ignore this note.'])}
+ for(const x of used.filter(x=>x.fe>0))add('warn','formulas','Some cells hold formulas with no saved result',nz(x.fe,'cell')+' in '+(x.name?'sheet “'+x.name+'”':x.src)+' contain formulas that Excel never calculated (common when a file was made by a program). Those cells look empty to me, so their entries may be missing.',['Open the file in Excel and press Ctrl+S once so the results are saved, then upload it again.','Or replace the formulas with plain values (copy → Paste Special → Values).']);
+ for(const x of used){const a=x.alts||[];if(a.length>1&&a[0].kind===x.kind){const t=a[0],s=a[1];if(s.n>=t.n*0.5&&s.rec>=Math.max(1,t.rec*0.5))add('warn','two-readings','Your file can be read in two different ways','For '+(x.name?'sheet “'+x.name+'”':x.src)+' I chose “'+KINDS[t.kind]+'” ('+nz(t.n,'entry','entries')+', '+t.rec+' fully recognised). The other possibility was “'+KINDS[s.kind]+'” ('+nz(s.n,'entry','entries')+', '+s.rec+' recognised).',['Look at “How I read your file” below: does the read-back table match your file?','If it is wrong, open “Did I read it wrong?”, pick the other layout and read again.'])}}
+
+ /* ---- dates ---- */
+ const ds=[...new Set(raw.map(e=>e.d))].filter(Boolean).sort();
+ if(ds.length){rep.dates={from:ds[0],to:ds[ds.length-1],n:ds.length};
+  const span=dayN(ds[ds.length-1])-dayN(ds[0])+1,td=iso(new Date()),tn=dayN(td);
+  if(span>92)add('warn','long-range','The dates cover '+nz(span,'day')+' ('+fday(ds[0])+' to '+fday(ds[ds.length-1])+')','That is longer than a normal roster. It usually means a date was typed with the wrong year or month.',['Look at the first and last dates in “How I read your file”.','Correct the odd date in your file and upload again, or leave it out.']);
+  else if(dayN(ds[0])>tn+400||dayN(ds[ds.length-1])<tn-400)add('warn','far-dates','These dates are far from today','The roster runs '+fday(ds[0])+' to '+fday(ds[ds.length-1])+', more than a year from today ('+fday(td)+').',['Check the year in your file.','If you only gave days or months, set “Roster starts on” under “Did I read it wrong?” and read again.']);
+  else if(dayN(ds[ds.length-1])<tn)add('note','past-dates','All of these dates are in the past','Importing will change shifts that already happened ('+fday(ds[0])+' to '+fday(ds[ds.length-1])+'). Attendance records are not touched, but past rosters will look different.',['If that is not what you want, cancel and check the year or month in your file.']);
+  if(ds.length>=5&&span<=92){const have=new Set(ds),miss=[];for(let d=dayN(ds[0]);d<=dayN(ds[ds.length-1]);d++){const s=new Date(d*864e5).toISOString().slice(0,10);if(!have.has(s))miss.push(fday(s))}
+   if(miss.length)add('warn','gaps',nz(miss.length,'day')+' between the first and last date have no row','Missing: '+lst(miss,8)+'.',['If those days were left out on purpose, ignore this.','Otherwise add them to your file and upload again. Staff on those days keep whatever shifts they already have.'])}}
+ const grids=[];for(const s of (imp.src||[]))for(const sh of s.sheets)if(used.some(x=>x.tag===sheetTag(s,sh)))grids.push(sh.grid);
+ const sd=scanDates(grids,{...ctx,ov:op.order&&op.order!=='auto'?op.order:null});
+ if(sd.wdBad.length){const e=sd.wdBad.slice(0,4).map(x=>'The file says “'+['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][x.w]+'” next to '+fday(x.d)+', which is a '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(x.d+'T00:00:00Z').getUTCDay()]);
+  add('warn','weekday-mismatch',nz(sd.wdBad.length,'date')+' disagree with the weekday written beside them','Out of '+sd.wdN+' dates that have a weekday next to them, '+sd.wdBad.length+' do not match. This usually means the year or month is wrong, or a row was edited by hand. I used the dates, not the weekday names.',['Check the dates in your file (year and month first).','If the weekday names are right and the dates are wrong, fix the dates and upload again.','If the dates are right, you can ignore this warning.'],e)}
+ if(sd.full>=3&&sd.yr===0&&sd.noyr>0)add('warn','year-assumed','The dates in your file have no year','I used '+(ds.length?ds[0].slice(0,4):String(ctx.yr))+' because of the “Roster starts on” date ('+fday(ctx.ref)+').',['If that year is wrong, set “Roster starts on” to the correct date under “Did I read it wrong?” and read again.','Better still, write the year in the dates (for example 01-Dec-2026).']);
+ if(sd.full===0&&ds.length&&used.some(x=>x.kind))add('warn','week-assumed','The file only gives days, not full dates','It shows things like Mon, Tue or 1, 2, 3, so I placed them using “Roster starts on” = '+fday(ctx.ref)+'. The first date I used is '+fday(ds[0])+'.',['If that is the wrong week or month, change “Roster starts on” under “Did I read it wrong?” and read again.']);
+ if(sd.full>=3&&sd.amb>0&&!sd.dm&&!sd.md&&!(op.order&&op.order!=='auto'))add('warn','date-order','Dates like 03/04/2026 can be read two ways','Every numeric date in your file has both numbers 12 or lower, so day/month and month/day look the same. I read them as day/month. Example: '+sd.ambEx+'.',['If your file uses month/day (American style), choose that under “Did I read it wrong?” and read again.','Writing the month as a word (03-Apr-2026) removes any doubt.']);
+
+ /* ---- people ---- */
+ const nm=new Map();for(const e of raw){const k=clip(e.who||e.id);if(!k)continue;let x=nm.get(k);if(!x){x={who:k,n:0,f:R.staff(e.who,e.id)};nm.set(k,x)}x.n++}
+ const nok=[],nbad=[],namb=[],nnote=[],nass=[];
+ for(const x of nm.values()){if(x.f.s){nok.push(x);if(['partial','extra','close','reordered'].includes(x.f.how))nass.push(x)}else if(x.f.kind==='ambiguous')namb.push(x);else if(x.f.kind==='none'){if(NOTEWORD.test(x.who))nnote.push(x);else nbad.push(x)}}
+ rep.names=nok.map(x=>({who:x.who,staff:x.f.s.name,id:x.f.s.id,how:x.f.how,n:x.n}));
+ const badN=nbad.reduce((a,x)=>a+x.n,0)+namb.reduce((a,x)=>a+x.n,0),okN=nok.reduce((a,x)=>a+x.n,0);
+ if(nbad.length)add(okN?'warn':'error','names-unknown',nz(nbad.length,'name')+' in your file '+(nbad.length===1?'is':'are')+' not in your staff list','These entries ('+nz(nbad.reduce((a,x)=>a+x.n,0),'entry','entries')+') '+(imp.mapped?'were skipped':'will be skipped unless you match them')+': '+lst(nbad.map(x=>'“'+x.who+'” ×'+x.n),8)+'.',
+  ['If they are new staff, add them in the Staff tab, then press “Read again”.','If the name is just spelled differently, pick the right person on the next screen (I will remember it).','If two people share a name, write the Staff ID or full name in the file.'],
+  nbad.filter(x=>R.suggest(x.who).length).slice(0,6).map(x=>'“'+x.who+'” — closest: '+lst(R.suggest(x.who).map(s=>s.name),3)));
+ if(namb.length)add(okN?'warn':'error','names-ambiguous',nz(namb.length,'name')+' could be more than one person','The name is not specific enough: '+lst(namb.map(x=>'“'+x.who+'” ×'+x.n),6)+'. They '+(imp.mapped?'were skipped':'will be skipped unless you choose')+'.',['Choose the right person on the next screen.','Or write the full name or Staff ID in your file so it is never ambiguous.'],namb.slice(0,6).map(x=>'“'+x.who+'” fits: '+lst((x.f.amb||[]).map(s=>s.name+' ('+s.id+')'),4)));
+ if(nnote.length)add('note','names-notes','Some cells look like notes, not people','I skipped: '+lst(nnote.map(x=>'“'+x.who+'” ×'+x.n),6)+'.',['Nothing to do if that is right. If one of these is really a person, write their name properly in the file.']);
+ if(nass.length)add(nass.some(x=>x.f.how==='close')?'warn':'note','names-assumed','I matched '+nz(nass.length,'name')+' using only part of the name or a close spelling','This is how I read them:',['Check each line below is the right person.','If one is wrong, write the full name or Staff ID in the file, or use the match screen to pick the right person.'],nass.slice(0,12).map(x=>'“'+x.who+'” → '+x.f.s.name+' ('+x.f.s.id+') — '+HOWN[x.f.how]));
+
+ /* ---- shifts and places ---- */
+ const lb=new Map();for(const e of raw){const k=clip(e.v);if(!k)continue;let x=lb.get(k);if(!x){x={label:k,n:0,r:R.shift(k),one:R.one(k)};lb.set(k,x)}x.n++}
+ const sbad=[];
+ for(const x of lb.values()){const r=x.r;let meaning='',st='ok';
+  if(r.bad){st='bad';sbad.push(x);meaning='not recognised'}
+  else if(r.off){meaning='Day off';st='off'}
+  else if(r.tids&&r.tids.length){meaning=r.tids.map(t=>{const tp=db.tpl.find(y=>y.id===t);return (tp?tp.name+' ('+tp.start+'–'+tp.end+')':t)+(r.depts&&r.depts[t]?' · works in '+r.depts[t]:'')}).join(' + ')}
+  else{meaning='ignored';st='skip'}
+  rep.shifts.push({label:x.label,n:x.n,meaning,st,how:r.tids&&r.tids.length>1?'combination':(x.one&&x.one.how?HOWS[x.one.how]:'')})}
+ if(sbad.length)add(ch.length?'warn':'error','shift-unknown',nz(sbad.length,'shift or place name')+' in your file '+(sbad.length===1?'is':'are')+' not known to the system',(imp.mapped?'You chose to ignore these, so these cells were not imported: ':'These cells will be skipped unless you match them: ')+lst(sbad.map(x=>'“'+x.label+'” ('+nz(x.n,'cell')+')'),6)+'.',
+  ['Press Continue on the match screen and choose what each one means: an existing shift, a day off, or ignore.','If it is a place rather than a time (for example Emergency or Reception), keep a shift such as Morning and set “Works in” to that department.',M?'As Master Admin you can create the shift or department right there.':'Only the Master Admin can create new shifts or departments. Ask them, or pick an existing one.','I remember your choice, so next time this happens by itself.']);
+ for(const x of lb.values()){const r=x.r,m=/(\d{1,2}(?:\.\d+)?)\s*(?:hours?|hrs?|h)\b/i.exec(x.label);if(!m||!r.tids||r.tids.length!==1)continue;const tp=db.tpl.find(y=>y.id===r.tids[0]);if(!tp)continue;const [s,e]=tMin(tp),h=(e-s)/60;
+  if(Math.abs(h-+m[1])>0.5)add('warn','hours-mismatch','“'+x.label+'” says '+m[1]+' hours, but '+tp.name+' is '+h+' hours','I matched it to the shift “'+tp.name+'” ('+tp.start+'–'+tp.end+').',['If the hours in your file are right, create or edit a shift with those hours in Shift Templates, then read again.','If the shift is right, ignore this.'])}
+ const cnt=lbl=>{const m=/\((\d+)\s*(?:staff|people|persons?|nurses?|doctors?|members?)\)/i.exec(lbl);return m?+m[1]:0};
+ const cells=new Map();for(const e of raw){const x=cnt(e.v);if(!x)continue;const k=e.d+'|'+clip(e.v);let q=cells.get(k);if(!q){q={d:e.d,v:clip(e.v),exp:x,set:new Set()};cells.set(k,q)}q.set.add(clip(e.who))}
+ const labs=[...new Set([...lb.keys()].filter(cnt))],cm=[];
+ for(const l of labs)for(const d of ds){const q=cells.get(d+'|'+l),n=q?q.set.size:0;if(n!==cnt(l))cm.push(fday(d)+' · '+l+': '+nz(n,'person','people')+' listed, heading says '+cnt(l))}
+ if(cm.length)add('warn','headcount',nz(cm.length,'day')+' ha'+(cm.length===1?'s':'ve')+' a different number of people than the heading says','Your column headings give a head-count (for example “2 staff”), but some days do not match. This often means a name was left out or typed twice.',['Check those days in your file.','If the heading number is only a guide, ignore this.'],cm.slice(0,8));
+
+ /* ---- clashes, rest, coverage ---- */
+ const cf=new Map();for(const e of raw){const f=R.staff(e.who,e.id);if(!f.s)continue;const r=R.shift(e.v);if(!r.tids)continue;for(const t of r.tids){const k=f.s.id+'|'+e.d+'|'+t,d=(r.depts&&r.depts[t])||'';let x=cf.get(k);if(!x){x={s:f.s,d:e.d,set:new Set(),labs:new Set()};cf.set(k,x)}x.set.add(d);x.labs.add(clip(e.v))}}
+ const pc=[...cf.values()].filter(x=>x.set.size>1);
+ if(pc.length)add('warn','place-conflict',nz(pc.length,'person-day')+' list the same shift in two different places','The same person appears in the same shift under more than one place or department, so only one can be kept (the last one in the file).',['Check those days in your file and keep only one place per person per shift.'],pc.slice(0,6).map(x=>x.s.name+' on '+fday(x.d)+': '+lst([...x.labs].map(l=>'“'+l+'”'),4)));
+ const byP=new Map();for(const c of ch){if(!c.tids||!c.tids.length)continue;let a=byP.get(c.sid);if(!a)byP.set(c.sid,a=[]);for(const t of c.tids){const tp=db.tpl.find(x=>x.id===t);if(!tp)continue;const [s,e]=tMin(tp),base=dayN(c.dt)*1440;a.push({s:base+s,e:base+e,d:c.dt,t})}}
+ const ov=[],rest=[],runs=[];
+ for(const [sid,a] of byP){a.sort((x,y)=>x.s-y.s);for(let i=1;i<a.length;i++){const gap=a[i].s-a[i-1].e;if(gap<0)ov.push(sName(sid)+' on '+fday(a[i].d)+': '+tpLab(a[i-1].t)+' overlaps '+tpLab(a[i].t));else if(gap<480)rest.push(sName(sid)+': only '+Math.round(gap/60*10)/10+' h between '+tpLab(a[i-1].t)+' ('+fday(a[i-1].d)+') and '+tpLab(a[i].t)+' ('+fday(a[i].d)+')')}
+  const days=[...new Set(a.map(x=>dayN(x.d)))].sort((x,y)=>x-y);let best=1,run=1,end=days[0];for(let i=1;i<days.length;i++){run=days[i]===days[i-1]+1?run+1:1;if(run>best){best=run;end=days[i]}}if(best>=7)runs.push({n:sName(sid),run:best,end})}
+ if(ov.length)add('warn','overlap',nz(ov.length,'clash')+': one person is in two shifts that overlap','The same person is rostered for hours that overlap, so they would be in two places at once.',['Check those days in your file; remove or change one of the shifts.'],ov.slice(0,8));
+ if(rest.length)add('note','short-rest',nz(rest.length,'case')+' with less than 8 hours between shifts','The app applies no automatic checks, so these will be saved as written, but they may be too little rest.',['If this is a mistake, fix it in your file and upload again; otherwise ignore.'],rest.slice(0,8));
+ if(runs.length)add('note','long-run',nz(runs.length,'person','people')+' work 7 or more days in a row without a day off','These are saved as written. This is only a heads-up.',[],runs.sort((x,y)=>y.run-x.run).slice(0,8).map(x=>x.n+': '+x.run+' days in a row (until '+fday(new Date(x.end*864e5).toISOString().slice(0,10))+')'));
+ if(ds.length>=5){const slots=new Map();for(const c of ch)for(const t of (c.tids||[])){const d=(c.depts&&c.depts[t])||'',k=t+'|'+d;let s=slots.get(k);if(!s)slots.set(k,s={t,d,days:new Set()});s.days.add(c.dt)}
+  const gaps=[];for(const s of slots.values()){const miss=ds.filter(d=>!s.days.has(d));if(miss.length&&s.days.size>=ds.length*0.6)gaps.push(tpLab(s.t)+(s.d?' · '+s.d:'')+': nobody on '+lst(miss.map(fday),5)+' (the other '+s.days.size+' days have someone)')}
+  if(gaps.length)add('warn','coverage-gap','Some shifts have nobody on certain days','Most days have someone in these shifts, but these days do not. Is that intended?',['If a name is missing in the file, add it and upload again.','If nobody is needed that day, ignore this.'],gaps.slice(0,8))}
+
+ /* ---- problems the server found when it checked the changes ---- */
+ const lv=[],ud=new Set(),oth=[];
+ for(const p of (o.server||[])){let m;if(m=/^(.+) is on approved leave on (\d{4}-\d{2}-\d{2}) \(skipped\)$/.exec(p))lv.push(m[1]+' · '+fday(m[2]));else if(m=/^Unknown department "(.+)" for /.exec(p))ud.add(m[1]);else oth.push(p)}
+ if(lv.length)add('warn','leave-skip',nz(lv.length,'entry','entries')+' skipped because the person is on approved leave','These days were not rostered: '+lst(lv,8)+'.',['If the leave was cancelled or is wrong, change it in the Leave tab, then import again.','If they really are on leave, nothing to do: they stay off.']);
+ if(ud.size)add('error','dept-unknown','The department '+lst([...ud].map(x=>'“'+x+'”'))+' does not exist','Shifts for '+(ud.size===1?'it':'them')+' were saved without the department label.',[M?'Open the Departments tab, add '+(ud.size===1?'it':'them')+', then press “Read again”.':'Ask the Master Admin to add '+(ud.size===1?'this department':'these departments')+' in the Departments tab, then import again.']);
+ if(oth.length)add('warn','server-other','The system skipped some entries','It reported: '+lst(oth,6)+'.',['Check those entries in your file.','If they look fine, try importing again; if it keeps happening, copy this report and send it to the Master Admin.']);
+
+ /* ---- nothing could be read at all ---- */
+ if(o.failed&&!raw.length)unreadReasons(R,ctx,add,rep);
+ if(nothing&&raw.length)add('error','nothing-matched','I found '+nz(raw.length,'entry','entries')+' but none could be matched to your staff and shifts','Every entry had a person or a shift I do not know (see the problems above).',['Fix the names or shifts listed above (the match screen lets you pick the right ones), then read again.','Make sure the people exist in the Staff tab and the shifts exist in Shift Templates.']);
+
+ /* ---- summary ---- */
+ const E=iss.filter(i=>i.lvl==='error').length,W=iss.filter(i=>i.lvl==='warn').length;
+ rep.assign=ch.reduce((a,c)=>a+(c.tids||[]).length,0);rep.people=new Set(ch.filter(c=>c.tids&&c.tids.length).map(c=>c.sid)).size;
+ rep.conf=rep.failed||E?'low':W?'medium':'high';
+ if(rep.failed)rep.headline=raw.length?'I read the file, but could not match it to your staff and shifts.':'I could not read a roster from this file.';
+ else rep.headline='I read '+nz(rep.assign,'assignment')+' for '+nz(rep.people,'person','people')+(rep.dates?', '+fday(rep.dates.from)+' to '+fday(rep.dates.to):'')+'.';
+ rep.sub=rep.failed?'Nothing was changed. The notes below explain what I found and what to try.':(E+W?nz(E+W,'thing')+' need'+(E+W===1?'s':'')+' your attention below. Anything I could not use is left out of the changes. Nothing is saved until you confirm.':'I did not find anything wrong. Nothing is saved until you confirm.');
+ return rep}
+function safeDiagnose(o){try{return diagnose(o)}catch(e){try{console.error(e)}catch(x){}return null}}
+
+function unreadReasons(R,ctx,add,rep){const S=imp.src||[],op=imp.opts||{},ai=db.ai;let any=false,scanned=0;
+ const aiHint=ai?'You can also tick “Always read with AI” on the upload form: it can read unusual layouts.':'The AI helper, which can read unusual layouts, is not switched on (the Master Admin can add AI_API_KEY in Cloudflare).';
+ for(const s of S){
+  if(s.images&&s.images.length&&!s.sheets.length){any=true;
+   if(!db.aiVision)add('error','pic-noai',s.name+' is a picture, and picture reading is not switched on','Photos, screenshots and scans have no text I can read without the AI helper.',['Upload the original spreadsheet, Word file or PDF instead (not a photo of it).','Or copy the table and paste it into the box on the upload form.','Or ask the Master Admin to switch on the AI helper (AI_API_KEY in Cloudflare).']);
+   else add('error','pic-fail','I could not read a roster from the picture '+s.name,'The picture was too unclear, cropped, or does not show a roster table.',['Take the photo straight on, in good light, with the whole table visible.','Or upload the original file, or paste the table as text.']);
+   continue}
+  if(!s.sheets.length){any=true;
+   if(!(s.text||'').trim())add('error','empty-file','I found no text or table in '+s.name,'It may be an empty file, a scanned PDF (a picture of a page) or a protected document.',['If it is a scan, upload it as a picture or ask the Master Admin to switch on the AI helper.','Open the file on your computer to check it really shows the roster, then save it as Excel, CSV or PDF and try again.','Or copy the table and paste it into the box.']);
+   else add('error','no-table','I found text in '+s.name+' but no table','The text is not laid out as rows and columns I can follow.',['Paste it as a table (columns separated by tabs or commas).','Or save the original as Excel or CSV and upload that.',aiHint]);
+   continue}
+  for(const sh of s.sheets){any=true;const tag=sheetTag(s,sh);if(op.skip&&op.skip[tag])continue;scanned++;
+   const nmx=sh.name?'sheet “'+sh.name+'”':s.name,r=scanSheet(sh.grid,R,ctx),dates=r.dFull+r.dLoose,top=[...r.texts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>'“'+x[0]+'” ×'+x[1]);
+   if(sh.fe>0)add('error','formulas','Formulas in '+nmx+' have no saved result',nz(sh.fe,'cell')+' contain formulas that Excel never calculated, so they look empty.',['Open the file in Excel and press Ctrl+S once, then upload it again.','Or replace the formulas with plain values (copy → Paste Special → Values).']);
+   if(r.rows<2||r.cols<2)add('error','tiny','There is almost nothing in '+nmx,'It has '+nz(r.rows,'row')+' and '+nz(r.cols,'column')+'.',['Check you uploaded the right file and the right sheet.']);
+   else if(!dates&&!r.staff.size)add('error','not-roster',nmx+' does not look like a roster','I found no dates and no names of your staff in it ('+nz(r.rows,'row')+' × '+nz(r.cols,'column')+').',['Check you uploaded the right file and the right sheet.','A roster needs your staff names and dates. If yours uses a different style, paste it as a table or use a CSV.','Look at “What I saw in the file” below to see what I saw in the first rows.',aiHint]);
+   else if(!dates)add('error','no-dates','I found your staff in '+nmx+' but no dates','I recognised '+nz(r.staff.size,'staff member')+' ('+lst([...r.staff],4)+') but nothing that reads as a date or a weekday.',['Add the dates as a header row or a first column (for example 01-Dec-2026).','If the columns only say Mon, Tue… or 1, 2, 3, set “Roster starts on” under “Did I read it wrong?” so I know which week or month it is.','Then press “Read again”.']);
+   else if(!r.staff.size)add('error','no-staff','I found dates in '+nmx+' but none of the names match your staff','Names in the file that look like people: '+(r.names.size?lst([...r.names.keys()].map(x=>'“'+x+'”'),6):'none found')+'. Your Staff tab has: '+lst(db.staff.map(s=>s.name),5)+'.',['If these people are not in the system yet, add them in the Staff tab, then press “Read again”.','If they are spelled differently, write the exact name or Staff ID in the file.','If you uploaded the wrong sheet or file, choose the right one.']);
+   else add('error','not-connected','I found dates and staff in '+nmx+' but could not connect them to shifts','The most common values in the cells are: '+(top.length?top.join(', '):'none')+'. I do not recognise them as shifts.',['Use shift names that exist in Shift Templates (for example Morning, Evening, Night) or times like 8-4.','Open “Did I read it wrong?”, pick the layout that matches your file and read again.',aiHint])}}
+ if(S.length&&any&&!scanned&&!rep.issues.some(i=>i.lvl==='error'))add('error','all-skipped','Every sheet is switched off','You unticked all sheets under “Did I read it wrong?”.',['Tick at least one sheet and read again.'])}
+
+const IRL={error:['Problem','err'],warn:['Check this','warn'],note:['Good to know','note']};
+function issueHTML(i){const t=IRL[i.lvl]||IRL.note;return `<div class="ir-card ir-${t[1]}"><div><span class="ir-tag ir-t-${t[1]}">${t[0]}</span> <b>${esc(i.title)}</b></div>${i.what?`<div class="ir-p">${esc(i.what)}</div>`:''}${i.eg&&i.eg.length?`<div class="ir-eg">${i.eg.map(esc).join('<br>')}</div>`:''}${i.fix&&i.fix.length?`<div class="ir-fixh">What you can do</div><ol>${i.fix.map(f=>'<li>'+esc(f)+'</li>').join('')}</ol>`:''}</div>`}
+function understoodHTML(rep){const ch=(imp.lastB&&imp.lastB.changes)||[];
+ let h=`<ul class="ir-ul">${rep.layout.map(x=>'<li>'+esc(x)+'</li>').join('')}${rep.dates?`<li>Dates: ${esc(fday(rep.dates.from))} to ${esc(fday(rep.dates.to))} (${nz(rep.dates.n,'day')} with entries)</li>`:''}<li>People matched: ${rep.names.length?esc(String(new Set(rep.names.map(x=>x.id)).size)):'0'}</li><li>${imp.mode==='add'?'Mode: add to existing shifts':'Mode: replace that day’s shifts for the people listed'}; empty cells: ${imp.blank==='clear'?'become a day off':'leave that day unchanged'}</li></ul>`;
+ if(rep.shifts.length)h+=`<div class="ir-h">Shift and place names in your file</div><div class="ir-scroll"><table class="ir-table"><thead><tr><th>In your file</th><th>Cells</th><th>I understood it as</th><th>Because</th></tr></thead><tbody>${rep.shifts.map(x=>`<tr class="${x.st==='bad'?'ir-bad':''}"><td>${esc(x.label)}</td><td>${x.n}</td><td>${esc(x.meaning)}</td><td class="ir-mini">${esc(x.how||'')}</td></tr>`).join('')}</tbody></table></div>`;
+ if(rep.names.length)h+=`<div class="ir-h">People</div><div class="ir-scroll"><table class="ir-table"><thead><tr><th>In your file</th><th>Staff member</th><th>Because</th></tr></thead><tbody>${rep.names.slice(0,60).map(x=>`<tr><td>${esc(x.who)} <span class="ir-mini">×${x.n}</span></td><td>${esc(x.staff)} <span class="ir-mini">${esc(x.id)}</span></td><td class="ir-mini">${esc(HOWN[x.how]||'')}</td></tr>`).join('')}</tbody></table></div>${rep.names.length>60?'<div class="ir-mini">…and '+(rep.names.length-60)+' more</div>':''}`;
+ h+=readBackHTML(ch);
+ return `<details class="ir-det" ${rep.issues.some(i=>i.lvl!=='note')?'':'open'}><summary>How I read your file</summary>${h}</details>`}
+function readBackHTML(ch){ch=(ch||[]).filter(c=>c.tids&&c.tids.length);if(!ch.length)return '';const slots=new Map(),days=new Map();
+ for(const c of ch)for(const t of c.tids){const d=(c.depts&&c.depts[t])||'',k=t+'|'+d;if(!slots.has(k))slots.set(k,{t,d});let m=days.get(c.dt);if(!m)days.set(c.dt,m={});(m[k]=m[k]||[]).push(sName(c.sid))}
+ const cols=[...slots.entries()].sort((a,b)=>{const ta=db.tpl.find(x=>x.id===a[1].t)||{},tb=db.tpl.find(x=>x.id===b[1].t)||{};return String(ta.start).localeCompare(String(tb.start))||a[1].d.localeCompare(b[1].d)}),rows=[...days.entries()].sort((a,b)=>a[0]<b[0]?-1:1);
+ return `<div class="ir-h">Read-back: who is where, day by day (compare with your file)</div><div class="ir-scroll"><table class="ir-table"><thead><tr><th>Date</th>${cols.map(([k,s])=>`<th>${esc(tpLab(s.t))}${s.d?'<div class="ir-mini">'+esc(s.d)+'</div>':''}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,70).map(([d,m])=>`<tr><td class="whitespace-nowrap">${esc(fday(d))}</td>${cols.map(([k])=>'<td>'+esc((m[k]||[]).join(', '))+'</td>').join('')}</tr>`).join('')}</tbody></table></div>${rows.length>70?'<div class="ir-mini">Showing the first 70 of '+rows.length+' days.</div>':''}`}
+function controlsHTML(){const o=imp.opts||{},S=imp.src||[],opt=(v,t,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(t)}</option>`;let n=0;
+ const sheets=[];S.forEach(s=>s.sheets.forEach(sh=>{sheets.push(`<label class="ir-chk"><input type="checkbox" id="rdSh${n++}" ${o.skip&&o.skip[sheetTag(s,sh)]?'':'checked'}> ${esc(sh.name||s.name)}</label>`)}));
+ return `<details class="ir-det" ${imp.report&&imp.report.failed?'open':''}><summary>Did I read it wrong? Change how I read it</summary><div class="ir-p">Use this when the preview does not match your file. Nothing is saved by reading again.</div>
+ <div class="ir-row"><label>Layout<select id="rdLay" class="inp !py-1">${opt('auto','Work it out automatically',!o.layout||o.layout==='auto')}${Object.keys(KINDS).map(k=>opt(k,KINDS[k],o.layout===k)).join('')}</select></label>
+ <label>Numeric dates are written as<select id="rdOrd" class="inp !py-1">${opt('auto','Work it out automatically',!o.order||o.order==='auto')}${opt('dmy','Day / month (31/12/2026)',o.order==='dmy')}${opt('mdy','Month / day (12/31/2026)',o.order==='mdy')}</select></label>
+ <label>Roster starts on<input id="rdWk" type="date" class="inp !py-1" value="${esc(imp.wk||iso(ws))}"></label></div>
+ ${sheets.length>1?`<div class="ir-h">Sheets to read</div><div class="ir-row">${sheets.join('')}</div>`:''}
+ <div class="ir-row"><button class="btn" ${imp.busy?'disabled':''} onclick="importReread()">${imp.busy?'Reading...':'Read again with these settings'}</button></div></details>`}
+function rawPreviewHTML(){const S=imp.src||[];let h='';
+ for(const s of S){for(const sh of s.sheets.slice(0,6)){const g=sh.grid,cols=Math.min(10,Math.max(0,...g.slice(0,14).map(r=>r.length))),all=Math.max(0,...g.map(r=>r.length));
+   h+=`<div class="ir-mini">${esc(sh.name?'Sheet “'+sh.name+'”':s.name)} · ${nz(g.length,'row')} × ${nz(all,'column')}</div><div class="ir-scroll"><table class="ir-table ir-raw"><tbody>${g.slice(0,14).map(r=>'<tr>'+[...Array(cols)].map((_,i)=>'<td>'+esc(String(r[i]==null?'':r[i]).slice(0,26))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}
+  if(!s.sheets.length&&(s.text||'').trim())h+=`<div class="ir-mini">${esc(s.name)} · text</div><pre class="ir-eg">${esc(s.text.slice(0,700))}</pre>`;
+  if(s.images&&s.images.length&&!s.sheets.length)h+=`<div class="ir-mini">${esc(s.name)}: a picture (${s.images.length})</div>`}
+ return h?`<details class="ir-det"><summary>What I saw in the file (first rows)</summary>${h}</details>`:''}
+function reportHTML(rep,opt){opt=opt||{};if(!rep)return '';const skip=opt.skip||[],I=rep.issues.filter(i=>!skip.includes(i.id)),E=I.filter(i=>i.lvl==='error'),W=I.filter(i=>i.lvl==='warn'),N=I.filter(i=>i.lvl==='note'),tone=rep.conf==='low'?'err':rep.conf==='medium'?'warn':'ok';
+ let h=`<div class="ir-card ir-${tone}"><div><b>${esc(rep.headline)}</b></div><div class="ir-p">${esc(rep.sub)}</div></div>`;
+ h+=E.concat(W).map(issueHTML).join('');
+ if(N.length)h+=`<details class="ir-det"><summary>Good to know (${N.length})</summary>${N.map(issueHTML).join('')}</details>`;
+ if(!rep.failed)h+=understoodHTML(rep);
+ if(imp.src&&imp.src.length)h+=controlsHTML();
+ h+=rawPreviewHTML();
+ h+=`<div><button class="btn2" onclick="copyReport()">Copy this report</button> <span class="ir-mini">Send it to the Master Admin if you need help.</span></div>`;
+ return `<div class="ir">${h}</div>`}
+function reportText(rep){if(!rep)return '';const L=['Import report — '+(imp.fileName||''),rep.headline,rep.sub,''];
+ for(const i of rep.issues){L.push('['+(IRL[i.lvl]||IRL.note)[0].toUpperCase()+'] '+i.title);if(i.what)L.push('  '+i.what);(i.eg||[]).forEach(x=>L.push('    - '+x));if((i.fix||[]).length){L.push('  What you can do:');i.fix.forEach((f,n)=>L.push('    '+(n+1)+'. '+f))}L.push('')}
+ if(rep.layout.length)L.push('Layout: '+rep.layout.join('; '));rep.shifts.forEach(x=>L.push('Shift: “'+x.label+'” ×'+x.n+' → '+x.meaning));return L.join('\n')}
+function copyReport(){const t=reportText(imp.report),ok=()=>toast('Report copied.');try{navigator.clipboard.writeText(t).then(ok,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()})}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}}
+async function importReread(){const g=id=>document.getElementById(id),o={layout:(g('rdLay')||{}).value||'auto',order:(g('rdOrd')||{}).value||'auto',skip:{}};let n=0;
+ (imp.src||[]).forEach(s=>s.sheets.forEach(sh=>{const cb=g('rdSh'+n++);if(cb&&!cb.checked)o.skip[sheetTag(s,sh)]=true}));
+ imp.opts=o;const w=(g('rdWk')||{}).value;if(w)imp.wk=w;imp.busy=true;imp.msg='';render();
+ try{await importInterpret()}catch(e){imp.msg=e.message;imp.step='start'}imp.busy=false;render()}
+function shiftWhy(k){const base=lk(k).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim(),d=deptIn(base),M=user&&user.role==='master';
+ if(d)return 'This names a department (“'+d+'”), not a time. Keep a shift such as Morning and set “Works in” to '+d+'.';
+ if(/\d/.test(base))return 'This looks like a time or hours, but no shift in Shift Templates has those hours.';
+ return 'Your file uses “'+k+'”, but there is no shift or department with that name yet.'+(M?' You can create it here.':' Only the Master Admin can create new shifts or departments, so pick an existing one or ask them.')}
+function personWhy(k,u){if(u.kind==='ambiguous')return '“'+k+'” fits more than one person ('+lst((u.sugg||[]).map(s=>s.name+' · '+s.id),4)+'). Pick the right one, or write the Staff ID in your file.';
+ return 'No staff member matches “'+k+'”.'+((u.sugg||[]).length?' Closest: '+lst(u.sugg.map(s=>s.name),3)+'.':' If they are new, add them in the Staff tab first.')+' Choose “Skip this person” to leave their days unchanged.'}
+function explainOpenError(e,files){const m=String((e&&e.message)||e||''),nm=(files||[]).map(f=>f.name).join(', ')||'the file';let t,w,f;
+ if(/old Word\/PowerPoint/i.test(m)){t='This is an old Word/PowerPoint format';w=m;f=['Open it in Word or PowerPoint and use Save As → .docx, .pptx or PDF, then upload that.','Or copy the table and paste it into the box on the upload form.']}
+ else if(/password|encrypt|protected/i.test(m)){t='The file is password-protected';w='I cannot open a file that needs a password.';f=['Open it in Excel, remove the password (File → Info → Protect Workbook), save a copy and upload the copy.','Or copy the table and paste it into the box.']}
+ else if(/Could not load a helper tool|Failed to fetch|NetworkError|Load failed/i.test(m)){t='A reading tool could not be loaded';w='The tool that opens Excel and PDF files could not be downloaded. This is almost always a lost or blocked internet connection.';f=['Check your internet connection and press Read again.','Or save the file as CSV, or paste the table into the box: those do not need the tool.']}
+ else if(/could not open|corrupt|unsupported|bad (zip|compressed)|end of central directory|invalid|not a valid|cannot read/i.test(m)){t='I could not open '+nm;w='The file may be damaged, empty, or in a format I do not recognise.';f=['Open the file on your computer first to check it works.','Save it again as Excel (.xlsx) or CSV, or as a PDF, and upload that.','Or copy the table and paste it into the box.']}
+ else{t='Something went wrong while reading '+nm;w=m||'Unknown problem.';f=['Press Read again.','If it keeps happening, save the file as CSV or paste the table into the box.','Use “Copy this report” and send it to the Master Admin.']}
+ return {issues:[{lvl:'error',id:'open',title:t,what:w,fix:f,eg:[]}],failed:true,layout:[],dates:null,shifts:[],names:[],conf:'low',headline:'I could not open this file.',sub:'Nothing was changed.'}}
+function explainSaveError(e){const m=String((e&&e.message)||e||'');
+ if(/Failed to fetch|NetworkError|Load failed|network/i.test(m))return 'Your internet connection dropped while saving. Nothing is lost: press Confirm again, or import the same file again. It never creates duplicates.';
+ if(/403|not allowed|permission|forbidden|master|admin/i.test(m))return 'Your account is not allowed to change the roster ('+m+'). Ask the Master Admin to import it, or to give you Admin access.';
+ if(/401|sign|session|log ?in/i.test(m))return 'Your login expired ('+m+'). Sign in again, then import the file again. Nothing is duplicated.';
+ return m+' Some changes may already be saved. Importing the same file again is safe and fixes any that are missing.'}
+
 function importView(){if(imp.step==='map')return importMapView();if(imp.step==='preview')return importPreviewView();
  return `<h2 class="text-xl font-bold">Import Roster</h2><p class="text-sm text-slate-500">Upload a roster in <b>any</b> file type and <b>any</b> layout (${KNOWN_FILES}), or paste it. I work out where the names, dates and shifts are, then show you exactly what will change before anything is saved.</p>
  ${imp.msg?`<div class="rounded-lg border border-slate-300 bg-white p-3 text-sm">${esc(imp.msg)}</div>`:''}
+ ${imp.report?reportHTML(imp.report):''}
  <div class="card p-4 space-y-3"><div class="font-bold">Upload your roster, or paste it</div>
   <div class="flex flex-wrap gap-3 items-end"><input id="impFile" type="file" multiple class="text-sm"><div><label class="text-xs font-semibold">Roster starts on (only needed if the file shows days like Mon, Tue or 1, 2, 3 without the month)</label><input id="impWeek" type="date" class="inp" value="${iso(ws)}"></div></div>
   <textarea id="impText" rows="5" class="inp text-sm font-mono" placeholder="...or paste the roster here (you can also paste a screenshot)" onpaste="impPaste(event)"></textarea>
@@ -1200,24 +1432,24 @@ function forgetAliases(){AL={shift:{},staff:{}};saveAL();render()}
 async function impPaste(ev){const items=[...((ev.clipboardData||{}).items||[])].filter(i=>i.kind==='file'&&i.type.startsWith('image/'));if(!items.length)return;ev.preventDefault();
  try{for(const it of items)imp.pasted.push(await shrinkImage(it.getAsFile()));render()}catch(e){toast(e.message)}}
 function importSummaryHTML(){return (imp.summary||[]).length?`<div class="text-xs text-slate-600 space-y-0.5 mb-2">${imp.summary.map(x=>'<div>'+esc(x)+'</div>').join('')}</div>`:''}
-function importPreviewView(){const pv=imp.preview;return `<h2 class="text-xl font-bold">Check before saving</h2><p class="text-sm text-slate-500">Source: ${esc(imp.fileName)}. Nothing has been saved yet.</p><div class="card p-4">${importSummaryHTML()}${previewHTML(pv,200)}</div>`+
+function importPreviewView(){const pv=imp.preview;return `<h2 class="text-xl font-bold">Check before saving</h2><p class="text-sm text-slate-500">Source: ${esc(imp.fileName)}. Nothing has been saved yet.</p>${reportHTML(imp.report)}<div class="card p-4">${previewHTML(pv,200)}</div>`+
  (pv.total?`<div class="flex flex-wrap gap-2"><button class="btn" ${imp.busy?'disabled':''} onclick="importConfirm()">${imp.busy?'Saving...':'Confirm and save '+pv.total+' change'+(pv.total===1?'':'s')}</button><button class="btn2" onclick="importCancel()">Cancel</button>${db.ai&&!imp.ai?'<button class="btn2" onclick="importRerunAI()">Not right? Read it again with AI</button>':''}</div>`:'<div class="text-sm">Nothing would change.</div><div class="flex gap-2"><button class="btn2" onclick="importCancel()">Back</button>'+(db.ai&&!imp.ai?'<button class="btn2" onclick="importRerunAI()">Read it again with AI</button>':'')+'</div>')+(imp.msg?`<div class="text-sm">${esc(imp.msg)}</div>`:'')}
 function importMapView(){const sk=Object.keys(imp.unkShift),pk=Object.keys(imp.unkStaff),M=user&&user.role==='master',opt=(v,t,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(t)}</option>`;
  const dayTpl=(db.tpl.find(t=>/morning|day/i.test(t.name)&&t.start<t.end)||db.tpl.find(t=>t.start<t.end)||db.tpl[0]||{}).id;
  const shRows=sk.map((k,i)=>{const g=guessTimes(k),base=lk(k).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim(),known=deptIn(base),looksShift=KW.some(x=>x[1].test(base)),
    preDept=known?known:(M&&!looksShift&&!/\d/.test(base)&&/[a-z]{3}/.test(base))?'@NEW':'',preShift=preDept?dayTpl:'SKIP';
-  return `<tr class="border-t border-slate-100"><td class="py-2 pr-3 align-top"><b>${esc(k)}</b><div class="text-xs text-slate-500">${imp.unkShift[k]} cell${imp.unkShift[k]===1?'':'s'}</div></td><td class="py-2"><select id="ms${i}" class="inp !py-1" onchange="document.getElementById('mt${i}').style.display=this.value==='NEW'?'flex':'none'">${opt('SKIP','Ignore these cells (leave unchanged)',preShift==='SKIP')}${opt('OFF','Day off')}${db.tpl.map(t=>opt(t.id,t.name+' ('+t.start+'-'+t.end+')',t.id===preShift)).join('')}${M?opt('NEW','Create a new shift called "'+k+'"'):''}</select>
+  return `<tr class="border-t border-slate-100"><td class="py-2 pr-3 align-top"><b>${esc(k)}</b><div class="text-xs text-slate-500">${imp.unkShift[k]} cell${imp.unkShift[k]===1?'':'s'}</div><div class="ir-mini">${esc(shiftWhy(k))}</div></td><td class="py-2"><select id="ms${i}" class="inp !py-1" onchange="document.getElementById('mt${i}').style.display=this.value==='NEW'?'flex':'none'">${opt('SKIP','Ignore these cells (leave unchanged)',preShift==='SKIP')}${opt('OFF','Day off')}${db.tpl.map(t=>opt(t.id,t.name+' ('+t.start+'-'+t.end+')',t.id===preShift)).join('')}${M?opt('NEW','Create a new shift called "'+k+'"'):''}</select>
   <div id="mt${i}" class="gap-2 items-center mt-1 text-xs" style="display:none"><span>from</span><input id="mts${i}" type="time" class="inp !py-1 !w-auto" value="${g[0]}"><span>to</span><input id="mte${i}" type="time" class="inp !py-1 !w-auto" value="${g[1]}"></div>
   <select id="md${i}" class="inp !py-1 mt-1">${opt('','Works in their own department')}${db.depts.map(d=>opt(d,'Works in '+d,d===preDept)).join('')}${M?opt('@NEW','Works in a new department: '+cleanDeptName(k),preDept==='@NEW'):''}</select></td></tr>`}).join('');
- const pRows=pk.map((k,i)=>{const u=imp.unkStaff[k];return `<tr class="border-t border-slate-100"><td class="py-2 pr-3 align-top"><b>${esc(k)}</b><div class="text-xs text-slate-500">${u.count} entr${u.count===1?'y':'ies'}${u.kind==='ambiguous'?' · matches several people':''}</div></td><td class="py-2"><select id="mp${i}" class="inp !py-1">${opt('SKIP','Skip this person')}${u.sugg.map(s=>opt(s.id,s.name+' · '+(s.dept||'')+' · '+s.id)).join('')}</select><input id="mpt${i}" class="inp !py-1 mt-1 text-xs" placeholder="or type the exact name or Staff ID"></td></tr>`}).join('');
+ const pRows=pk.map((k,i)=>{const u=imp.unkStaff[k];return `<tr class="border-t border-slate-100"><td class="py-2 pr-3 align-top"><b>${esc(k)}</b><div class="text-xs text-slate-500">${u.count} entr${u.count===1?'y':'ies'}${u.kind==='ambiguous'?' · matches several people':''}</div><div class="ir-mini">${esc(personWhy(k,u))}</div></td><td class="py-2"><select id="mp${i}" class="inp !py-1">${opt('SKIP','Skip this person')}${u.sugg.map(s=>opt(s.id,s.name+' · '+(s.dept||'')+' · '+s.id)).join('')}</select><input id="mpt${i}" class="inp !py-1 mt-1 text-xs" placeholder="or type the exact name or Staff ID"></td></tr>`}).join('');
  return `<h2 class="text-xl font-bold">Match what I could not recognise</h2><p class="text-sm text-slate-500">Choose what each item should be. I remember your choices on this device, so next time this happens automatically. Source: ${esc(imp.fileName)}.</p>${imp.msg?`<div class="rounded-lg border border-slate-300 bg-white p-3 text-sm">${esc(imp.msg)}</div>`:''}
- <div class="card p-4">${importSummaryHTML()}</div>
+ ${reportHTML(imp.report,{skip:['names-unknown','names-ambiguous','shift-unknown']})}
  ${sk.length?`<div class="card p-4 overflow-x-auto"><div class="font-bold mb-1">Shift names</div><table class="w-full text-sm"><tbody>${shRows}</tbody></table></div>`:''}
  ${pk.length?`<div class="card p-4 overflow-x-auto"><div class="font-bold mb-1">People</div><table class="w-full text-sm"><tbody>${pRows}</tbody></table></div>`:''}
  <div class="flex flex-wrap gap-2"><button class="btn" ${imp.busy?'disabled':''} onclick="importMapContinue()">${imp.busy?'Working...':'Continue to preview'}</button><button class="btn2" onclick="importCancel()">Cancel</button>${db.ai&&!imp.ai?'<button class="btn2" onclick="importRerunAI()">Read it again with AI</button>':''}</div>`}
 function guessTimes(label){const l=lk(label);let m=/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s*(?:-|–|to)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/.exec(l);if(!m)return ['08:00','16:00'];
  const f=(h,mi,ap)=>{h=+h;if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return String(h%24).padStart(2,'0')+':'+(mi||'00')};return [f(m[1],m[2],m[3]),f(m[4],m[5],m[6])]}
-async function importRead(){imp.msg='';const fi=document.getElementById('impFile'),files=[...((fi&&fi.files)||[])],txt=((document.getElementById('impText')||{}).value||'').trim(),wk=(document.getElementById('impWeek')||{}).value||iso(ws);
+async function importRead(){imp.msg='';imp.report=null;imp.opts={};imp.sheetRes=null;imp.lastB=null;const fi=document.getElementById('impFile'),files=[...((fi&&fi.files)||[])],txt=((document.getElementById('impText')||{}).value||'').trim(),wk=(document.getElementById('impWeek')||{}).value||iso(ws);
  imp.ai=!!(document.getElementById('impAI')||{}).checked;imp.blank=(document.getElementById('impBlank')||{}).value||'keep';
  if(!files.length&&!txt&&!(imp.pasted&&imp.pasted.length)){imp.msg='Choose a file, paste a table or paste a picture first.';return render()}
  imp.busy=true;imp.fileName=[...files.map(f=>f.name),...(txt?['pasted text']:[]),...((imp.pasted||[]).length?['pasted picture']:[])].join(', ');imp.wk=wk;render();
@@ -1225,17 +1457,20 @@ async function importRead(){imp.msg='';const fi=document.getElementById('impFile
   if(txt)srcs.push({name:'pasted text',sheets:[{name:'',grid:parseTextToGrid(txt)}],text:txt,images:[]});
   if((imp.pasted||[]).length)srcs.push({name:'pasted picture',sheets:[],text:'',images:imp.pasted.slice()});
   imp.src=srcs;await importInterpret()}
- catch(e){imp.msg=e.message;imp.step='start'}
+ catch(e){imp.msg=e.message;imp.step='start';if(!imp.report)imp.report=explainOpenError(e,files)}
  imp.busy=false;render()}
-async function importInterpret(){const ctx=mkCtx(imp.wk),R=makeResolver(),all=[],sum=[];
- for(const s of imp.src){let got=0;const hints=[s.name],base={ctx,R,blank:imp.blank,hints:[]};
-  const run=(sh,tag)=>{const r=interpretSheet(sh.grid,{...base,hints:[sh.name,s.name]});if(!r)return 0;r.entries.forEach(e=>all.push({...e,src:tag}));sum.push((tag?tag+': ':'')+'read as '+KINDS[r.kind]+' ('+r.entries.length+' entr'+(r.entries.length===1?'y':'ies')+').');return r.entries.length};
-  if(!imp.ai)for(const sh of s.sheets)got+=run(sh,s.name+(sh.name&&s.sheets.length>1?' / '+sh.name:''));
-  if(!got&&s.images.length&&db.aiVision){const gs=await aiGrid(s,s.name+' '+imp.wk);s.sheets=gs;for(const sh of gs)got+=run(sh,s.name+' / '+sh.name)}
-  if(!got&&db.ai){const txt=srcText(s);if(txt.trim()){const e=await aiEntries(txt,s.name+'; roster context date '+imp.wk,s.name);e.forEach(x=>all.push({...x,src:s.name}));got+=e.length;if(e.length)sum.push(s.name+': read with AI ('+e.length+' entr'+(e.length===1?'y':'ies')+').')}}
+async function importInterpret(){const op=imp.opts||{},ctx=mkCtx(imp.wk),R=makeResolver(),all=[],sum=[],res=[];
+ for(const s of imp.src){let got=0;const base={ctx,R,blank:imp.blank,hints:[],force:op.layout&&op.layout!=='auto'?op.layout:null,orderOv:op.order&&op.order!=='auto'?op.order:null};
+  const run=(sh,tag)=>{if(op.skip&&op.skip[tag]){res.push({tag,name:sh.name,src:s.name,n:0,skipped:true,rows:sh.grid.length,fe:sh.fe||0});return 0}
+   const r=interpretSheet(sh.grid,{...base,hints:[sh.name,s.name]});res.push({tag,name:sh.name,src:s.name,n:r?r.entries.length:0,kind:r?r.kind:null,alts:r?r.alts:null,rows:sh.grid.length,fe:sh.fe||0});
+   if(!r)return 0;r.entries.forEach(e=>all.push({...e,src:tag}));sum.push((tag?tag+': ':'')+'read as '+KINDS[r.kind]+' ('+r.entries.length+' entr'+(r.entries.length===1?'y':'ies')+').');return r.entries.length};
+  const allSk=s.sheets.length&&s.sheets.every(sh=>op.skip&&op.skip[sheetTag(s,sh)]);
+  if(!imp.ai)for(const sh of s.sheets)got+=run(sh,sheetTag(s,sh));
+  if(!got&&!allSk&&s.images.length&&db.aiVision){const gs=await aiGrid(s,s.name+' '+imp.wk);s.sheets=gs;for(const sh of gs)got+=run(sh,sheetTag(s,sh))}
+  if(!got&&!allSk&&db.ai){const txt=srcText(s);if(txt.trim()){const e=await aiEntries(txt,s.name+'; roster context date '+imp.wk,s.name);e.forEach(x=>all.push({...x,src:s.name}));got+=e.length;if(e.length){res.push({tag:s.name,name:'',src:s.name,n:e.length,kind:null,ai:true});sum.push(s.name+': read with AI ('+e.length+' entr'+(e.length===1?'y':'ies')+').')}}}
   if(!got)sum.push(s.name+': no roster found in this file.')}
- imp.msg='';
- if(!all.length){throw new Error('I could not find any roster entries in '+imp.fileName+'.'+(db.ai?'':' The AI helper is not switched on, so only clear tables can be read. Ask the Master Admin to add the AI_API_KEY setting.')+' Check the dates are in the file and try again, or tick "Always read with AI".')}
+ imp.sheetRes=res;imp.msg='';
+ if(!all.length){imp.raw=[];imp.summary=sum;imp.report=safeDiagnose({failed:true});throw new Error('I could not read a roster from '+imp.fileName+'. The details below explain why and what to try.')}
  imp.raw=all;imp.summary=sum;imp.mapped=false;await importBuild()}
 async function importRerunAI(){imp.ai=true;imp.busy=true;imp.msg='';imp.step='start';render();try{await importInterpret()}catch(e){imp.msg=e.message;imp.step='start'}imp.busy=false;render()}
 function buildFrom(raw,R){const map=new Map(),unkS={},unkP={},problems=[];
@@ -1244,14 +1479,14 @@ function buildFrom(raw,R){const map=new Map(),unkS={},unkP={},problems=[];
   const pc=R.shift(e.v);if(pc.skip)continue;if(pc.bad){for(const b of pc.bad)unkS[b]=(unkS[b]||0)+1;continue}
   const key=f.s.id+'|'+e.d,rec=map.get(key)||{sid:f.s.id,dt:e.d,tids:new Set(),depts:{}};pc.tids.forEach(t=>rec.tids.add(t));if(pc.depts)Object.assign(rec.depts,pc.depts);map.set(key,rec)}
  const changes=[...map.values()].map(r=>({sid:r.sid,dt:r.dt,tids:[...r.tids],mode:r.tids.size?imp.mode:'set',...(Object.keys(r.depts).length?{depts:r.depts}:{})}));return {changes,unkS,unkP,problems}}
-async function importBuild(){const R=makeResolver(),b=buildFrom(imp.raw,R);imp.unkShift=b.unkS;imp.unkStaff=b.unkP;
- if(!imp.mapped&&(Object.keys(b.unkS).length||Object.keys(b.unkP).length)){imp.step='map';imp.proposed=b.changes;return}
+async function importBuild(){const R=makeResolver(),b=buildFrom(imp.raw,R);imp.unkShift=b.unkS;imp.unkStaff=b.unkP;imp.lastB=b;
+ if(!imp.mapped&&(Object.keys(b.unkS).length||Object.keys(b.unkP).length)){imp.step='map';imp.proposed=b.changes;imp.report=safeDiagnose({b});return}
  const probs=[];Object.keys(b.unkS).forEach(k=>probs.push('Unknown shift "'+k+'" ('+b.unkS[k]+' cell'+(b.unkS[k]===1?'':'s')+' skipped)'));Object.keys(b.unkP).forEach(k=>probs.push('"'+k+'" was not matched to a person ('+b.unkP[k].count+' entr'+(b.unkP[k].count===1?'y':'ies')+' skipped)'));
- if(!b.changes.length)throw new Error('I read the file but none of it could be matched to your staff and shifts.');
+ if(!b.changes.length){imp.report=safeDiagnose({b,failed:true});imp.step='start';throw new Error('I read the file, but none of it could be matched to your staff and shifts. The details below explain why.')}
  imp.problems=probs;imp.proposed=b.changes;
- const all=imp.proposed;let total=0,noop=0,sample=[],problems=[...probs],from='',to='';
- for(let i=0;i<all.length;i+=3000){const pv=(await api('previewChanges',{changes:all.slice(i,i+3000)},1)).preview;total+=pv.total;noop+=pv.noop;if(sample.length<300)sample=sample.concat(pv.sample).slice(0,300);problems.push(...pv.problems);if(pv.from&&(!from||pv.from<from))from=pv.from;if(pv.to&&pv.to>to)to=pv.to}
- imp.preview={total,noop,people:new Set(all.map(x=>x.sid)).size,from,to,sample,problems:problems.slice(0,40),moreProblems:Math.max(0,problems.length-40)};imp.step='preview';imp.msg=''}
+ const all=imp.proposed;let total=0,noop=0,sample=[],problems=[],srv=[],from='',to='';
+ for(let i=0;i<all.length;i+=3000){const pv=(await api('previewChanges',{changes:all.slice(i,i+3000)},1)).preview;total+=pv.total;noop+=pv.noop;if(sample.length<300)sample=sample.concat(pv.sample).slice(0,300);srv.push(...pv.problems);if(pv.from&&(!from||pv.from<from))from=pv.from;if(pv.to&&pv.to>to)to=pv.to}
+ imp.preview={total,noop,people:new Set(all.map(x=>x.sid)).size,from,to,sample,problems:[],moreProblems:0};imp.report=safeDiagnose({b,server:srv});imp.step='preview';imp.msg=''}
 async function importMapContinue(){imp.busy=true;imp.msg='';render();
  try{const sk=Object.keys(imp.unkShift),pk=Object.keys(imp.unkStaff),R0=makeResolver(),pal=['#2563eb','#16a34a','#f59e0b','#7c3aed','#0891b2','#dc2626','#db2777','#65a30d'];
   for(let i=0;i<sk.length;i++){let v=document.getElementById('ms'+i).value;
@@ -1269,7 +1504,7 @@ async function importMapContinue(){imp.busy=true;imp.msg='';render();
 async function importConfirm(){imp.busy=true;render();let applied=0,undo=[];
  try{const all=imp.proposed;for(let i=0;i<all.length;i+=1500){const j=await api('applyChanges',{changes:all.slice(i,i+1500),source:'import',note:imp.fileName},1);applied+=j.applied;undo=undo.concat(j.undo||[])}
   lastUndo=undo.length?undo:null;imp={step:'start',mode:imp.mode,blank:imp.blank,ai:false,pasted:[],busy:false,msg:'Done. '+applied+' roster change'+(applied===1?'':'s')+' saved and recorded in the System Logs. Open the Roster tab to see them.',fileName:'',proposed:[],problems:[],preview:null,src:null,raw:[]}}
- catch(e){imp.busy=false;imp.msg='Could not finish saving: '+e.message+' Some changes may already be saved. Importing the same file again is safe.'}render()}
+ catch(e){imp.busy=false;imp.msg='Could not finish saving. '+explainSaveError(e)}render()}
 function importCancel(){imp={step:'start',mode:imp.mode,blank:imp.blank,ai:false,pasted:[],busy:false,msg:'',fileName:'',proposed:[],problems:[],preview:null,src:null,raw:[]};render()}
 
 /* ---------- STATUS BAR, IN-APP ALERTS, LIVE REFRESH ---------- */
