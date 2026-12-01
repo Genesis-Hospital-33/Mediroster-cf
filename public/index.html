@@ -286,7 +286,9 @@ body.menu-open #scrim{opacity:1;pointer-events:auto}body.menu-open #drawer{trans
 .ir-det{border:1px solid #cbd5e1;border-radius:.6rem;background:#fff;padding:.55rem .85rem}.ir-det>summary{cursor:pointer;font-weight:700;font-size:.9rem}.ir-det[open]>summary{margin-bottom:.5rem}.ir-det .ir-card{margin-top:.5rem}
 .ir-h{margin:.7rem 0 .25rem;font-weight:700;font-size:.8rem;color:#0f172a}.ir-ul{list-style:disc;margin:.2rem 0 0 1.2rem;font-size:.85rem;color:#334155}.ir-mini{font-size:.72rem;color:#64748b;margin-top:.15rem}
 .ir-scroll{overflow-x:auto}.ir-table{width:100%;font-size:.78rem;border-collapse:collapse}.ir-table th{text-align:left;color:#64748b;font-weight:600;padding:.25rem .5rem;border-bottom:1px solid #e2e8f0;vertical-align:bottom}.ir-table td{padding:.25rem .5rem;border-top:1px solid #f1f5f9;vertical-align:top}.ir-bad td{background:#fef2f2;color:#991b1b}
-.ir-raw td{font-family:ui-monospace,Menlo,monospace;font-size:.7rem;border:1px solid #e2e8f0;white-space:nowrap;color:#334155}.ir-row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-top:.5rem;font-size:.8rem}.ir-row label{display:flex;flex-direction:column;gap:.2rem;font-weight:600}.ir-chk{flex-direction:row!important;align-items:center;gap:.35rem!important;font-weight:500!important}</style></head><body>
+.ir-raw td{font-family:ui-monospace,Menlo,monospace;font-size:.7rem;border:1px solid #e2e8f0;white-space:nowrap;color:#334155}.ir-row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-top:.5rem;font-size:.8rem}.ir-row label{display:flex;flex-direction:column;gap:.2rem;font-weight:600}.ir-chk{flex-direction:row!important;align-items:center;gap:.35rem!important;font-weight:500!important}
+.vf{border-collapse:separate;border-spacing:2px;font-size:.62rem}.vf th{font-weight:600;color:#64748b;text-align:center;min-width:34px}.vf th div,.vf td div{font-size:.52rem;font-weight:600;opacity:.85}.vf td{width:34px;min-width:34px;height:34px;text-align:center;border-radius:6px;line-height:1.05;font-weight:800;font-size:.8rem}.vf .vf-name{position:sticky;left:0;background:#fff;text-align:left;font-weight:600;font-size:.72rem;min-width:130px;white-space:nowrap;color:#0f172a;z-index:1}
+.vf-ok{background:#d1fae5;color:#065f46}.vf-fix{background:#bfdbfe;color:#1e3a8a}.vf-bad{background:#fecaca;color:#991b1b;outline:2px solid #dc2626}.vf-leave{background:#fde68a;color:#92400e}.vf-na{background:#f1f5f9;color:#94a3b8;font-weight:400!important}.vf-key{display:inline-block;min-width:1.6rem;text-align:center;border-radius:5px;padding:0 .25rem;font-weight:800;margin:0 .2rem 0 .6rem}</style></head><body>
 <div id="app"><div class="p-8 text-slate-500">Loading…</div></div>
 <div id="pop" class="fixed hidden z-50 bg-white border border-slate-300 rounded-xl shadow-xl p-2 w-56"></div>
 <div id="banner" class="fixed top-3 left-1/2 -translate-x-1/2 hidden z-50 bg-blue-700 text-white rounded-xl shadow-2xl px-5 py-4 max-w-lg w-[92vw]"></div>
@@ -955,7 +957,7 @@ function makeResolver(){
    c=tn.filter(x=>base.length>=3&&x.n.includes(base));if(c.length===1)return {k:'ok',ids:[c[0].t.id]};
    if(base.length>=4){const mx=base.length>=7?2:1,sc2=tn.map(x=>({x,d:lev(base,x.n,mx)})).filter(y=>y.d<=mx).sort((a,b)=>a.d-b.d);if(sc2.length&&(sc2.length===1||sc2[0].d<sc2[1].d))return {k:'ok',ids:[sc2[0].x.t.id]}}}
   return {k:'bad'}}
- function one(k){const r=one0(k);if(r.k==='ok'&&!r.how){const l0=lk(k),b0=l0.replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim()||l0;r.how=AL.shift[l0]?'chosen':tn.some(x=>x.n===b0||String(x.t.name).toLowerCase()===l0)?'name':timeRange(b0)?'time':KW.some(x=>x[1].test(b0))?'keyword':'close'}if(r.k==='ok'&&r.dept===undefined){const b=lk(k).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim(),d=deptIn(b);if(d){const t=tpl.find(x=>x.id===r.ids[0]);if(!(t&&lk(t.name).includes(lk(d))))r.dept=d}}return r}
+ function one(k){if(k==='@default'){const d0=defShiftId();return d0?{k:'ok',ids:[d0],how:'default'}:{k:'bad'}}const r=one0(k);if(r.k==='bad'){const b1=lk(k).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim(),d1=deptIn(b1);if(d1&&!/\d/.test(b1)){const df=defShiftId();if(df)return {k:'ok',ids:[df],dept:d1,how:'default'}}}if(r.k==='ok'&&!r.how){const l0=lk(k),b0=l0.replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim()||l0;r.how=AL.shift[l0]?'chosen':tn.some(x=>x.n===b0||String(x.t.name).toLowerCase()===l0)?'name':timeRange(b0)?'time':KW.some(x=>x[1].test(b0))?'keyword':'close'}if(r.k==='ok'&&r.dept===undefined){const b=lk(k).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim(),d=deptIn(b);if(d){const t=tpl.find(x=>x.id===r.ids[0]);if(!(t&&lk(t.name).includes(lk(d))))r.dept=d}}return r}
  function shift(v){const t=clip(v);if(!t)return {skip:true};if(shc.has(t))return shc.get(t);
   const whole=one(t);let toks2;if(whole.k==='ok'||whole.k==='off'||whole.k==='skip')toks2=[t];else toks2=t.split(/[+,&;\/\n]|\band\b/i).map(x=>x.trim()).filter(Boolean);
   const ids=[],bad=[],dps={};let off=false;
@@ -1071,11 +1073,11 @@ function readLong(grid,env){const {R,ctx}=env,w=Math.max(0,...grid.map(r=>r.leng
  if(nmc<0)return [];
  let shc=-1;b=0;for(const s of rest)if(s.c!==nmc&&s.sh>b){b=s.sh;shc=s.c}
  if(shc<0)for(const s of rest)if(s.c!==nmc&&/shift|duty|roster|timing/.test(lab(s.c))){shc=s.c;break}
- let tcs=[];if(shc<0){tcs=rest.filter(s=>s.tm>=3&&s.c!==nmc).map(s=>s.c).slice(0,2);if(tcs.length<2)return []}
+ let tcs=[];if(shc<0){tcs=rest.filter(s=>s.tm>=3&&s.c!==nmc).map(s=>s.c).slice(0,2);if(tcs.length<2){tcs=[];if(st.some(s=>/leave|reason|absen|holiday|sick|vacation|status|type/.test(lab(s.c))))return []}}
  const idc=rest.find(s=>s.c!==nmc&&s.c!==shc&&/\bid\b|code|emp/.test(lab(s.c)))?.c;
  const ents=[];
  for(const row of grid){const p=parseHead(row[dc],ctx);if(!p||p.t!=='full')continue;let who=clip(row[nmc]);if(!who)continue;
-  let v=shc>=0?clip(row[shc]):tcs.map(c=>clip(row[c])).join('-');if(!v||v==='-')continue;
+  let v=shc>=0?clip(row[shc]):tcs.length?tcs.map(c=>clip(row[c])).join('-'):'';if(!v||v==='-')v='@default';
   let to=p.d;if(dc2>=0){const q=parseHead(row[dc2],ctx);if(q&&q.t==='full'&&q.d>=p.d&&Date.parse(q.d)-Date.parse(p.d)<=62*864e5)to=q.d}
   for(let d=p.d;d<=to;d=addISO(d,1))ents.push({who,id:idc!==undefined?clip(row[idc]):'',d,v})}
  return ents.length>=3?ents:[]}
@@ -1084,7 +1086,7 @@ const KINDS={matrix:'staff down the side, dates across',matrixT:'dates down the 
 function interpretSheet(grid,env){if(!grid||grid.length<2)return null;
  env={...env,ctx:{...env.ctx,order:env.orderOv||detectOrder(grid)}};const T=transpose(grid),R=env.R;
  const tryAll=minCols=>{const e={...env,minCols},cands=[['matrix',()=>readMatrix(grid,e)],['matrixT',()=>readMatrix(T,e)],['grouped',()=>readGrouped(grid,e)],['groupedT',()=>readGrouped(T,e)],['long',()=>readLong(grid,e)]].filter(x=>!env.force||x[0]===env.force);
-  return cands.map(([kind,f],pref)=>{let entries=[];try{entries=f()}catch(x){entries=[]}let rec=0,rs=0;for(const x of entries){if(R.staff(x.who,x.id).s){rs++;const s=R.shift(x.v);if((s.tids&&s.tids.length)||s.off)rec++}}return {kind,entries,rec,rs,pref}}).filter(x=>x.entries.length)};
+  return cands.map(([kind,f],pref)=>{let entries=[];try{entries=f()}catch(x){entries=[]}let rec=0,rs=0;for(const x of entries){if(R.staff(x.who,x.id).s){rs++;const s=R.shift(x.v);if(x.v!=='@default'&&((s.tids&&s.tids.length)||s.off))rec++}}return {kind,entries,rec,rs,pref}}).filter(x=>x.entries.length)};
  let c=tryAll(3);if(!c.length)c=tryAll(1);if(!c.length)return null;
  c.sort((a,b)=>b.rec-a.rec||b.rs-a.rs||a.pref-b.pref);const top=c[0];top.alts=c.map(x=>({kind:x.kind,n:x.entries.length,rec:x.rec,rs:x.rs}));return top}
 
@@ -1201,7 +1203,7 @@ const dayN=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5);
 const sheetTag=(s,sh)=>s.name+(sh.name&&s.sheets.length>1?' / '+sh.name:'');
 const sName=id=>{const s=db.staff.find(x=>x.id===id);return s?s.name:id};
 const HOWN={id:'Staff ID',chosen:'your earlier choice',exact:'exact name',reordered:'same name, different order',partial:'only part of the name',extra:'name with extra words',close:'closest spelling'};
-const HOWS={chosen:'your earlier choice',name:'the shift name',time:'the hours',keyword:'a short code (like M, E or N)',close:'closest spelling'};
+const HOWS={default:'no shift was written, so the default shift was used',chosen:'your earlier choice',name:'the shift name',time:'the hours',keyword:'a short code (like M, E or N)',close:'closest spelling'};
 const NOTEWORD=/^(holiday|closed|vacant|vacancy|tbd|tba|nil|none|leave|off|required|weekly off|not available|n\/a|na|open|empty|training|meeting)$/i;
 
 function scanDates(grids,ctx){const o={full:0,yr:0,noyr:0,dm:0,md:0,amb:0,ambEx:'',wdBad:[],wdN:0};
@@ -1283,9 +1285,11 @@ function diagnose(o){o=o||{};const R=makeResolver(),iss=[],add=(lvl,id,title,wha
   else if(r.off){meaning='Day off';st='off'}
   else if(r.tids&&r.tids.length){meaning=r.tids.map(t=>{const tp=db.tpl.find(y=>y.id===t);return (tp?tp.name+' ('+tp.start+'–'+tp.end+')':t)+(r.depts&&r.depts[t]?' · works in '+r.depts[t]:'')}).join(' + ')}
   else{meaning='ignored';st='skip'}
-  rep.shifts.push({label:x.label,n:x.n,meaning,st,how:r.tids&&r.tids.length>1?'combination':(x.one&&x.one.how?HOWS[x.one.how]:'')})}
+  rep.shifts.push({label:x.label==='@default'?'(no shift written)':x.label,n:x.n,meaning,st,how:r.tids&&r.tids.length>1?'combination':(x.one&&x.one.how?HOWS[x.one.how]:'')})}
  if(sbad.length)add(ch.length?'warn':'error','shift-unknown',nz(sbad.length,'shift or place name')+' in your file '+(sbad.length===1?'is':'are')+' not known to the system',(imp.mapped?'You chose to ignore these, so these cells were not imported: ':'These cells will be skipped unless you match them: ')+lst(sbad.map(x=>'“'+x.label+'” ('+nz(x.n,'cell')+')'),6)+'.',
   ['Press Continue on the match screen and choose what each one means: an existing shift, a day off, or ignore.','If it is a place rather than a time (for example Emergency or Reception), keep a shift such as Morning and set “Works in” to that department.',M?'As Master Admin you can create the shift or department right there.':'Only the Master Admin can create new shifts or departments. Ask them, or pick an existing one.','I remember your choice, so next time this happens by itself.']);
+ const dfl=[...lb.values()].filter(x=>x.one&&x.one.how==='default');
+ if(dfl.length)add('note','default-shift','Where no shift is written, I used '+tpLab(defShiftId()),nz(dfl.reduce((a,x)=>a+x.n,0),'entry','entries')+' did not say which shift: '+lst(dfl.map(x=>(x.label==='@default'?'(shift column empty or missing)':'“'+x.label+'”')+' ×'+x.n),5)+'.',['If another shift is right, change “If a shift is not stated, use” on the upload form and read again.','Or write the shift in your file.']);
  for(const x of lb.values()){const r=x.r,m=/(\d{1,2}(?:\.\d+)?)\s*(?:hours?|hrs?|h)\b/i.exec(x.label);if(!m||!r.tids||r.tids.length!==1)continue;const tp=db.tpl.find(y=>y.id===r.tids[0]);if(!tp)continue;const [s,e]=tMin(tp),h=(e-s)/60;
   if(Math.abs(h-+m[1])>0.5)add('warn','hours-mismatch','“'+x.label+'” says '+m[1]+' hours, but '+tp.name+' is '+h+' hours','I matched it to the shift “'+tp.name+'” ('+tp.start+'–'+tp.end+').',['If the hours in your file are right, create or edit a shift with those hours in Shift Templates, then read again.','If the shift is right, ignore this.'])}
  const cnt=lbl=>{const m=/\((\d+)\s*(?:staff|people|persons?|nurses?|doctors?|members?)\)/i.exec(lbl);return m?+m[1]:0};
@@ -1382,8 +1386,7 @@ function reportHTML(rep,opt){opt=opt||{};if(!rep)return '';const skip=opt.skip||
  h+=E.concat(W).map(issueHTML).join('');
  if(N.length)h+=`<details class="ir-det"><summary>Good to know (${N.length})</summary>${N.map(issueHTML).join('')}</details>`;
  if(!rep.failed)h+=understoodHTML(rep);
- if(imp.src&&imp.src.length)h+=controlsHTML();
- h+=rawPreviewHTML();
+ if(!opt.noControls){if(imp.src&&imp.src.length)h+=controlsHTML();h+=rawPreviewHTML()}
  h+=`<div><button class="btn2" onclick="copyReport()">Copy this report</button> <span class="ir-mini">Send it to the Master Admin if you need help.</span></div>`;
  return `<div class="ir">${h}</div>`}
 function reportText(rep){if(!rep)return '';const L=['Import report — '+(imp.fileName||''),rep.headline,rep.sub,''];
@@ -1413,7 +1416,94 @@ function explainSaveError(e){const m=String((e&&e.message)||e||'');
  if(/401|sign|session|log ?in/i.test(m))return 'Your login expired ('+m+'). Sign in again, then import the file again. Nothing is duplicated.';
  return m+' Some changes may already be saved. Importing the same file again is safe and fixes any that are missing.'}
 
-function importView(){if(imp.step==='map')return importMapView();if(imp.step==='preview')return importPreviewView();
+/* ---------- NO SHIFT STATED = THE DEFAULT SHIFT (Morning unless you choose another) ---------- */
+function defShiftId(){let id='';try{id=localStorage.getItem('mr_import_defshift')||''}catch(e){}
+ if(id&&db.tpl.some(t=>t.id===id))return id;
+ const t=db.tpl.find(x=>/morning|day/i.test(x.name)&&x.start<x.end)||db.tpl.find(x=>x.start<x.end)||db.tpl[0];return t?t.id:''}
+function setDefShift(v){try{localStorage.setItem('mr_import_defshift',v)}catch(e){}}
+
+/* ---------- AFTER SAVING: read the roster back, picture it, and correct what is wrong ---------- */
+async function fetchActual(changes){const wks=[...new Set(changes.map(c=>mondayISO(c.dt)))].sort(),roster={};let tpl=null,depts=null,staff=null;
+ try{for(const wk of wks){await api('state',{week:wk,dept:'ALL'},1);Object.assign(roster,db.roster);tpl=db.tpl;depts=db.depts;staff=db.staff}}
+ finally{try{await api('state',{},1)}catch(e){}}
+ return {roster,tpl:tpl||db.tpl,depts:depts||db.depts,staff:staff||db.staff}}
+function compareRoster(changes,act,o){o=o||{};const fixed=new Set(o.fixed||[]),tpl=act.tpl||[],depts=act.depts||[],sb=new Map((act.staff||[]).map(s=>[s.id,s])),
+ tn=id=>{const t=tpl.find(x=>x.id===id);return t?t.name:'(a shift that no longer exists)'},own=sid=>{const s=sb.get(sid);return s&&depts.includes(s.dept)?s.dept:''},asL=v=>Array.isArray(v)?v:v?[v]:[],
+ fmt=a=>a.length?a.map(x=>tn(x.tid)+(x.place?' → '+x.place:'')).join(' + '):'no shift';
+ const cells=[],counts={ok:0,fixed:0,leave:0,bad:0,total:0};
+ for(const c of changes){const key=c.sid+'|'+c.dt,wantT=[...(c.tids||[])],mode=c.mode||'set',want=wantT.map(t=>({tid:t,place:(c.depts&&c.depts[t])||own(c.sid)||''})),
+  a0=asL(act.roster[key]),isLeave=a0.includes('LEAVE'),actT=a0.filter(x=>x!=='LEAVE'),dm=act.roster['D|'+key]||{},have=actT.map(t=>({tid:t,place:dm[t]||own(c.sid)||''})),
+  cell={key,sid:c.sid,dt:c.dt,change:c,want,have,status:'ok',why:'',fixable:true,missingDepts:[],missingTpl:wantT.filter(t=>!tpl.some(x=>x.id===t))};
+  cell.missingDepts=[...new Set(want.map(w=>c.depts&&c.depts[w.tid]).filter(d=>d&&!depts.includes(d)))];
+  if(isLeave&&wantT.length&&!actT.length){cell.status='leave';cell.fixable=false;cell.why='On approved leave that day, so no shift was saved (this is expected).'}
+  else{const same=mode==='add'?wantT.every(t=>actT.includes(t)):(wantT.length===actT.length&&wantT.every(t=>actT.includes(t)));
+   if(!same){cell.status=actT.length?'wrong':'missing';cell.why='Expected '+fmt(want)+', but the roster shows '+fmt(have)+'.'+(cell.missingTpl.length?' That shift no longer exists in Shift Templates.':'')}
+   else{const dd=want.filter(w=>{const h=have.find(x=>x.tid===w.tid);return h&&h.place!==w.place});
+    if(dd.length){cell.status='dept';cell.why='Right shift, wrong place. Expected '+fmt(want)+', but the roster shows '+fmt(have)+'.'+(cell.missingDepts.length?' The department “'+cell.missingDepts.join('”, “')+'” does not exist yet.':'')}}}
+  counts.total++;if(cell.status==='ok'){if(fixed.has(key)){cell.status='fixed';counts.fixed++}else counts.ok++}else if(cell.status==='leave')counts.leave++;else counts.bad++;
+  cells.push(cell)}
+ const bad=cells.filter(x=>['missing','wrong','dept'].includes(x.status)),dts=[...new Set(changes.map(c=>c.dt))].sort(),from=dts[0],to=dts[dts.length-1];
+ const dates=[];if(from){const span=dayN(to)-dayN(from)+1;if(span<=93)for(let d=dayN(from);d<=dayN(to);d++)dates.push(new Date(d*864e5).toISOString().slice(0,10));else dates.push(...dts)}
+ const sids=[...new Set(changes.map(c=>c.sid))].sort((a,b)=>{const x=sb.get(a)||{},y=sb.get(b)||{};return String(x.dept).localeCompare(String(y.dept))||String(x.name).localeCompare(String(y.name))});
+ const usedT=[...new Set(changes.flatMap(c=>c.tids||[]))],usedD=[...new Set(changes.flatMap(c=>Object.values(c.depts||{})))],mt=usedT.filter(t=>!tpl.some(x=>x.id===t)),md=usedD.filter(d=>!depts.includes(d));
+ const checks=[{ok:!mt.length,text:mt.length?'Some shift templates are missing: '+nz(mt.length,'shift')+' no longer exist in Shift Templates.':'All '+nz(usedT.length,'shift template')+' used ('+lst(usedT.map(tn),4)+') exist.'},
+  {ok:!md.length,text:md.length?'These departments do not exist: '+lst(md.map(d=>'“'+d+'”'),5)+'.':(usedD.length?'All '+nz(usedD.length,'department')+' used ('+lst(usedD,5)+') exist.':'No special departments were needed.')},
+  {ok:!bad.length,text:bad.length?nz(bad.length,'shift')+' not saved as in your file.':'All '+(counts.total-counts.leave)+' shifts match your file, person by person and day by day (shift and department).'}];
+ if(counts.leave)checks.push({ok:true,text:nz(counts.leave,'entry','entries')+' skipped because the person is on approved leave (expected).'});
+ return {cells,counts,bad,dates,sids,from,to,checks,staff:sb,tpl,depts}}
+async function checkSaved(changes,fixed){const act=await fetchActual(changes);return compareRoster(changes,act,{fixed})}
+async function correctCells(res,sv){const M=user&&user.role==='master',notes=[],fixable=res.bad.filter(c=>c.fixable),miss=[...new Set(fixable.flatMap(c=>c.missingDepts))];
+ if(miss.length&&M)for(const d of miss){try{await api('addDept',{name:d},1);notes.push('Created the department “'+d+'”.')}catch(e){}}
+ else if(miss.length)notes.push('The department '+lst(miss.map(d=>'“'+d+'”'),4)+' does not exist and only the Master Admin can create it.');
+ const todo=fixable.filter(c=>!(c.missingDepts.length&&!M)).map(c=>({sid:c.sid,dt:c.dt,tids:c.change.tids||[],depts:c.change.depts||{},mode:c.change.mode||'set'}));
+ for(let i=0;i<todo.length;i+=1500)await api('applyChanges',{changes:todo.slice(i,i+1500),source:'import',note:(imp.fileName||'import')+' (automatic correction)'},1);
+ if(todo.length)notes.push('Re-saved '+nz(todo.length,'shift')+' that did not match.');
+ return {keys:fixable.map(c=>c.key),note:notes.join(' ')}}
+async function importVerify(auto){const sv=imp.saved;if(!sv)return;imp.step='verify';imp.busy=true;const prev=(imp.verify&&imp.verify.fixedKeys)||[];imp.verify={phase:'checking',fixedKeys:prev};render();
+ try{let res=await checkSaved(sv.changes,prev),keys=prev,note='';
+  if(auto&&res.bad.length){const fx=await correctCells(res,sv);keys=[...new Set(prev.concat(fx.keys))];note=fx.note;res=await checkSaved(sv.changes,keys)}
+  imp.verify={phase:'done',res,fixedKeys:keys,note,at:Date.now()}}
+ catch(e){imp.verify={phase:'error',msg:e.message,fixedKeys:prev}}
+ imp.busy=false;render()}
+async function verifyFix(){const v=imp.verify;if(!v||!v.res)return;imp.busy=true;const sv=imp.saved,keep=v.fixedKeys||[];imp.verify={phase:'checking',fixedKeys:keep};render();
+ try{const fx=await correctCells(v.res,sv),keys=[...new Set(keep.concat(fx.keys))],res=await checkSaved(sv.changes,keys);imp.verify={phase:'done',res,fixedKeys:keys,note:fx.note,at:Date.now()}}
+ catch(e){imp.verify={phase:'error',msg:e.message,fixedKeys:keep}}
+ imp.busy=false;render()}
+async function verifyOpenRoster(){const r=imp.verify&&imp.verify.res;if(!r||!r.from)return;ws=monday(new Date(r.from+'T00:00:00'));await refresh();goTab('roster')}
+function verifyDone(){const r=imp.verify&&imp.verify.res,n=imp.saved?imp.saved.applied:0;
+ imp={step:'start',mode:imp.mode,blank:imp.blank,ai:false,pasted:[],busy:false,msg:'Done. '+n+' roster change'+(n===1?'':'s')+' saved'+(r?(r.bad.length?', but '+nz(r.bad.length,'shift')+' still need checking on the Roster tab.':' and verified against your file.'):'.')+' Everything is recorded in the System Logs.',fileName:'',proposed:[],problems:[],preview:null,src:null,raw:[]};render()}
+function vfCell(c,tplById){const first=c.want[0]||c.have[0],t=first&&tplById(first.tid),ini=t?String(t.name).trim().slice(0,1).toUpperCase():'',pl=first&&first.place?String(first.place).slice(0,3):'';return {ini,pl}}
+function verifyHTML(){const v=imp.verify||{},sv=imp.saved||{};
+ if(v.phase==='checking')return `<h2 class="text-xl font-bold">Checking the saved roster...</h2><div class="card p-4 text-sm">I saved ${sv.applied||0} change${sv.applied===1?'':'s'}. Now I am reading the roster back from the server and comparing every person and every day with your file: the shift and the department.</div>`;
+ if(v.phase==='error')return `<h2 class="text-xl font-bold">I saved the changes, but could not check them</h2><div class="ir"><div class="ir-card ir-err"><div><span class="ir-tag ir-t-err">Problem</span> <b>The check did not finish</b></div><div class="ir-p">${esc(v.msg||'')}</div><div class="ir-fixh">What you can do</div><ol><li>Check your internet connection and press “Check again”.</li><li>Or open the Roster tab and look at the dates yourself.</li></ol></div><div><button class="btn" onclick="importVerify(false)">Check again</button> <button class="btn2" onclick="verifyDone()">Finish</button></div></div>`;
+ const r=v.res;if(!r)return '';const bad=r.bad.length,tone=bad?'err':(r.counts.fixed?'warn':'ok'),tplById=id=>(r.tpl||[]).find(x=>x.id===id),verified=r.counts.total-r.counts.leave;
+ const head=bad?nz(bad,'shift')+' '+(bad===1?'is':'are')+' still not right.'+(r.counts.fixed?' I corrected '+r.counts.fixed+' automatically.':''):(r.counts.fixed?'Verified after correction. '+nz(r.counts.fixed,'shift')+' did not save correctly, and I fixed '+(r.counts.fixed===1?'it':'them')+' automatically.':'Verified. All '+verified+' shifts are saved exactly as in your file.');
+ const sub=bad?'The red cells below are wrong in the roster right now. Details and fixes are listed under the picture.':'I read the roster back from the server and compared every person and day with your file. '+(v.note?v.note+' ':'')+'Nothing else needs doing.';
+ const adv=[];if(r.bad.some(c=>c.missingDepts.length))adv.push((user&&user.role==='master'?'Open the Departments tab and add ':'Ask the Master Admin to add ')+'the missing department'+(r.checks[1]&&!r.checks[1].ok?' ('+r.checks[1].text.replace('These departments do not exist: ','').replace(/\.$/,'')+')':'')+', then press “Fix the red cells”.');
+ if(r.bad.some(c=>c.missingTpl.length))adv.push('A shift used by the import was deleted from Shift Templates. Re-create it, then press “Fix the red cells”.');
+ if(bad){adv.unshift('Press “Fix the red cells”: I save only those shifts again and re-check.');adv.push('If a cell keeps failing, tap it on the Roster tab and set the shift by hand, or import the file again (importing the same file is safe).')}
+ let grid='';if(r.dates.length&&r.sids.length){const byKey=new Map(r.cells.map(c=>[c.key,c]));
+  grid=`<div class="ir-scroll"><table class="vf"><thead><tr><th class="vf-name">Staff</th>${r.dates.map(d=>{const dt=new Date(d+'T00:00:00Z');return `<th>${dt.getUTCDate()}<div>${DOWN[dt.getUTCDay()]}</div></th>`}).join('')}</tr></thead><tbody>${r.sids.map(sid=>{const p=r.staff.get(sid);return `<tr><td class="vf-name">${esc(p?p.name:sid)}</td>${r.dates.map(d=>{const c=byKey.get(sid+'|'+d);if(!c)return '<td class="vf-na">·</td>';const x=vfCell(c,tplById),cls={ok:'vf-ok',fixed:'vf-fix',leave:'vf-leave',missing:'vf-bad',wrong:'vf-bad',dept:'vf-bad'}[c.status];const ttl=esc(fday(d)+' · '+(p?p.name:sid)+' · '+(c.status==='ok'||c.status==='fixed'?'OK: ':'')+(c.why||c.want.map(w=>(tplById(w.tid)||{name:'?'}).name+(w.place?' → '+w.place:'')).join(' + ')));return `<td class="${cls}" title="${ttl}">${c.status==='ok'||c.status==='fixed'?(esc(x.ini)+'<div>'+esc(x.pl)+'</div>'):c.status==='leave'?'L':'✖'}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div><div class="ir-mini"><span class="vf-key vf-ok">OK</span> saved correctly <span class="vf-key vf-fix">OK</span> was wrong, corrected <span class="vf-key vf-bad">✖</span> wrong, needs attention <span class="vf-key vf-leave">L</span> on approved leave <span class="vf-key vf-na">·</span> not in your file. The big letter is the shift, the small letters the department.</div>`}
+ const probs=r.bad.slice(0,40).map(c=>{const p=r.staff.get(c.sid);return (p?p.name:c.sid)+' · '+fday(c.dt)+': '+c.why});
+ return `<h2 class="text-xl font-bold">Saved: checking the roster</h2><div class="ir">
+ <div class="ir-card ir-${tone}"><div><b>${esc(head)}</b></div><div class="ir-p">${esc(sub)}</div></div>
+ <div class="ir-card ir-note"><div class="ir-fixh" style="margin-top:0">What I checked in the saved roster</div><ul class="ir-ul" style="list-style:none;margin-left:0">${r.checks.map(c=>`<li>${c.ok?'✔':'✖'} ${esc(c.text)}</li>`).join('')}</ul></div>
+ <div class="card p-3">${grid}</div>
+ ${bad?`<div class="ir-card ir-err"><div><span class="ir-tag ir-t-err">Problem</span> <b>${nz(bad,'shift')} not saved as in your file</b></div><div class="ir-eg">${probs.map(esc).join('<br>')}${r.bad.length>40?'<br>…and '+(r.bad.length-40)+' more':''}</div><div class="ir-fixh">What you can do</div><ol>${adv.map(a=>'<li>'+esc(a)+'</li>').join('')}</ol></div>`:''}
+ <div class="flex flex-wrap gap-2"><button class="btn" onclick="verifyOpenRoster()">Open the roster at ${esc(r.from?fday(r.from):'these dates')}</button>${bad?`<button class="btn" ${imp.busy?'disabled':''} onclick="verifyFix()">Fix the red cells</button>`:''}<button class="btn2" onclick="importVerify(false)">Check again</button><button class="btn2" onclick="verifyPNG()">Save this picture (PNG)</button>${lastUndo?`<button class="btn2" onclick="aiUndo()">Undo this import</button>`:''}<button class="btn2" onclick="verifyDone()">Finish</button></div>
+ ${imp.report?`<details class="ir-det"><summary>The import report from before saving</summary>${reportHTML(imp.report,{noControls:true})}</details>`:''}</div>`}
+function verifyPNG(){try{const r=imp.verify&&imp.verify.res;if(!r)return;const cw=34,rh=30,nw=190,top=64,W=nw+r.dates.length*cw+24,H=top+r.sids.length*rh+54,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),tplById=id=>(r.tpl||[]).find(x=>x.id===id);
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#0f172a';g.font='bold 15px sans-serif';g.fillText('MediRoster check · '+(imp.fileName||'import')+' · '+fday(r.from)+' to '+fday(r.to),12,22);
+ const bad=r.bad.length;g.fillStyle=bad?'#b91c1c':'#047857';g.font='13px sans-serif';g.fillText(bad?nz(bad,'shift')+' not right':'All '+(r.counts.total-r.counts.leave)+' shifts verified',12,42);
+ g.font='10px sans-serif';g.fillStyle='#475569';r.dates.forEach((d,i)=>{const dt=new Date(d+'T00:00:00Z');g.fillText(String(dt.getUTCDate()),nw+i*cw+8,top-16);g.fillText(DOWN[dt.getUTCDay()],nw+i*cw+4,top-5)});
+ const byKey=new Map(r.cells.map(c=>[c.key,c])),col={ok:['#d1fae5','#065f46'],fixed:['#bfdbfe','#1e3a8a'],leave:['#fde68a','#92400e'],missing:['#fecaca','#991b1b'],wrong:['#fecaca','#991b1b'],dept:['#fecaca','#991b1b']};
+ r.sids.forEach((sid,ri)=>{const y=top+ri*rh,p=r.staff.get(sid);g.fillStyle='#0f172a';g.font='12px sans-serif';g.fillText(String(p?p.name:sid).slice(0,26),12,y+19);
+  r.dates.forEach((d,i)=>{const c=byKey.get(sid+'|'+d),x=nw+i*cw;if(!c){g.fillStyle='#f1f5f9';g.fillRect(x,y,cw-3,rh-3);return}const k=col[c.status];g.fillStyle=k[0];g.fillRect(x,y,cw-3,rh-3);g.fillStyle=k[1];g.font='bold 11px sans-serif';
+   if(c.status==='ok'||c.status==='fixed'){const q=vfCell(c,tplById);g.fillText(q.ini,x+4,y+12);g.font='8px sans-serif';g.fillText(q.pl,x+4,y+22)}else g.fillText(c.status==='leave'?'L':'X',x+8,y+17)})});
+ g.font='11px sans-serif';g.fillStyle='#475569';g.fillText('Green = saved correctly · Blue = was wrong, corrected · Red = wrong · Yellow = on leave · Grey = not in the file',12,H-14);
+ cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='roster-check-'+r.from+'.png';document.body.appendChild(a);a.click();a.remove()})}catch(e){toast('Could not make the picture: '+e.message)}}
+
+function importView(){if(imp.step==='verify')return verifyHTML();if(imp.step==='map')return importMapView();if(imp.step==='preview')return importPreviewView();
  return `<h2 class="text-xl font-bold">Import Roster</h2><p class="text-sm text-slate-500">Upload a roster in <b>any</b> file type and <b>any</b> layout (${KNOWN_FILES}), or paste it. I work out where the names, dates and shifts are, then show you exactly what will change before anything is saved.</p>
  ${imp.msg?`<div class="rounded-lg border border-slate-300 bg-white p-3 text-sm">${esc(imp.msg)}</div>`:''}
  ${imp.report?reportHTML(imp.report):''}
@@ -1423,6 +1513,7 @@ function importView(){if(imp.step==='map')return importMapView();if(imp.step==='
   ${imp.pasted&&imp.pasted.length?`<div class="text-xs text-slate-600">${imp.pasted.length} pasted picture${imp.pasted.length===1?'':'s'} ready. <button class="underline" onclick="imp.pasted=[];render()">Remove</button></div>`:''}
   <div class="flex flex-wrap items-center gap-4 text-sm"><label><input type="radio" name="impMode" value="set" ${imp.mode==='set'?'checked':''} onchange="imp.mode='set'"> Replace that day's shifts (recommended)</label><label><input type="radio" name="impMode" value="add" ${imp.mode==='add'?'checked':''} onchange="imp.mode='add'"> Add to existing shifts</label></div>
   <div class="flex flex-wrap items-center gap-4 text-sm"><label>Empty cells: <select id="impBlank" class="inp !w-auto !py-1"><option value="keep" ${imp.blank==='keep'?'selected':''}>leave that day unchanged</option><option value="clear" ${imp.blank==='clear'?'selected':''}>make it a day off</option></select></label>
+   <label title="Used when the file does not say which shift">If a shift is not stated, use: <select id="impDef" class="inp !w-auto !py-1" onchange="setDefShift(this.value)">${db.tpl.map(t=>`<option value="${esc(t.id)}" ${t.id===defShiftId()?'selected':''}>${esc(t.name)} (${t.start}-${t.end})</option>`).join('')}</select></label>
    <label title="Slower. Use for photos, scans or very unusual layouts."><input id="impAI" type="checkbox" ${imp.ai?'checked':''} ${db.ai?'':'disabled'}> Always read with AI</label></div>
   <button class="btn" ${imp.busy?'disabled':''} onclick="importRead()">${imp.busy?'Reading...':'Read roster and show preview'}</button></div>
  <details class="card p-4"><summary class="font-bold cursor-pointer">Other helpers: fill-in template and ChatGPT request</summary><div class="space-y-3 mt-3"><div class="text-sm text-slate-500">A ready-made spreadsheet with your staff down the side and the dates shown on the Roster tab across the top (${esc(rdept&&rdept!=='ALL'?rdept:'all departments')}). Not required: any layout works.</div><button class="btn2" onclick="downloadTemplate()">Download template (CSV, opens in Excel)</button>
@@ -1436,7 +1527,7 @@ function importSummaryHTML(){return (imp.summary||[]).length?`<div class="text-x
 function importPreviewView(){const pv=imp.preview;return `<h2 class="text-xl font-bold">Check before saving</h2><p class="text-sm text-slate-500">Source: ${esc(imp.fileName)}. Nothing has been saved yet.</p>${reportHTML(imp.report)}<div class="card p-4">${previewHTML(pv,200)}</div>`+
  (pv.total?`<div class="flex flex-wrap gap-2"><button class="btn" ${imp.busy?'disabled':''} onclick="importConfirm()">${imp.busy?'Saving...':'Confirm and save '+pv.total+' change'+(pv.total===1?'':'s')}</button><button class="btn2" onclick="importCancel()">Cancel</button>${db.ai&&!imp.ai?'<button class="btn2" onclick="importRerunAI()">Not right? Read it again with AI</button>':''}</div>`:'<div class="text-sm">Nothing would change.</div><div class="flex gap-2"><button class="btn2" onclick="importCancel()">Back</button>'+(db.ai&&!imp.ai?'<button class="btn2" onclick="importRerunAI()">Read it again with AI</button>':'')+'</div>')+(imp.msg?`<div class="text-sm">${esc(imp.msg)}</div>`:'')}
 function importMapView(){const sk=Object.keys(imp.unkShift),pk=Object.keys(imp.unkStaff),M=user&&user.role==='master',opt=(v,t,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(t)}</option>`;
- const dayTpl=(db.tpl.find(t=>/morning|day/i.test(t.name)&&t.start<t.end)||db.tpl.find(t=>t.start<t.end)||db.tpl[0]||{}).id;
+ const dayTpl=defShiftId();
  const shRows=sk.map((k,i)=>{const g=guessTimes(k),base=lk(k).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim(),known=deptIn(base),looksShift=KW.some(x=>x[1].test(base)),
    preDept=known?known:(M&&!looksShift&&!/\d/.test(base)&&/[a-z]{3}/.test(base))?'@NEW':'',preShift=preDept?dayTpl:'SKIP';
   return `<tr class="border-t border-slate-100"><td class="py-2 pr-3 align-top"><b>${esc(k)}</b><div class="text-xs text-slate-500">${imp.unkShift[k]} cell${imp.unkShift[k]===1?'':'s'}</div><div class="ir-mini">${esc(shiftWhy(k))}</div></td><td class="py-2"><select id="ms${i}" class="inp !py-1" onchange="document.getElementById('mt${i}').style.display=this.value==='NEW'?'flex':'none'">${opt('SKIP','Ignore these cells (leave unchanged)',preShift==='SKIP')}${opt('OFF','Day off')}${db.tpl.map(t=>opt(t.id,t.name+' ('+t.start+'-'+t.end+')',t.id===preShift)).join('')}${M?opt('NEW','Create a new shift called "'+k+'"'):''}</select>
@@ -1502,9 +1593,10 @@ async function importMapContinue(){imp.busy=true;imp.msg='';render();
   saveAL();imp.mapped=true;await importBuild()}
  catch(e){imp.msg=e.message;imp.step='map'}
  imp.busy=false;render()}
-async function importConfirm(){imp.busy=true;render();let applied=0,undo=[];
- try{const all=imp.proposed;for(let i=0;i<all.length;i+=1500){const j=await api('applyChanges',{changes:all.slice(i,i+1500),source:'import',note:imp.fileName},1);applied+=j.applied;undo=undo.concat(j.undo||[])}
-  lastUndo=undo.length?undo:null;imp={step:'start',mode:imp.mode,blank:imp.blank,ai:false,pasted:[],busy:false,msg:'Done. '+applied+' roster change'+(applied===1?'':'s')+' saved and recorded in the System Logs. Open the Roster tab to see them.',fileName:'',proposed:[],problems:[],preview:null,src:null,raw:[]}}
+async function importConfirm(){imp.busy=true;render();let applied=0,undo=[],srv=[];
+ try{const all=imp.proposed;for(let i=0;i<all.length;i+=1500){const j=await api('applyChanges',{changes:all.slice(i,i+1500),source:'import',note:imp.fileName},1);applied+=j.applied;undo=undo.concat(j.undo||[]);srv.push(...(j.problems||[]))}
+  lastUndo=undo.length?undo:null;imp.saved={applied,problems:srv,changes:all.map(c=>({...c,tids:[...(c.tids||[])],depts:{...(c.depts||{})}})),mode:imp.mode};imp.msg='';imp.busy=false;
+  await importVerify(true);return}
  catch(e){imp.busy=false;imp.msg='Could not finish saving. '+explainSaveError(e)}render()}
 function importCancel(){imp={step:'start',mode:imp.mode,blank:imp.blank,ai:false,pasted:[],busy:false,msg:'',fileName:'',proposed:[],problems:[],preview:null,src:null,raw:[]};render()}
 
